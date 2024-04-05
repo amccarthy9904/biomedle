@@ -11,9 +11,11 @@ const Home = () => {
       <Template>
         <div className="home">
           <section className="game-section">
-            {/* Game content goes here */}
-            <Link to="/game">
+            <Link to="/gamestart">
               <button className="start_button">\ | /</button>
+            </Link>
+            <Link to="/fax">
+              <button className="start_button">FAX</button>
             </Link>
             </section>
         </div>

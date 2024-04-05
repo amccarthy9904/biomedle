@@ -7,7 +7,7 @@ const Template = ({ children }) => {
   return (
     <div className="template">
       <header>
-          <h1>Biome.dle</h1>
+          <h1>Home</h1>
       </header>
       
       
