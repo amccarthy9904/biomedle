@@ -9,3 +9,12 @@
   /* max-width: 750px;
   max-height: 750px; */
 }
+.game-error,
+.game-result,
+.game-message {
+  margin: 12px 0;
+}
+
+.game-error {
+  color: #ffb4a8;
+}
