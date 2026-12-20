@@ -1,26 +1,19 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Score from './Score';
-const Scoreboard = ({ scores, guessLimit }) => {
 
+const ScoreBoard = ({ scores, guessLimit }) => {
   return (
     <div>
       <div className='guess_counter'>
-        <p>{scores.length} / {guessLimit} </p>
+        <p>Guesses: {scores.length} / {guessLimit}</p>
       </div>
       <ul className='score_list'>
-        {scores && scores.map((score) => {
-          return (
-            <Score 
-            {...scores}
-              key={score.id}
-              name={score.name}
-              area={score.area}
-            />
-          )
-        })}
+        {scores.map((score) => (
+          <Score key={score.key} name={score.name} area={score.area} />
+        ))}
       </ul>
     </div>
   );
 };
 
-export default Scoreboard;
+export default ScoreBoard;
