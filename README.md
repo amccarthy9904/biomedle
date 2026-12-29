@@ -8,10 +8,10 @@ Use Node 22 (`nvm use`).
 
 ```
 npm install
-npm start
+npm run dev
 ```
 
-Open http://localhost:3000/game. Local play uses the same data as the live site: biome shares and areas are bundled from `src/game/countryData.json`, and map images load from CloudFront.
+The app is built with Vite. Open http://localhost:3000/game. Local play uses the same data as the live site: biome shares and areas are bundled from `src/game/countryData.json`, and map images load from CloudFront.
 
 ## Test
 
@@ -19,17 +19,20 @@ Open http://localhost:3000/game. Local play uses the same data as the live site:
 npm test
 ```
 
+Tests run with Vitest (jsdom). Use `npx vitest` for watch mode.
+
 ## Build
 
 ```
 npm run build
+npm run preview   # serve the production build locally
 ```
 
-The output goes to `build/`. The Amplify app `biomedle.orig` (us-west-2) builds and deploys `main` automatically to https://www.9904.io/game.
+The output goes to `build/` (Vite `build.outDir`, kept so the Amplify artifact path is unchanged). The Amplify app `biomedle.orig` (us-west-2) builds and deploys `main` automatically to https://www.9904.io/game.
 
 ## Environment
 
-`REACT_APP_IMAGE_BASE` is optional. It overrides the map image base URL (default: the CloudFront distribution in front of the `biomedle-images` S3 bucket).
+`VITE_IMAGE_BASE` is optional. It overrides the map image base URL (default: the CloudFront distribution in front of the `biomedle-images` S3 bucket).
 
 ## Data
 
