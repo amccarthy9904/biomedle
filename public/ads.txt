@@ -1,0 +1,4 @@
+# ads.txt for www.9904.io
+# Intentionally comment-only until Google AdSense approves the site.
+# After approval, add this line (replace the pub ID with your own, from AdSense > Account > Settings):
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

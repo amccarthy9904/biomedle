@@ -861,3 +861,7 @@
 .archive-status--lost { color: var(--muted); }
 .archive-status--playing { font-style: italic; }
 .game.archive { grid-template-columns: minmax(0, 1fr); max-width: 640px; margin: 0 auto; }
+
+.modal a {
+  color: var(--accent);
+}

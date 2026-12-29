@@ -7,6 +7,7 @@ import GuessList from './GuessList';
 import ResultPanel from './ResultPanel';
 import HelpModal from './HelpModal';
 import StatsModal from './StatsModal';
+import AdSlot from '../../ads/AdSlot';
 import { COUNTRY_BY_KEY } from '../../game/countries';
 import { ANSWER_POOL } from '../../game/answerPool';
 import { fetchCountryData, fetchCountryImage } from '../../game/api';
@@ -252,6 +253,7 @@ const Puzzle = ({ archiveDate, notice }) => {
             </div>
           )}
           <GuessList rows={rows} limit={GUESS_LIMIT} />
+          {!done && <AdSlot name="game" />}
         </section>
         {!isArchive && !done && (
           <p className="archive-link"><Link to="/game/archive">Play past puzzles</Link></p>

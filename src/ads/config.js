@@ -1,0 +1,25 @@
+// Ads configuration. Everything is inert while ADSENSE_CLIENT is empty:
+// no ad script loads, no consent calls are made, and <AdSlot> renders nothing.
+// See ADS_TODO.md for the owner steps to turn ads on.
+
+// AdSense publisher ID, e.g. 'ca-pub-0000000000000000'. Leave '' until AdSense approves the site.
+export const ADSENSE_CLIENT = '';
+
+// Ad unit (slot) IDs created in the AdSense console (Ads > By ad unit > Display ads).
+// A slot with an empty ID renders nothing.
+export const AD_SLOTS = {
+  game: '', // below the guess list while playing
+  result: '', // inside the result panel after a game ends
+};
+
+// Shown on /contact. Leave '' to show "contact form coming soon" instead.
+export const CONTACT_EMAIL = '';
+
+// Regions where consent is denied by default (Consent Mode v2): EEA + UK + Switzerland.
+export const CONSENT_DENIED_REGIONS = [
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IS', 'IE',
+  'IT', 'LV', 'LI', 'LT', 'LU', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+  'GB', 'CH',
+];
+
+export const adsEnabled = (client = ADSENSE_CLIENT) => typeof client === 'string' && client.length > 0;
