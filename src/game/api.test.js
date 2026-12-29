@@ -36,6 +36,9 @@ describe('bundled countryData.json', () => {
     expect(missing).toEqual([]);
     expect(ANSWER_POOL.filter((k) => !hasCountryData(k))).toEqual([]);
   });
+  test('holds only the 196 game countries (no territories or other leftovers)', () => {
+    expect(Object.keys(COUNTRY_DATA).sort()).toEqual(COUNTRIES.map((c) => c.key).sort());
+  });
   test('every entry has a positive area and shares summing to about 1', () => {
     for (const [key, item] of Object.entries(COUNTRY_DATA)) {
       const sum = Object.values(item.eco_data).reduce((a, b) => a + b, 0);
