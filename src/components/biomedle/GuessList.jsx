@@ -1,5 +1,5 @@
 import React from 'react';
-import { biomeColor, sortedBiomes, formatShare, formatArea } from '../../game/biomes';
+import { biomeColor, biomeLabel, sortedBiomes, formatShare, formatArea } from '../../game/biomes';
 
 const AREA_TEXT = {
   bigger: { icon: '↑', label: 'Mystery country is bigger' },
@@ -15,7 +15,7 @@ const CompositionBar = ({ biomes }) => (
     {sortedBiomes(biomes).map(([name, share]) => (
       <span
         key={name}
-        title={`${name} ${formatShare(share)}`}
+        title={`${biomeLabel(name)} ${formatShare(share)}`}
         style={{ width: `${share * 100}%`, background: biomeColor(name) }}
       />
     ))}
