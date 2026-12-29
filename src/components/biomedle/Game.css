@@ -880,3 +880,108 @@
 .modal a {
   color: var(--accent);
 }
+
+/* ---- sand animation (after a guess) ---- */
+
+.modal--sand {
+  max-width: 360px;
+}
+
+.sand {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sand__canvas {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+}
+
+.sand__hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.sand-compare {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  animation: fade 0.25s ease-out;
+}
+
+.sand-compare__donuts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.sand-compare__donuts figure {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  margin: 0;
+}
+
+.sand-compare__donuts .biome-chart__ring {
+  width: 130px;
+}
+
+.sand-compare__donuts .biome-chart__center {
+  font-size: 1.6rem;
+}
+
+.sand-compare__donuts figcaption {
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.sand-compare__score {
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+.sand-compare__score strong {
+  font-size: 2rem;
+  color: var(--hot);
+  font-variant-numeric: tabular-nums;
+}
+
+.sand-compare__bar {
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.sand-compare__bar span {
+  height: 100%;
+  transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sand-compare__note {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* The newest guess's score stays outlined until the next guess. */
+.pill--new {
+  border-color: var(--hot);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--hot) 35%, transparent);
+}
+
+.bm .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
