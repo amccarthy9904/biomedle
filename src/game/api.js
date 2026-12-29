@@ -1,7 +1,7 @@
 // Country data and biome map images, served as static files.
 // - Biome shares and areas ship inside the bundle (countryData.json, written by
 //   biomedle_data/regen_countries.py export-json), so they need no request.
-// - Map JPEGs come from the biomedle-images S3 bucket through CloudFront.
+// - Map images (transparent WebP) come from the biomedle-images S3 bucket through CloudFront.
 import COUNTRY_DATA from './countryData.json';
 
 const DEFAULT_IMAGE_BASE = 'https://d1ff8d0pbal9ws.cloudfront.net';
@@ -39,7 +39,7 @@ export function fetchCountryData(key, data = COUNTRY_DATA) {
 
 /** URL of the country's biome map. */
 export function countryImageUrl(key) {
-  return `${IMAGE_BASE}/${encodeURIComponent(key)}.jpg`;
+  return `${IMAGE_BASE}/${encodeURIComponent(key)}.webp`;
 }
 
 /** Resolves with the map URL once the image has loaded, so the UI can show an error instead of a broken image. */
