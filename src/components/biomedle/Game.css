@@ -142,6 +142,10 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  /* Keep a text caret (e.g. caret browsing, F7) off the icon glyphs; focus still returns here after a modal closes. */
+  user-select: none;
+  -webkit-user-select: none;
+  caret-color: transparent;
 }
 
 .bm .icon-btn:hover {
