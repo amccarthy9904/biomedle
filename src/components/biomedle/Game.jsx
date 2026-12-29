@@ -8,6 +8,7 @@ import ResultPanel from './ResultPanel';
 import HelpModal from './HelpModal';
 import IntroModal from './IntroModal';
 import StatsModal from './StatsModal';
+import SandOverlay from './SandOverlay';
 import AdSlot from '../../ads/AdSlot';
 import { COUNTRY_BY_KEY } from '../../game/countries';
 import { ANSWER_POOL } from '../../game/answerPool';
@@ -36,6 +37,7 @@ import {
   saveArchiveGame,
 } from '../../game/archive';
 import { makeShareImage } from '../../game/shareImage';
+import { prefersReducedMotion } from '../../game/sand';
 import './Game.css';
 
 const SEEN_HELP_KEY = 'biomedle:v2:seenHelp';
@@ -66,6 +68,8 @@ const Puzzle = ({ archiveDate, notice }) => {
   const [image, setImage] = useState(null);
   const [imageError, setImageError] = useState(false);
   const [modal, setModal] = useState(() => (localStorage.getItem(SEEN_HELP_KEY) ? null : 'intro'));
+  const [sandKey, setSandKey] = useState(null); // guess whose sand animation is playing
+  const [newestKey, setNewestKey] = useState(null); // guess made this visit whose score stays highlighted
 
   // Roll over to the new puzzle at UTC midnight if the tab stays open (live puzzle only).
   const rollover = useCallback(() => {
@@ -139,7 +143,11 @@ const Puzzle = ({ archiveDate, notice }) => {
       setBusy(false);
     }
     setGame((g) => applyGuess(g, key, answerKey));
+    setNewestKey(key);
+    // Show how the score is worked out, unless the guess wins (the result takes over) or motion is off.
+    if (key !== answerKey && !prefersReducedMotion()) setSandKey(key);
   };
+  const closeSand = useCallback(() => setSandKey(null), []);
 
   const rows = game.guesses.map((key) => {
     const d = guessData[key];
@@ -154,6 +162,8 @@ const Puzzle = ({ archiveDate, notice }) => {
       area: data && answer ? areaHint(data.areaKm2, answer.areaKm2) : 'same',
     };
   });
+
+  const sandRow = sandKey && answer ? rows.find((r) => r.key === sandKey && r.data) : null;
 
   const shareOpts = {
     date: puzzleDate,
@@ -280,7 +290,7 @@ const Puzzle = ({ archiveDate, notice }) => {
               />
             </div>
           )}
-          <GuessList rows={rows} limit={GUESS_LIMIT} />
+          <GuessList rows={rows} limit={GUESS_LIMIT} highlightKey={newestKey} />
           {!done && <AdSlot name="game" />}
         </section>
         {!isArchive && !done && (
@@ -288,6 +298,16 @@ const Puzzle = ({ archiveDate, notice }) => {
         )}
       </div>
 
+      {sandRow && (
+        <SandOverlay
+          guessKey={sandRow.key}
+          guessName={sandRow.name}
+          guessBiomes={sandRow.data.biomes}
+          answerBiomes={answer.biomes}
+          score={sandRow.score}
+          onClose={closeSand}
+        />
+      )}
       {modal === 'help' && <HelpModal onClose={closeModal} />}
       {modal === 'intro' && <IntroModal onClose={closeModal} />}
       {modal === 'stats' && (

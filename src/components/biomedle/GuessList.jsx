@@ -22,7 +22,7 @@ const CompositionBar = ({ biomes }) => (
   </div>
 );
 
-const GuessRow = ({ row, index }) => {
+const GuessRow = ({ row, index, highlight }) => {
   const area = AREA_TEXT[row.area];
   return (
     <li className={`guess-row${row.correct ? ' is-correct' : ''}`} style={scoreStyle(row)}>
@@ -44,7 +44,7 @@ const GuessRow = ({ row, index }) => {
         ) : (
           <>
             {row.data && (
-              <span className="pill" title="Biome similarity to the mystery country">
+              <span className={`pill${highlight ? ' pill--new' : ''}`} title="Biome similarity to the mystery country">
                 {row.score}%
               </span>
             )}
@@ -60,7 +60,7 @@ const GuessRow = ({ row, index }) => {
   );
 };
 
-const GuessList = ({ rows, limit }) => {
+const GuessList = ({ rows, limit, highlightKey }) => {
   if (!rows.length) {
     return (
       <p className="guess-list__empty">
@@ -75,7 +75,7 @@ const GuessList = ({ rows, limit }) => {
         .map((row, i) => ({ row, n: i + 1 }))
         .reverse()
         .map(({ row, n }) => (
-          <GuessRow key={row.key} row={row} index={n} />
+          <GuessRow key={row.key} row={row} index={n} highlight={row.key === highlightKey} />
         ))}
     </ol>
   );
