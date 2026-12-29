@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-The app is built with Vite. Open http://localhost:3000/game. Local play uses the same data as the live site: biome shares and areas are bundled from `src/game/countryData.json`, and map images load from CloudFront.
+The app is built with Vite. Open http://localhost:3000/biomedle. Local play uses the same data as the live site: biome shares and areas are bundled from `src/game/countryData.json`, and map images load from CloudFront.
 
 ## Test
 
@@ -28,7 +28,7 @@ npm run build
 npm run preview   # serve the production build locally
 ```
 
-The output goes to `build/` (Vite `build.outDir`, kept so the Amplify artifact path is unchanged). The Amplify app `biomedle.orig` (us-west-2) builds and deploys `main` automatically to https://www.9904.io/game.
+The output goes to `build/` (Vite `build.outDir`, kept so the Amplify artifact path is unchanged). The Amplify app `biomedle.orig` (us-west-2) builds and deploys `main` automatically to https://www.9904.io/biomedle.
 
 ## Environment
 

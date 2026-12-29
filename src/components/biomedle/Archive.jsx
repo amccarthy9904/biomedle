@@ -17,7 +17,7 @@ const Archive = () => {
 
   const random = () => {
     const d = randomArchiveDate(today);
-    if (d) navigate(`/game?date=${d}`);
+    if (d) navigate(`/biomedle?date=${d}`);
   };
 
   return (
@@ -26,7 +26,7 @@ const Archive = () => {
         <section className="card">
           <div className="play__head">
             <h2>Archive</h2>
-            <Link to="/game" className="archive-bar__link">Back to today</Link>
+            <Link to="/biomedle" className="archive-bar__link">Back to today</Link>
           </div>
           <p className="muted small">
             Replay any past puzzle. Archive games are saved separately and never change your streak or statistics.
@@ -40,7 +40,7 @@ const Archive = () => {
           <ul className="archive-list">
             {dates.slice(0, shown).map((d) => (
               <li key={d}>
-                <Link to={`/game?date=${d}`} className="archive-row">
+                <Link to={`/biomedle?date=${d}`} className="archive-row">
                   <span>#{puzzleNumber(d)}</span>
                   <span className="muted">{d}</span>
                   <span className={`archive-status archive-status--${statuses[d] || 'new'}`}>

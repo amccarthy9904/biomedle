@@ -8,7 +8,7 @@ const PageLayout = ({ title, children }) => (
   <GameTemplate>
     <article className="page card">
       <p className="small">
-        <Link to="/game">← Back to today’s puzzle</Link>
+        <Link to="/biomedle">← Back to today’s puzzle</Link>
       </p>
       <h2 style={{ marginTop: 0, fontSize: '1.5rem' }}>{title}</h2>
       {children}

@@ -59,9 +59,9 @@ const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError,
       </div>
       {archive ? (
         <p className="result__next result__links">
-          <Link to="/game">Back to today</Link>
+          <Link to="/biomedle">Back to today</Link>
           <button type="button" className="linklike" onClick={onRandomPast}>Random past puzzle</button>
-          <Link to="/game/archive">Archive</Link>
+          <Link to="/biomedle/archive">Archive</Link>
         </p>
       ) : (
         <>
@@ -69,7 +69,7 @@ const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError,
             Next country in <Countdown onElapsed={onNextPuzzle} />
           </p>
           <p className="result__next result__links">
-            <Link to="/game/archive">Play past puzzles</Link>
+            <Link to="/biomedle/archive">Play past puzzles</Link>
           </p>
         </>
       )}
