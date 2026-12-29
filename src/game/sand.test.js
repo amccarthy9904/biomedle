@@ -1,4 +1,4 @@
-import { hexToRgb, nearestBiome, paletteFor, rowInterval, sampleBlocks, sharedSegments, sliceAngles } from './sand';
+import { hexToRgb, nearestBiome, paletteFor, rowInterval, sampleBlocks, sharedSegments, sliceAngles, thinBlocks } from './sand';
 import { similarity } from './logic';
 
 const DESERT = 'Deserts & Xeric Shrublands'; // #FA647F
@@ -71,5 +71,18 @@ describe('sharedSegments', () => {
     expect(segs.map((s) => s.name)).toEqual([TUNDRA, DESERT]);
     const sum = segs.reduce((s, x) => s + x.share, 0);
     expect(Math.round(sum * 100)).toBe(similarity(a, b));
+  });
+});
+
+describe('thinBlocks', () => {
+  test('drops 10% of the blocks and keeps the rest in order', () => {
+    const blocks = Array.from({ length: 100 }, (_, i) => ({ i }));
+    const kept = thinBlocks(blocks, 0.9);
+    expect(kept).toHaveLength(90);
+    expect(kept.map((b) => b.i)).toEqual([...kept.map((b) => b.i)].sort((a, b) => a - b));
+  });
+  test('leaves a handful alone when 10% rounds to zero', () => {
+    const blocks = [{}, {}, {}, {}];
+    expect(thinBlocks(blocks, 0.9)).toBe(blocks);
   });
 });

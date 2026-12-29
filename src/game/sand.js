@@ -77,6 +77,22 @@ export function sampleBlocks(pixels, width, height, size, palette, minCover = 0.
   return { blocks, cols, rows };
 }
 
+/**
+ * Keep about `keep` of the blocks (0..1), dropping the rest at random, so the sand is less dense.
+ * `rand` is injectable for tests.
+ */
+export function thinBlocks(blocks, keep = 0.9, rand = Math.random) {
+  const drop = Math.round(blocks.length * (1 - keep));
+  if (drop <= 0) return blocks;
+  const idx = blocks.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rand() * (i + 1));
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  const gone = new Set(idx.slice(0, drop));
+  return blocks.filter((_, i) => !gone.has(i));
+}
+
 /** Milliseconds between row releases, so all rows go in about `total` ms, within [min, max]. */
 export function rowInterval(rows, { total = 2200, min = 25, max = 80 } = {}) {
   if (rows <= 1) return max;
