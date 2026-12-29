@@ -7,12 +7,8 @@ const AREA_TEXT = {
   same: { icon: '≈', label: 'About the same size' },
 };
 
-const scoreClass = (row) => {
-  if (row.correct) return 'is-correct';
-  if (row.score >= 75) return 'is-hot';
-  if (row.score >= 40) return 'is-warm';
-  return 'is-cold';
-};
+// The row's green gets brighter with the match score (CSS mixes --cold and --hot by --m).
+const scoreStyle = (row) => (row.data && !row.correct ? { '--m': `${row.score}%` } : undefined);
 
 const CompositionBar = ({ biomes }) => (
   <div className="composition" aria-hidden="true">
@@ -29,7 +25,7 @@ const CompositionBar = ({ biomes }) => (
 const GuessRow = ({ row, index }) => {
   const area = AREA_TEXT[row.area];
   return (
-    <li className={`guess-row ${scoreClass(row)}`}>
+    <li className={`guess-row${row.correct ? ' is-correct' : ''}`} style={scoreStyle(row)}>
       <span className="guess-row__num">{index}</span>
       <div className="guess-row__main">
         <div className="guess-row__top">

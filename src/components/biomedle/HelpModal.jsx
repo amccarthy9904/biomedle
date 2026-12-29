@@ -20,9 +20,9 @@ const HelpModal = ({ onClose }) => (
         (↓) or about the same size (≈) as your guess.
       </li>
       <li>
-        <span className="legend-dot is-hot" /> 75% or more &nbsp;
-        <span className="legend-dot is-warm" /> 40–74% &nbsp;
-        <span className="legend-dot is-cold" /> under 40%
+        <span className="small muted">0%</span>
+        <span className="legend-scale" aria-hidden="true" />
+        <span className="small muted">100%</span> The closer the match, the brighter the green.
       </li>
     </ul>
     <p>
