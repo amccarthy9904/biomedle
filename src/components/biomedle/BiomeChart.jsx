@@ -2,6 +2,7 @@ import React from 'react';
 import { Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip } from 'chart.js';
 import { biomeColor, biomeLabel, sortedBiomes, formatShare } from '../../game/biomes';
+import { themeColor } from './SettingsContext';
 
 ChartJS.register(ArcElement, Tooltip);
 
@@ -13,7 +14,7 @@ const BiomeChart = ({ biomes, size = 'large', centerLabel }) => {
       {
         data: entries.map(([, share]) => Math.round(share * 1000) / 10),
         backgroundColor: entries.map(([name]) => biomeColor(name)),
-        borderColor: '#141b16',
+        borderColor: themeColor('--surface', '#172019'),
         borderWidth: 2,
         hoverOffset: 6,
       },

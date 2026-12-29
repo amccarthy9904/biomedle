@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { msUntilNextPuzzle } from '../../game/logic';
 import { formatCountdown } from '../../game/archive';
 import AdSlot from '../../ads/AdSlot';
+import { recoloredMapUrl } from '../../game/recolor';
 
 // Ticks once a second; when the UTC day turns over it calls onElapsed so the new puzzle loads.
 const Countdown = ({ onElapsed }) => {
@@ -25,7 +26,25 @@ const Countdown = ({ onElapsed }) => {
   return <span className="countdown" data-testid="countdown">{formatCountdown(ms)}</span>;
 };
 
-const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError, onShare, onStats, archive, onRandomPast, onNextPuzzle }) => {
+// In colourblind mode, the map is repainted in the colourblind palette; until that's ready, or if it
+// fails, the original map shows.
+const useMapSrc = (image, biomes, colorblind) => {
+  const [recolored, setRecolored] = useState(null);
+  useEffect(() => {
+    setRecolored(null);
+    if (!image || !biomes || !colorblind) return undefined;
+    let live = true;
+    let url = null;
+    recoloredMapUrl(image, biomes)
+      .then((u) => { url = u; if (live) setRecolored(u); else URL.revokeObjectURL(u); })
+      .catch(() => {});
+    return () => { live = false; if (url) URL.revokeObjectURL(url); };
+  }, [image, biomes, colorblind]);
+  return colorblind && recolored ? recolored : image;
+};
+
+const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError, answerBiomes, colorblind, onShare, onStats, archive, onRandomPast, onNextPuzzle }) => {
+  const mapSrc = useMapSrc(image, answerBiomes, colorblind);
   const [copied, setCopied] = useState('');
   const won = status === 'won';
 
@@ -43,7 +62,7 @@ const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError,
       </div>
       <figure className="result__map">
         {image ? (
-          <img src={image} alt={`Biome map of ${answerName}`} />
+          <img src={mapSrc} alt={`Biome map of ${answerName}`} />
         ) : (
           <div className="result__map-placeholder">{imageError ? 'Map unavailable right now' : 'Loading map…'}</div>
         )}

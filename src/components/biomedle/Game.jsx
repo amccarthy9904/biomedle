@@ -9,6 +9,7 @@ import HelpModal from './HelpModal';
 import IntroModal from './IntroModal';
 import StatsModal from './StatsModal';
 import SandOverlay from './SandOverlay';
+import { useSettings } from './SettingsContext';
 import AdSlot from '../../ads/AdSlot';
 import { COUNTRY_BY_KEY } from '../../game/countries';
 import { ANSWER_POOL } from '../../game/answerPool';
@@ -68,6 +69,7 @@ const Puzzle = ({ archiveDate, notice }) => {
   const [image, setImage] = useState(null);
   const [imageError, setImageError] = useState(false);
   const [modal, setModal] = useState(() => (localStorage.getItem(SEEN_HELP_KEY) ? null : 'intro'));
+  const { settings } = useSettings(); // also re-renders the game when the palette changes
   const [sandKey, setSandKey] = useState(null); // guess whose sand animation is playing
   const [newestKey, setNewestKey] = useState(null); // guess made this visit whose score stays highlighted
 
@@ -144,8 +146,9 @@ const Puzzle = ({ archiveDate, notice }) => {
     }
     setGame((g) => applyGuess(g, key, answerKey));
     setNewestKey(key);
-    // Show how the score is worked out, unless the guess wins (the result takes over) or motion is off.
-    if (key !== answerKey && !prefersReducedMotion()) setSandKey(key);
+    // Show how the score is worked out, unless the guess wins (the result takes over), the player
+    // turned on quick mode, or motion is off.
+    if (key !== answerKey && !settings.quickMode && !prefersReducedMotion()) setSandKey(key);
   };
   const closeSand = useCallback(() => setSandKey(null), []);
 
@@ -264,6 +267,8 @@ const Puzzle = ({ archiveDate, notice }) => {
               guessCount={game.guesses.length}
               limit={GUESS_LIMIT}
               image={image}
+              answerBiomes={answer?.biomes}
+              colorblind={settings.colorblind}
               imageError={imageError}
               onShare={onShare}
               onStats={() => setModal('stats')}

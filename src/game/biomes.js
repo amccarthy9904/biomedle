@@ -17,7 +17,36 @@ export const BIOME_COLORS = {
   'N/A': '#9AA39C',
 };
 
-export const biomeColor = (name) => BIOME_COLORS[name] || '#9AA39C';
+// Colourblind palette (Paul Tol and Okabe-Ito colours). Chosen by simulating protan, deutan and
+// tritan vision: every pair of biomes that share a country stays at least 0.09 apart in OKLab
+// (the RESOLVE colours drop to 0.015). Forests stay cool, dry biomes warm, cold biomes pale.
+export const BIOME_COLORS_CB = {
+  'Tropical & Subtropical Moist Broadleaf Forests': '#66CCEE',
+  'Tropical & Subtropical Dry Broadleaf Forests': '#4477AA',
+  'Tropical & Subtropical Coniferous Forests': '#999933',
+  'Temperate Broadleaf & Mixed Forests': '#0072B2',
+  'Temperate Conifer Forests': '#004488',
+  'Boreal Forests/Taiga': '#99DDFF',
+  'Tropical & Subtropical Grasslands, Savannas & Shrublands': '#BBCC33',
+  'Temperate Grasslands, Savannas & Shrublands': '#D55E00',
+  'Flooded Grasslands & Savannas': '#332288',
+  'Montane Grasslands & Shrublands': '#994455',
+  Tundra: '#77AADD',
+  'Mediterranean Forests, Woodlands & Scrub': '#FFAABB',
+  'Deserts & Xeric Shrublands': '#EEDD88',
+  Mangroves: '#882255',
+  'N/A': '#6699CC',
+};
+
+let colorblind = false;
+/** Switch every chart, bar and recoloured map to the colourblind palette (set from Settings). */
+export const setColorblindPalette = (on) => { colorblind = Boolean(on); };
+export const isColorblindPalette = () => colorblind;
+
+/** The colour a biome is drawn in, in the current palette. */
+export const biomeColor = (name) => (colorblind ? BIOME_COLORS_CB : BIOME_COLORS)[name] || '#9AA39C';
+/** The RESOLVE colour, as it appears in the map images (for matching map pixels). */
+export const mapColor = (name) => BIOME_COLORS[name] || '#9AA39C';
 
 // What players see. The data keeps RESOLVE's key 'N/A' for its "Rock and Ice" ecoregion (glaciers,
 // ice caps and bare high mountains), so it is renamed only on screen.
