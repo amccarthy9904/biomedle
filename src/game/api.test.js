@@ -57,10 +57,10 @@ describe('fetchCountryImage', () => {
   }
   test('URL-encodes the key under IMAGE_BASE', () => {
     expect(countryImageUrl('tanzania, united republic of'))
-      .toBe(`${IMAGE_BASE}/tanzania%2C%20united%20republic%20of.jpg`);
+      .toBe(`${IMAGE_BASE}/tanzania%2C%20united%20republic%20of.webp`);
   });
   test('resolves with the URL once loaded', async () => {
-    await expect(fetchCountryImage('peru', { ImageImpl: FakeImage })).resolves.toBe(`${IMAGE_BASE}/peru.jpg`);
+    await expect(fetchCountryImage('peru', { ImageImpl: FakeImage })).resolves.toBe(`${IMAGE_BASE}/peru.webp`);
   });
   test('rejects with ApiError when the image fails', async () => {
     await expect(fetchCountryImage('broken', { ImageImpl: FakeImage })).rejects.toBeInstanceOf(ApiError);
