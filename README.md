@@ -11,7 +11,7 @@ npm install
 npm start
 ```
 
-Open http://localhost:3000/game. The dev server proxies `/api` to the live API with the allowed Origin header, so local play uses real data.
+Open http://localhost:3000/game. Local play uses the same data as the live site: biome shares and areas are bundled from `src/game/countryData.json`, and map images load from CloudFront.
 
 ## Test
 
@@ -25,14 +25,17 @@ npm test
 npm run build
 ```
 
-The output goes to `build/`. It is deployed to S3 and CloudFront at https://www.9904.io/game.
+The output goes to `build/`. The Amplify app `biomedle.orig` (us-west-2) builds and deploys `main` automatically to https://www.9904.io/game.
 
 ## Environment
 
-`REACT_APP_API_BASE` is optional. It overrides the API base URL.
+`REACT_APP_IMAGE_BASE` is optional. It overrides the map image base URL (default: the CloudFront distribution in front of the `biomedle-images` S3 bucket).
+
+## Data
+
+`src/game/countryData.json` holds every country's area (m²) and biome shares. It is written by `regen_countries.py export-json` in the biomedle_data repo; map images are uploaded to S3 by `regen_countries.py upload`. Commit the new JSON after regenerating data.
 
 ## Project layout
 
-- `src/game/`: game logic, API client and country lists.
+- `src/game/`: game logic, country data and image URLs, and country lists.
 - `src/components/biomedle/`: UI components.
-- `src/setupProxy.js`: dev-only proxy for `/api`.
