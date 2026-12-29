@@ -9,8 +9,7 @@
   --muted: #9aab9e;
   --accent: #5cc46a;
   --accent-strong: #3fa64e;
-  --hot: #e6c229;
-  --warm: #e08a3c;
+  --hot: #a8f07c;
   --cold: #4a5a4e;
   --correct: #3fa64e;
   --radius: 14px;
@@ -448,7 +447,9 @@
   padding: 10px 12px;
   background: var(--surface);
   border: 1px solid var(--border);
+  --m: 0%;
   border-left: 4px solid var(--cold);
+  border-left-color: color-mix(in oklab, var(--hot) var(--m), var(--cold));
   border-radius: 10px;
   animation: slide-in 0.25s ease-out;
 }
@@ -458,14 +459,6 @@
     opacity: 0;
     transform: translateY(-6px);
   }
-}
-
-.guess-row.is-hot {
-  border-left-color: var(--hot);
-}
-
-.guess-row.is-warm {
-  border-left-color: var(--warm);
 }
 
 .guess-row.is-correct {
@@ -543,12 +536,8 @@
   font-size: 1rem;
 }
 
-.guess-row.is-hot .pill:first-child {
-  color: var(--hot);
-}
-
-.guess-row.is-warm .pill:first-child {
-  color: var(--warm);
+.guess-row:not(.is-correct) .pill:first-child {
+  color: color-mix(in oklab, var(--hot) var(--m), var(--muted));
 }
 
 .pill--correct {
@@ -711,24 +700,13 @@
   flex-wrap: wrap;
 }
 
-.legend-dot {
+.legend-scale {
   display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  vertical-align: middle;
-}
-
-.legend-dot.is-hot {
-  background: var(--hot);
-}
-
-.legend-dot.is-warm {
-  background: var(--warm);
-}
-
-.legend-dot.is-cold {
-  background: var(--cold);
+  width: 96px;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--cold), var(--hot));
+  background: linear-gradient(to right in oklab, var(--cold), var(--hot));
 }
 
 .stat-tiles {
