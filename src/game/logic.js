@@ -170,7 +170,7 @@ export function scoreSquare(score, correct) {
 }
 
 /** Spoiler-free share text. rows: [{ score, correct }] in guess order. */
-export function shareText({ date, status, rows, limit = GUESS_LIMIT, archive = false, url = 'https://www.9904.io/game' }) {
+export function shareText({ date, status, rows, limit = GUESS_LIMIT, archive = false, url = 'https://www.9904.io/biomedle' }) {
   const tally = status === 'won' ? rows.length : 'X';
   const squares = rows.map((r) => scoreSquare(r.score, r.correct)).join('');
   const tag = archive ? ' (archive)' : '';

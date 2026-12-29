@@ -38,7 +38,7 @@ import './Game.css';
 
 const SEEN_HELP_KEY = 'biomedle:v2:seenHelp';
 
-// /game plays today's live puzzle; /game?date=YYYY-MM-DD plays a past puzzle (archive).
+// /biomedle plays today's live puzzle; /biomedle?date=YYYY-MM-DD plays a past puzzle (archive).
 const Game = () => {
   const [params] = useSearchParams();
   const param = params.get('date');
@@ -159,7 +159,7 @@ const Puzzle = ({ archiveDate, notice }) => {
       status: game.status,
       rows,
       archive: isArchive,
-      ...(isArchive ? { url: `https://www.9904.io/game?date=${puzzleDate}` } : {}),
+      ...(isArchive ? { url: `https://www.9904.io/biomedle?date=${puzzleDate}` } : {}),
     });
     try {
       if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
@@ -182,7 +182,7 @@ const Puzzle = ({ archiveDate, notice }) => {
   const navigate = useNavigate();
   const randomPast = () => {
     const d = randomArchiveDate(dateKey(), Math.random, archiveDate);
-    if (d) navigate(`/game?date=${d}`);
+    if (d) navigate(`/biomedle?date=${d}`);
   };
   const remaining = GUESS_LIMIT - game.guesses.length;
 
@@ -193,7 +193,7 @@ const Puzzle = ({ archiveDate, notice }) => {
         {isArchive && (
           <p className="archive-bar">
             <span className="pill">Archive</span> {puzzleDate} · plays here don’t count toward your streak
-            <Link to="/game" className="archive-bar__link">Back to today</Link>
+            <Link to="/biomedle" className="archive-bar__link">Back to today</Link>
           </p>
         )}
         <section className="mystery card">
@@ -256,7 +256,7 @@ const Puzzle = ({ archiveDate, notice }) => {
           {!done && <AdSlot name="game" />}
         </section>
         {!isArchive && !done && (
-          <p className="archive-link"><Link to="/game/archive">Play past puzzles</Link></p>
+          <p className="archive-link"><Link to="/biomedle/archive">Play past puzzles</Link></p>
         )}
       </div>
 

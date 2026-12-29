@@ -7,7 +7,7 @@ const Privacy = () => (
   <PageLayout title="Privacy policy">
     <p className="muted small">Last updated: December 2026.</p>
     <p>
-      This policy explains what Biomedle (www.9904.io/game) stores on your device and what third parties may collect
+      This policy explains what Biomedle (www.9904.io/biomedle) stores on your device and what third parties may collect
       when ads are shown.
     </p>
 
