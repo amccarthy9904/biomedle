@@ -6,6 +6,7 @@ import GuessInput from './GuessInput';
 import GuessList from './GuessList';
 import ResultPanel from './ResultPanel';
 import HelpModal from './HelpModal';
+import IntroModal from './IntroModal';
 import StatsModal from './StatsModal';
 import AdSlot from '../../ads/AdSlot';
 import { COUNTRY_BY_KEY } from '../../game/countries';
@@ -63,7 +64,7 @@ const Puzzle = ({ archiveDate, notice }) => {
   const [busy, setBusy] = useState(false);
   const [image, setImage] = useState(null);
   const [imageError, setImageError] = useState(false);
-  const [modal, setModal] = useState(() => (localStorage.getItem(SEEN_HELP_KEY) ? null : 'help'));
+  const [modal, setModal] = useState(() => (localStorage.getItem(SEEN_HELP_KEY) ? null : 'intro'));
 
   // Roll over to the new puzzle at UTC midnight if the tab stays open (live puzzle only).
   const rollover = useCallback(() => {
@@ -261,6 +262,7 @@ const Puzzle = ({ archiveDate, notice }) => {
       </div>
 
       {modal === 'help' && <HelpModal onClose={closeModal} />}
+      {modal === 'intro' && <IntroModal onClose={closeModal} />}
       {modal === 'stats' && (
         <StatsModal
           stats={stats}
