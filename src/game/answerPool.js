@@ -1,5 +1,7 @@
-// Countries with complete data (biome mix and map image) that can be the daily answer.
-// Generated 2026-12-28 by probing the live API. Only these can be guessed; other countries show "no data yet".
+import COUNTRY_DATA from './countryData.json';
+
+// Countries that can be the daily answer. Chosen 2026-12-28 from the countries that had complete data then.
+// Do not edit: the daily schedule is a seeded shuffle of this list, so changing it changes every future answer.
 export const ANSWER_POOL = [
   'albania',
   'algeria',
@@ -191,4 +193,6 @@ export const ANSWER_POOL = [
   'zimbabwe',
 ];
 
-export const AVAILABLE = new Set(ANSWER_POOL);
+// Countries that can be guessed: every country with bundled data (all 244 since 2026-12-28).
+// A country without data shows "no data yet" and doesn't use a guess.
+export const AVAILABLE = new Set(Object.keys(COUNTRY_DATA));

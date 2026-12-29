@@ -3,7 +3,7 @@ import {
 } from './api';
 import COUNTRY_DATA from './countryData.json';
 import { COUNTRIES } from './countries';
-import { ANSWER_POOL } from './answerPool';
+import { ANSWER_POOL, AVAILABLE } from './answerPool';
 
 describe('toCountryData', () => {
   test('converts m^2 to km^2 and drops zero shares', () => {
@@ -61,5 +61,15 @@ describe('fetchCountryImage', () => {
   });
   test('rejects with ApiError when the image fails', async () => {
     await expect(fetchCountryImage('broken', { ImageImpl: FakeImage })).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe('answer pool and guessable countries', () => {
+  test('every country in the guess list is guessable', () => {
+    expect(COUNTRIES.filter((c) => !AVAILABLE.has(c.key)).map((c) => c.key)).toEqual([]);
+  });
+  test('the answer pool is unchanged (188 keys), so the daily schedule stays the same', () => {
+    expect(ANSWER_POOL).toHaveLength(188);
+    expect(ANSWER_POOL.every((k) => AVAILABLE.has(k))).toBe(true);
   });
 });
