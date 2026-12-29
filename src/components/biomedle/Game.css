@@ -71,6 +71,31 @@
   color: var(--accent);
 }
 
+.bm-title__link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 8px;
+}
+
+.bm-title__link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Caret browsing (F7) puts a blinking text caret wherever you click. Show it only where you can type. */
+.bm {
+  caret-color: transparent;
+}
+
+.bm input,
+.bm textarea,
+.bm [contenteditable='true'] {
+  caret-color: auto;
+}
+
 .bm .bm-main {
   flex: 1;
   width: 100%;
