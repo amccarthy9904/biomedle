@@ -15,8 +15,8 @@ describe('formatArea', () => {
 });
 
 describe('biomeLabel', () => {
-  test("shows RESOLVE's 'N/A' (Rock and Ice) as Rock and ice", () => {
-    expect(biomeLabel('N/A')).toBe('Rock and ice');
+  test("shows RESOLVE's 'N/A' (Rock and Ice) as Rock and Ice", () => {
+    expect(biomeLabel('N/A')).toBe('Rock and Ice');
   });
   test('leaves other biome names as they are', () => {
     expect(biomeLabel('Tundra')).toBe('Tundra');
