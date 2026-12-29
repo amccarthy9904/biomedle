@@ -1,7 +1,7 @@
 import {
   GUESS_LIMIT, dateKey, puzzleNumber, answerForDate, normalize, resolveGuess, suggest,
   similarity, areaHint, newGame, applyGuess, emptyStats, recordResult, displayStreak,
-  shareText, loadGame, saveGame, loadStats, saveStats, msUntilNextPuzzle,
+  shareText, scoreSquare, loadGame, saveGame, loadStats, saveStats, msUntilNextPuzzle,
 } from './logic';
 import { COUNTRIES } from './countries';
 
@@ -305,12 +305,20 @@ describe('shareText', () => {
     const t = shareText({ date: '2024-01-02', status: 'won', rows });
     expect(t).toContain('#2');
     expect(t).toContain('4/10');
-    expect(t).toContain('⬛🟧🟨🟩');
+    expect(t).toContain('░▒▓█');
   });
   test('loss', () => {
     const t = shareText({ date: '2024-01-02', status: 'lost', rows: rows.slice(0, 3) });
     expect(t).toContain('X/10');
-    expect(t).toContain('⬛🟧🟨');
+    expect(t).toContain('░▒▓');
+  });
+  test('block thresholds', () => {
+    expect(scoreSquare(33, false)).toBe('░');
+    expect(scoreSquare(34, false)).toBe('▒');
+    expect(scoreSquare(66, false)).toBe('▒');
+    expect(scoreSquare(67, false)).toBe('▓');
+    expect(scoreSquare(99, false)).toBe('▓');
+    expect(scoreSquare(100, true)).toBe('█');
   });
   test('no country names', () => {
     const t = shareText({ date: '2024-01-02', status: 'won', rows });

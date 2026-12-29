@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import GameTemplate from './GameTemplate';
 import BiomeChart from './BiomeChart';
@@ -35,6 +35,7 @@ import {
   resolvePuzzleParam,
   saveArchiveGame,
 } from '../../game/archive';
+import { makeShareImage } from '../../game/shareImage';
 import './Game.css';
 
 const SEEN_HELP_KEY = 'biomedle:v2:seenHelp';
@@ -154,24 +155,64 @@ const Puzzle = ({ archiveDate, notice }) => {
     };
   });
 
+  const shareOpts = {
+    date: puzzleDate,
+    status: game.status,
+    rows,
+    archive: isArchive,
+  };
+  const shareFileName = `biomedle-${puzzleNumber(puzzleDate)}.png`;
+
+  // Make the result image as soon as the game ends, so Share can hand it over without waiting:
+  // iOS Safari refuses navigator.share after async work inside the tap.
+  const shareImageRef = useRef(null);
+  const shareImageKey = game.status !== 'playing' && rows.every((r) => !r.pending)
+    ? `${puzzleDate}:${rows.map((r) => r.score).join(',')}` : '';
+  useEffect(() => {
+    shareImageRef.current = null;
+    if (!shareImageKey) return undefined;
+    let live = true;
+    makeShareImage(shareOpts)
+      .then((blob) => { if (live && blob) shareImageRef.current = new File([blob], shareFileName, { type: 'image/png' }); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [shareImageKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const onShare = async () => {
     const text = shareText({
-      date: puzzleDate,
-      status: game.status,
-      rows,
-      archive: isArchive,
+      ...shareOpts,
       ...(isArchive ? { url: `https://www.9904.io/biomedle?date=${puzzleDate}` } : {}),
     });
     try {
       if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-        await navigator.share({ text });
+        const file = shareImageRef.current;
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ text, files: [file] });
+        } else {
+          await navigator.share({ text });
+        }
         return 'Shared!';
       }
       await navigator.clipboard.writeText(text);
       return 'Copied to clipboard';
-    } catch {
+    } catch (e) {
+      if (e && e.name === 'AbortError') return '';
       return 'Could not copy';
     }
+  };
+
+  // Desktop: the button copies the text; this saves the image next to it.
+  const onSaveImage = () => {
+    const file = shareImageRef.current;
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = shareFileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const closeModal = useCallback(() => {
@@ -229,6 +270,7 @@ const Puzzle = ({ archiveDate, notice }) => {
               image={image}
               imageError={imageError}
               onShare={onShare}
+              onSaveImage={onSaveImage}
               onStats={() => setModal('stats')}
               archive={isArchive}
               onRandomPast={randomPast}

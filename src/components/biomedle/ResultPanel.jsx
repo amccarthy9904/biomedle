@@ -25,7 +25,7 @@ const Countdown = ({ onElapsed }) => {
   return <span className="countdown" data-testid="countdown">{formatCountdown(ms)}</span>;
 };
 
-const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError, onShare, onStats, archive, onRandomPast, onNextPuzzle }) => {
+const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError, onShare, onSaveImage, onStats, archive, onRandomPast, onNextPuzzle }) => {
   const [copied, setCopied] = useState('');
   const won = status === 'won';
 
@@ -57,6 +57,11 @@ const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError,
           Statistics
         </button>
       </div>
+      {onSaveImage && (
+        <p className="result__save">
+          <button type="button" className="linklike" onClick={onSaveImage}>Save result image</button>
+        </p>
+      )}
       {archive ? (
         <p className="result__next result__links">
           <Link to="/biomedle">Back to today</Link>

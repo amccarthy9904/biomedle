@@ -163,10 +163,10 @@ export function displayStreak(stats, today) {
 }
 
 export function scoreSquare(score, correct) {
-  if (correct) return '🟩';
-  if (score >= 75) return '🟨';
-  if (score >= 40) return '🟧';
-  return '⬛';
+  if (correct) return '█';
+  if (score >= 67) return '▓';
+  if (score >= 34) return '▒';
+  return '░';
 }
 
 /** Spoiler-free share text. rows: [{ score, correct }] in guess order. */
