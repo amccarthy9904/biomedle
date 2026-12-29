@@ -898,7 +898,6 @@
 .sand__canvas {
   display: block;
   width: 100%;
-  max-width: 300px;
   height: auto;
 }
 
@@ -907,52 +906,35 @@
   color: var(--muted);
 }
 
-.sand-compare {
-  display: grid;
-  gap: 12px;
+.sand__stage {
+  position: relative;
   width: 100%;
+  max-width: 300px;
+}
+
+.sand__result {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--map-h);
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 0 6px;
   animation: fade 0.25s ease-out;
 }
 
-.sand-compare__donuts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.sand-compare__donuts figure {
-  display: grid;
-  gap: 6px;
-  justify-items: center;
-  margin: 0;
-}
-
-.sand-compare__donuts .biome-chart__ring {
-  width: 130px;
-}
-
-.sand-compare__donuts .biome-chart__center {
-  font-size: 1.6rem;
-}
-
-.sand-compare__donuts figcaption {
-  font-weight: 600;
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-.sand-compare__score {
+.sand__score {
   text-align: center;
   font-size: 1.05rem;
 }
 
-.sand-compare__score strong {
-  font-size: 2rem;
+.sand__score strong {
+  font-size: 2.2rem;
   color: var(--hot);
   font-variant-numeric: tabular-nums;
 }
 
-.sand-compare__bar {
+.sand__bar {
   display: flex;
   height: 14px;
   border-radius: 999px;
@@ -961,13 +943,14 @@
   border: 1px solid var(--border);
 }
 
-.sand-compare__bar span {
+.sand__bar span {
   height: 100%;
-  transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: width 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.sand-compare__note {
-  font-size: 0.82rem;
+.sand__note {
+  text-align: center;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 

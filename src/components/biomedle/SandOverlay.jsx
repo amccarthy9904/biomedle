@@ -1,25 +1,32 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Modal from './Modal';
-import BiomeChart from './BiomeChart';
 import { countryImageUrl } from '../../game/api';
 import { biomeLabel, formatShare } from '../../game/biomes';
-import { paletteFor, rowInterval, sampleBlocks, sharedSegments, sliceAngles } from '../../game/sand';
+import { paletteFor, rowInterval, sampleBlocks, sharedSegments, sliceAngles, thinBlocks } from '../../game/sand';
 
 // Scene, in CSS pixels; the canvas scales down with the card on narrow screens.
+// The map sits centred on top; below it the guess donut (left, starts empty) and the mystery donut (right).
 const W = 300;
-const MAP_H = 200;
+const MAP_H = 150;
 const BLOCK = 5;
-const R = 80;
+const R = 62;
 const R_IN = R * 0.58; // BiomeChart's cutout
-const CX = W / 2;
-const CY = MAP_H + 30 + R;
-const H = CY + R + 4;
-const FALL_MS = [450, 700];
-const JITTER_MS = 60;
+const GAP = 22;
+const CY = MAP_H + GAP + R;
+const LEFT_X = W * 0.25;
+const RIGHT_X = W * 0.75;
+const LABEL_Y = CY + R + 18;
+const H = LABEL_Y + 8;
+const ROWS_MS = 1400; // all rows released within about this
+const FALL_MS = [256, 416]; // 25% faster than the first cut's 320-520
+const KEEP = 0.9; // 10% fewer blocks
+const JITTER_MS = 40;
 const LOAD_TIMEOUT_MS = 4000;
-const COMPARE_HOLD_MS = 3500;
+const DONE_HOLD_MS = 3500;
 const RING_BG = '#1f2a22';
 const SLICE_BORDER = '#141b16';
+const TEXT = '#e9f0ea';
+const MUTED = '#9aab9e';
 
 const loadImage = (url) => new Promise((resolve, reject) => {
   const img = new Image();
@@ -50,22 +57,23 @@ const readPixels = (img, box) => {
 
 const easeInOut = (p) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 
-/** Annulus sector from radius rOut in to rIn, angles a0..a1. */
-const sector = (ctx, a0, a1, rOut, rIn) => {
+/** Annulus sector around (cx, CY) from radius rOut in to rIn, angles a0..a1. */
+const sector = (ctx, cx, a0, a1, rOut, rIn) => {
   ctx.beginPath();
-  ctx.arc(CX, CY, rOut, a0, a1);
-  ctx.arc(CX, CY, rIn, a1, a0, true);
+  ctx.arc(cx, CY, rOut, a0, a1);
+  ctx.arc(cx, CY, rIn, a1, a0, true);
   ctx.closePath();
 };
 
-const drawDonut = (ctx, slices, fill) => {
-  sector(ctx, 0, Math.PI * 2, R, R_IN);
+/** A donut whose slice i is filled from the rim inward by fill[i] (0..1). */
+const drawDonut = (ctx, cx, slices, fill) => {
+  sector(ctx, cx, 0, Math.PI * 2, R, R_IN);
   ctx.fillStyle = RING_BG;
   ctx.fill();
   slices.forEach((s, i) => {
     const f = fill[i];
     if (f <= 0) return;
-    sector(ctx, s.a0, s.a1, R, R - (R - R_IN) * Math.min(1, f));
+    sector(ctx, cx, s.a0, s.a1, R, R - (R - R_IN) * Math.min(1, f));
     ctx.fillStyle = s.color;
     ctx.fill();
   });
@@ -74,45 +82,76 @@ const drawDonut = (ctx, slices, fill) => {
     ctx.lineWidth = 2;
     slices.forEach((s) => {
       ctx.beginPath();
-      ctx.moveTo(CX + R_IN * Math.cos(s.a0), CY + R_IN * Math.sin(s.a0));
-      ctx.lineTo(CX + R * Math.cos(s.a0), CY + R * Math.sin(s.a0));
+      ctx.moveTo(cx + R_IN * Math.cos(s.a0), CY + R_IN * Math.sin(s.a0));
+      ctx.lineTo(cx + R * Math.cos(s.a0), CY + R * Math.sin(s.a0));
       ctx.stroke();
     });
   }
 };
 
+const fitText = (ctx, text, maxW) => {
+  if (ctx.measureText(text).width <= maxW) return text;
+  let t = text;
+  while (t.length > 1 && ctx.measureText(`${t}…`).width > maxW) t = t.slice(0, -1);
+  return `${t}…`;
+};
+
+/** The fixed parts: mystery donut with its "?", and both labels. */
+const drawStatic = (ctx, mysterySlices, guessName) => {
+  drawDonut(ctx, RIGHT_X, mysterySlices, mysterySlices.map(() => 1));
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = MUTED;
+  ctx.font = "800 26px Inter, system-ui, sans-serif";
+  ctx.fillText('?', RIGHT_X, CY + 1);
+  ctx.fillStyle = TEXT;
+  ctx.font = "600 13px Inter, system-ui, sans-serif";
+  ctx.fillText(fitText(ctx, guessName, W / 2 - 8), LEFT_X, LABEL_Y);
+  ctx.fillText('Mystery country', RIGHT_X, LABEL_Y);
+};
+
 /**
  * Plays the sand animation on the canvas. Calls onDone when every block has landed, or at once
- * if the map can't be read. Returns a cleanup function.
+ * if the map can't be read. Returns { stop, finish }: finish() jumps to the end state.
  */
-function runSand(canvas, guessKey, biomes, onDone) {
+function runSand(canvas, { guessKey, guessName, guessBiomes, answerBiomes }, onDone) {
   const dpr = window.devicePixelRatio || 1;
   canvas.width = W * dpr;
   canvas.height = H * dpr;
   const ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
-  const slices = sliceAngles(biomes);
+  const slices = sliceAngles(guessBiomes);
+  const mysterySlices = sliceAngles(answerBiomes);
   const sliceIndex = new Map(slices.map((s, i) => [s.name, i]));
   let raf = 0;
   let stopped = false;
 
   const frame = (draw) => {
     ctx.clearRect(0, 0, W, H);
+    drawStatic(ctx, mysterySlices, guessName);
     draw();
   };
-  frame(() => drawDonut(ctx, slices, slices.map(() => 0)));
+  const finish = () => {
+    if (stopped) return;
+    stopped = true;
+    clearTimeout(timeout);
+    cancelAnimationFrame(raf);
+    frame(() => drawDonut(ctx, LEFT_X, slices, slices.map(() => 1)));
+    onDone();
+  };
+  frame(() => drawDonut(ctx, LEFT_X, slices, slices.map(() => 0)));
 
-  const timeout = setTimeout(() => { stopped = true; onDone(); }, LOAD_TIMEOUT_MS);
+  const timeout = setTimeout(finish, LOAD_TIMEOUT_MS);
 
   loadImage(countryImageUrl(guessKey))
     .then((img) => {
       if (stopped) return;
       clearTimeout(timeout);
       const box = fitMap(img);
-      const { blocks, rows } = sampleBlocks(readPixels(img, box), box.w, box.h, BLOCK, paletteFor(biomes));
-      const interval = rowInterval(rows);
+      const { blocks, rows } = sampleBlocks(readPixels(img, box), box.w, box.h, BLOCK, paletteFor(guessBiomes));
+      const interval = rowInterval(rows, { total: ROWS_MS, min: 18, max: 60 });
       // Bottom row goes first; each block gets a little jitter so the row crumbles like sand.
-      const items = blocks.map((b) => ({
+      const items = thinBlocks(blocks, KEEP).map((b) => ({
         ...b,
         x0: box.x + b.col * BLOCK,
         y0: box.y + b.row * BLOCK,
@@ -126,13 +165,16 @@ function runSand(canvas, guessKey, biomes, onDone) {
       items.forEach((it) => { total[it.slice] += 1; });
       const launched = slices.map(() => 0);
       const landed = slices.map(() => 0);
-      const releaseEnd = rows * interval;
-      const end = items.reduce((m, it) => Math.max(m, it.launch + it.dur), releaseEnd);
+      const end = items.reduce((m, it) => Math.max(m, it.launch + it.dur), rows * interval);
       const t0 = performance.now();
 
       const tick = (now) => {
         if (stopped) return;
         const t = now - t0;
+        if (t >= end) {
+          finish();
+          return;
+        }
         const released = Math.min(rows, Math.floor(t / interval) + 1);
         frame(() => {
           // The part of the map that hasn't crumbled yet.
@@ -145,7 +187,7 @@ function runSand(canvas, guessKey, biomes, onDone) {
             ctx.drawImage(img, box.x, box.y, box.w, box.h);
             ctx.restore();
           }
-          // Blocks in flight; each aims at its slice's current sand level.
+          // Blocks in flight; each aims at its slice's current sand level in the left donut.
           for (const it of items) {
             if (it.launch > t) break;
             if (it.landed) continue;
@@ -156,7 +198,7 @@ function runSand(canvas, guessKey, biomes, onDone) {
               const pad = Math.min(0.04, (s.a1 - s.a0) / 4);
               const a = s.a0 + pad + Math.random() * (s.a1 - s.a0 - 2 * pad);
               const r = R - (R - R_IN) * level - BLOCK / 2;
-              it.target = [CX + r * Math.cos(a), CY + r * Math.sin(a)];
+              it.target = [LEFT_X + r * Math.cos(a), CY + r * Math.sin(a)];
             }
             const p = (t - it.launch) / it.dur;
             if (p >= 1) {
@@ -172,32 +214,25 @@ function runSand(canvas, guessKey, biomes, onDone) {
           }
           // Slices with no blocks (shares too small to show on the map) fill with overall progress.
           const progress = Math.min(1, t / end);
-          drawDonut(ctx, slices, slices.map((_, i) => (total[i] ? landed[i] / total[i] : progress)));
+          drawDonut(ctx, LEFT_X, slices, slices.map((_, i) => (total[i] ? landed[i] / total[i] : progress)));
         });
-        if (t >= end) {
-          frame(() => drawDonut(ctx, slices, slices.map(() => 1)));
-          onDone();
-          return;
-        }
         raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
     })
-    .catch(() => {
-      if (stopped) return;
-      clearTimeout(timeout);
-      stopped = true;
-      onDone();
-    });
+    .catch(() => finish());
 
-  return () => {
-    stopped = true;
-    clearTimeout(timeout);
-    cancelAnimationFrame(raf);
+  return {
+    stop: () => {
+      stopped = true;
+      clearTimeout(timeout);
+      cancelAnimationFrame(raf);
+    },
+    finish,
   };
 }
 
-const CountUp = ({ to, ms = 900 }) => {
+const CountUp = ({ to, ms = 800 }) => {
   const [n, setN] = useState(0);
   useEffect(() => {
     let raf = 0;
@@ -213,30 +248,20 @@ const CountUp = ({ to, ms = 900 }) => {
   return <>{n}</>;
 };
 
-const Compare = ({ guessName, guessBiomes, answerBiomes, score }) => {
+/** Score and shared-biome bar, shown where the map was once the left donut is full. */
+const Result = ({ guessBiomes, answerBiomes, score }) => {
   const [grown, setGrown] = useState(false);
   useEffect(() => {
     const t = requestAnimationFrame(() => setGrown(true));
     return () => cancelAnimationFrame(t);
   }, []);
-  const segments = sharedSegments(guessBiomes, answerBiomes);
   return (
-    <div className="sand-compare">
-      <div className="sand-compare__donuts">
-        <figure>
-          <BiomeChart biomes={guessBiomes} size="small" />
-          <figcaption>{guessName}</figcaption>
-        </figure>
-        <figure>
-          <BiomeChart biomes={answerBiomes} size="small" centerLabel="?" />
-          <figcaption>Mystery country</figcaption>
-        </figure>
-      </div>
-      <p className="sand-compare__score">
+    <div className="sand__result">
+      <p className="sand__score">
         <strong><CountUp to={score} />%</strong> biome match
       </p>
-      <div className="sand-compare__bar" aria-hidden="true">
-        {segments.map((s) => (
+      <div className="sand__bar" aria-hidden="true">
+        {sharedSegments(guessBiomes, answerBiomes).map((s) => (
           <span
             key={s.name}
             title={`${biomeLabel(s.name)} ${formatShare(s.share)}`}
@@ -244,52 +269,52 @@ const Compare = ({ guessName, guessBiomes, answerBiomes, score }) => {
           />
         ))}
       </div>
-      <p className="sand-compare__note">
-        The coloured bar is the land the two countries have in common: for each biome, the smaller of their two shares.
-      </p>
+      <p className="sand__note">Coloured: land the two share, biome by biome</p>
     </div>
   );
 };
 
 /**
- * After a guess: the guessed country's map falls into its donut, then the donut is compared with the
- * mystery country's and the match score counts up. Tap or Escape skips ahead, then closes.
+ * After a guess: the guessed country's map, centred above two donuts, falls into the empty left donut
+ * (the guess); the right donut is the mystery country. Then the match score counts up where the map was.
+ * Tap or Escape skips to the end, then closes.
  */
 const SandOverlay = ({ guessKey, guessName, guessBiomes, answerBiomes, score, onClose }) => {
   const canvasRef = useRef(null);
-  const [phase, setPhase] = useState('sand');
-  const toCompare = useCallback(() => setPhase('compare'), []);
+  const runRef = useRef(null);
+  const [done, setDone] = useState(false);
+  const markDone = useCallback(() => setDone(true), []);
 
   useEffect(() => {
-    if (phase !== 'sand' || !canvasRef.current) return undefined;
-    return runSand(canvasRef.current, guessKey, guessBiomes, toCompare);
-  }, [phase, guessKey, guessBiomes, toCompare]);
+    if (!canvasRef.current) return undefined;
+    runRef.current = runSand(canvasRef.current, { guessKey, guessName, guessBiomes, answerBiomes }, markDone);
+    return () => runRef.current?.stop();
+  }, [guessKey, guessName, guessBiomes, answerBiomes, markDone]);
 
   useEffect(() => {
-    if (phase !== 'compare') return undefined;
-    const t = setTimeout(onClose, COMPARE_HOLD_MS);
+    if (!done) return undefined;
+    const t = setTimeout(onClose, DONE_HOLD_MS);
     return () => clearTimeout(t);
-  }, [phase, onClose]);
+  }, [done, onClose]);
 
-  const skip = useCallback(() => (phase === 'sand' ? toCompare() : onClose()), [phase, toCompare, onClose]);
+  const skip = useCallback(() => (done ? onClose() : runRef.current?.finish()), [done, onClose]);
 
   return (
     <Modal title={guessName} onClose={skip} className="modal--sand">
       <div className="sand" onClick={skip} role="presentation">
-        {phase === 'sand' ? (
+        <div className="sand__stage" style={{ '--map-h': `${(MAP_H / H) * 100}%` }}>
           <canvas
             ref={canvasRef}
             className="sand__canvas"
             style={{ aspectRatio: `${W} / ${H}` }}
-            aria-label={`Biome map of ${guessName} turning into its biome chart`}
+            aria-label={`Biome map of ${guessName} falling into its biome chart, next to the mystery country's chart`}
             role="img"
           />
-        ) : (
-          <Compare guessName={guessName} guessBiomes={guessBiomes} answerBiomes={answerBiomes} score={score} />
-        )}
-        <p className="sand__hint">{phase === 'sand' ? 'Tap to skip' : 'Tap to close'}</p>
+          {done && <Result guessBiomes={guessBiomes} answerBiomes={answerBiomes} score={score} />}
+        </div>
+        <p className="sand__hint">{done ? 'Tap to close' : 'Tap to skip'}</p>
         <p className="visually-hidden" aria-live="polite">
-          {phase === 'compare' ? `${guessName}: ${score}% biome match with the mystery country` : ''}
+          {done ? `${guessName}: ${score}% biome match with the mystery country` : ''}
         </p>
       </div>
     </Modal>
