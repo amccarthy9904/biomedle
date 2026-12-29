@@ -630,6 +630,18 @@
   font-size: 0.9rem;
 }
 
+.result__save {
+  margin: -4px 0 0;
+  font-size: 0.9rem;
+}
+
+/* Touch devices get the image in the share sheet instead. */
+@media (pointer: coarse) {
+  .result__save {
+    display: none;
+  }
+}
+
 .countdown {
   color: var(--text);
   font-weight: 700;
