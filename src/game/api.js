@@ -5,7 +5,7 @@
 import COUNTRY_DATA from './countryData.json';
 
 const DEFAULT_IMAGE_BASE = 'https://d1ff8d0pbal9ws.cloudfront.net';
-export const IMAGE_BASE = process.env.REACT_APP_IMAGE_BASE || DEFAULT_IMAGE_BASE;
+export const IMAGE_BASE = import.meta.env.VITE_IMAGE_BASE || DEFAULT_IMAGE_BASE;
 
 export class ApiError extends Error {}
 

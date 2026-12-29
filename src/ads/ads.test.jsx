@@ -1,0 +1,75 @@
+import React from 'react';
+import { render } from '@testing-library/react';
+import AdSlot from './AdSlot';
+import { loadAdSense } from './loader';
+import { setConsentDefaults } from './consent';
+import { ADSENSE_CLIENT, AD_SLOTS, CONTACT_EMAIL } from './config';
+
+beforeEach(() => {
+  document.head.innerHTML = '';
+  delete window.dataLayer;
+  delete window.gtag;
+  delete window.adsbygoogle;
+});
+
+test('shipped config is inert', () => {
+  expect(ADSENSE_CLIENT).toBe('');
+  expect(Object.values(AD_SLOTS).every((v) => v === '')).toBe(true);
+  expect(CONTACT_EMAIL).toBe('');
+});
+
+test('disabled: no script injected and no consent calls', () => {
+  expect(loadAdSense('')).toBe(false);
+  expect(document.querySelector('script')).toBeNull();
+  expect(window.dataLayer).toBeUndefined();
+});
+
+test('AdSlot renders nothing when disabled', () => {
+  const { container } = render(<AdSlot name="game" />);
+  expect(container).toBeEmptyDOMElement();
+  const withSlotNoClient = render(<AdSlot name="game" client="" slots={{ game: '123' }} />);
+  expect(withSlotNoClient.container).toBeEmptyDOMElement();
+  const clientNoSlot = render(<AdSlot name="game" client="ca-pub-1" slots={{ game: '' }} />);
+  expect(clientNoSlot.container).toBeEmptyDOMElement();
+});
+
+test('AdSlot reserves space when enabled', () => {
+  const { getByTestId, container } = render(<AdSlot name="game" client="ca-pub-1" slots={{ game: '123' }} />);
+  expect(getByTestId('ad-game')).toBeInTheDocument();
+  const ins = container.querySelector('ins.adsbygoogle');
+  expect(ins.style.minHeight).toBe('250px');
+  expect(ins.getAttribute('data-ad-slot')).toBe('123');
+  expect(window.adsbygoogle.length).toBe(1);
+});
+
+test('consent defaults are denied for EEA/UK/CH and pushed before the loader script', () => {
+  const order = [];
+  const origAppend = document.head.appendChild.bind(document.head);
+  document.head.appendChild = (el) => {
+    order.push('script');
+    return origAppend(el);
+  };
+  window.gtag = (...a) => order.push(a[0] + ':' + a[1]);
+  loadAdSense('ca-pub-test', window, document);
+  expect(order).toEqual(['consent:default', 'script']);
+  const s = document.querySelector('script[data-adsense-loader]');
+  expect(s.src).toContain('adsbygoogle.js?client=ca-pub-test');
+  // idempotent
+  loadAdSense('ca-pub-test', window, document);
+  expect(document.querySelectorAll('script').length).toBe(1);
+});
+
+test('setConsentDefaults pushes a v2 default with region and denied signals', () => {
+  setConsentDefaults(window);
+  const call = Array.from(window.dataLayer[0]);
+  expect(call[0]).toBe('consent');
+  expect(call[1]).toBe('default');
+  expect(call[2]).toMatchObject({
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+  });
+  expect(call[2].region).toEqual(expect.arrayContaining(['DE', 'FR', 'GB', 'CH']));
+  expect(call[2].region).not.toContain('US');
+});

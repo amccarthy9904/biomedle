@@ -1,4 +1,5 @@
 import React from 'react';
+import SiteLinks from '../pages/SiteLinks';
 
 const GameTemplate = ({ children, onHelp, onStats }) => (
   <div className="bm">
@@ -25,6 +26,7 @@ const GameTemplate = ({ children, onHelp, onStats }) => (
     </header>
     <main className="bm-main">{children}</main>
     <footer className="bm-footer">
+      <SiteLinks />
       <p>A new country every day · Aaron McCarthy · {new Date().getFullYear()}</p>
     </footer>
   </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import Modal from './Modal';
 import { GUESS_LIMIT } from '../../game/logic';
 import { ANSWER_POOL } from '../../game/answerPool';
@@ -26,7 +27,8 @@ const HelpModal = ({ onClose }) => (
     </ul>
     <p>
       Guess right and you’ll see the country’s biome map. A new country appears every day at midnight UTC, the same
-      for everyone.
+      for everyone. Missed one? Replay past puzzles from the <Link to="/game/archive">archive</Link>; they
+      don’t count toward your streak.
     </p>
     <p className="muted small">
       Any of the {ANSWER_POOL.length} countries can be the answer: the UN members plus the Holy See, Taiwan and

@@ -1,0 +1,37 @@
+.bm .site-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin-bottom: 8px;
+}
+
+.bm .site-links a,
+.bm .page a {
+  color: var(--accent);
+}
+
+.bm .page {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.bm .page h2 {
+  margin: 28px 0 8px;
+  font-size: 1.15rem;
+}
+
+.bm .page p,
+.bm .page li {
+  margin: 0 0 12px;
+}
+
+.bm .page ul {
+  padding-left: 20px;
+}
+
+.bm .ad-slot {
+  margin: 16px 0 0;
+  min-height: 250px;
+  overflow: hidden;
+}
