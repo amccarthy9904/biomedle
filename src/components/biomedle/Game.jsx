@@ -35,7 +35,7 @@ const Game = () => {
   const answerKey = useMemo(() => answerForDate(today, ANSWER_POOL), [today]);
   const answerName = COUNTRY_BY_KEY.get(answerKey)?.name || answerKey;
 
-  const [game, setGame] = useState(() => loadGame(localStorage, today));
+  const [game, setGame] = useState(() => loadGame(localStorage, today, answerKey));
   const [stats, setStats] = useState(() => loadStats(localStorage));
   const [answer, setAnswer] = useState(null); // country data for today's answer
   const [loadError, setLoadError] = useState(false);
@@ -51,7 +51,7 @@ const Game = () => {
       const now = dateKey();
       if (now !== today) {
         setToday(now);
-        setGame(loadGame(localStorage, now));
+        setGame(loadGame(localStorage, now, answerForDate(now, ANSWER_POOL)));
         setAnswer(null);
         setGuessData({});
         setImage(null);

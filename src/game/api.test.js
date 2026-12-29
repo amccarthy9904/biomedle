@@ -68,8 +68,18 @@ describe('answer pool and guessable countries', () => {
   test('every country in the guess list is guessable', () => {
     expect(COUNTRIES.filter((c) => !AVAILABLE.has(c.key)).map((c) => c.key)).toEqual([]);
   });
-  test('the answer pool is unchanged (188 keys), so the daily schedule stays the same', () => {
-    expect(ANSWER_POOL).toHaveLength(188);
+  test('the answer pool is exactly the 196 countries in the guess list', () => {
+    expect(ANSWER_POOL).toHaveLength(196);
+    expect([...ANSWER_POOL].sort()).toEqual(COUNTRIES.map((c) => c.key).sort());
     expect(ANSWER_POOL.every((k) => AVAILABLE.has(k))).toBe(true);
+  });
+  test('territories and Western Sahara are not in the guess list', () => {
+    const keys = new Set(COUNTRIES.map((c) => c.key));
+    for (const k of ['greenland', 'puerto rico', 'hong kong', 'gibraltar', 'antarctica', 'western sahara']) {
+      expect([k, keys.has(k)]).toEqual([k, false]);
+    }
+    for (const k of ['taiwan, province of china', 'palestine, state of', 'holy see', 'united states of america']) {
+      expect([k, keys.has(k)]).toEqual([k, true]);
+    }
   });
 });

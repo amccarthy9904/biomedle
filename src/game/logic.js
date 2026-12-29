@@ -112,8 +112,8 @@ export function areaHint(guessArea, answerArea) {
   return 'same';
 }
 
-export function newGame(key) {
-  return { date: key, guesses: [], status: 'playing' };
+export function newGame(key, answer) {
+  return answer ? { date: key, answer, guesses: [], status: 'playing' } : { date: key, guesses: [], status: 'playing' };
 }
 
 /**
@@ -192,11 +192,17 @@ function read(storage, key) {
 }
 
 /** Today's saved game, or a fresh one if the saved game is from another day or unreadable. */
-export function loadGame(storage, today) {
+/**
+ * Today's saved game, or a new one. With `answer`, a saved game is kept only if it was played
+ * against that answer (saves made before the answer was stored, or before the answer pool
+ * changed, start fresh), so a finished game never reveals a different country.
+ */
+export function loadGame(storage, today, answer) {
   storage.removeItem(LEGACY_KEY);
   const saved = read(storage, GAME_KEY);
-  if (saved && saved.date === today && Array.isArray(saved.guesses) && saved.status) return saved;
-  return newGame(today);
+  if (saved && saved.date === today && Array.isArray(saved.guesses) && saved.status
+      && (!answer || saved.answer === answer)) return saved;
+  return newGame(today, answer);
 }
 
 export function saveGame(storage, game) {

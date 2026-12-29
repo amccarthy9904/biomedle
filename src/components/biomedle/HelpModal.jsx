@@ -29,7 +29,8 @@ const HelpModal = ({ onClose }) => (
       for everyone.
     </p>
     <p className="muted small">
-      You can guess any country or territory. {ANSWER_POOL.length} of them can be the daily answer so far.
+      Any of the {ANSWER_POOL.length} countries can be the answer: the UN members plus the Holy See, Taiwan and
+      Palestine. Territories aren’t included.
     </p>
     <p className="muted small">
       Biome data: RESOLVE Ecoregions 2017, processed with Google Earth Engine. Areas are approximate.

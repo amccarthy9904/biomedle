@@ -330,6 +330,14 @@ describe('persistence', () => {
     saveGame(st, g);
     expect(loadGame(st, '2024-05-01')).toEqual(g);
   });
+  test('with an answer, a save for a different answer or with no answer gives a fresh game', () => {
+    const st = fakeStorage();
+    saveGame(st, { date: '2024-05-01', answer: 'peru', guesses: ['a'], status: 'won' });
+    expect(loadGame(st, '2024-05-01', 'peru')).toMatchObject({ answer: 'peru', status: 'won' });
+    expect(loadGame(st, '2024-05-01', 'chad')).toEqual(newGame('2024-05-01', 'chad'));
+    saveGame(st, { date: '2024-05-01', guesses: ['a'], status: 'lost' });
+    expect(loadGame(st, '2024-05-01', 'peru')).toEqual({ date: '2024-05-01', answer: 'peru', guesses: [], status: 'playing' });
+  });
   test('saved game from yesterday gives fresh game', () => {
     const st = fakeStorage();
     saveGame(st, { date: '2024-04-30', guesses: ['a'], status: 'playing' });
