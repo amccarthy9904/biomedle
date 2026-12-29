@@ -27,7 +27,7 @@ const GameTemplate = ({ children, onHelp, onStats }) => (
     <main className="bm-main">{children}</main>
     <footer className="bm-footer">
       <SiteLinks />
-      <p>A new country every day · Aaron McCarthy · {new Date().getFullYear()}</p>
+      <p>A new country every day · arm · {new Date().getFullYear()}</p>
     </footer>
   </div>
 );

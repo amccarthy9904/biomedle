@@ -8,7 +8,7 @@ const About = () => (
       Biomedle is a free daily puzzle about the natural world. Each day there is one mystery country, shown only as a
       pie chart of its biomes (deserts, grasslands, tropical forests, tundra and so on) and its area. You get ten
       guesses, with hints about how similar each guess’s biomes are and whether the answer is bigger or smaller. It is
-      a small independent project made by Aaron McCarthy.
+      a small independent project made by arm.
     </p>
     <p>
       New to the game? Read <Link to="/how-to-play">how to play</Link>.
