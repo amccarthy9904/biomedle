@@ -1,22 +1,30 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { msUntilNextPuzzle } from '../../game/logic';
+import { formatCountdown } from '../../game/archive';
 
-const pad = (n) => String(n).padStart(2, '0');
-const formatCountdown = (ms) => {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
-};
-
-const Countdown = () => {
+// Ticks once a second; when the UTC day turns over it calls onElapsed so the new puzzle loads.
+const Countdown = ({ onElapsed }) => {
   const [ms, setMs] = useState(msUntilNextPuzzle());
+  const [due, setDue] = useState(false);
   useEffect(() => {
-    const t = setInterval(() => setMs(msUntilNextPuzzle()), 1000);
+    const t = setInterval(() => {
+      const left = msUntilNextPuzzle();
+      // A jump upward means midnight passed since the last tick.
+      setMs((prev) => {
+        if (left > prev + 1000) setDue(true);
+        return left;
+      });
+    }, 1000);
     return () => clearInterval(t);
   }, []);
-  return <span className="countdown">{formatCountdown(ms)}</span>;
+  useEffect(() => {
+    if (due && onElapsed) onElapsed();
+  }, [due, onElapsed]);
+  return <span className="countdown" data-testid="countdown">{formatCountdown(ms)}</span>;
 };
 
-const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError, onShare, onStats }) => {
+const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError, onShare, onStats, archive, onRandomPast, onNextPuzzle }) => {
   const [copied, setCopied] = useState('');
   const won = status === 'won';
 
@@ -48,9 +56,22 @@ const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError,
           Statistics
         </button>
       </div>
-      <p className="result__next">
-        Next country in <Countdown />
-      </p>
+      {archive ? (
+        <p className="result__next result__links">
+          <Link to="/game">Back to today</Link>
+          <button type="button" className="linklike" onClick={onRandomPast}>Random past puzzle</button>
+          <Link to="/game/archive">Archive</Link>
+        </p>
+      ) : (
+        <>
+          <p className="result__next">
+            Next country in <Countdown onElapsed={onNextPuzzle} />
+          </p>
+          <p className="result__next result__links">
+            <Link to="/game/archive">Play past puzzles</Link>
+          </p>
+        </>
+      )}
     </section>
   );
 };

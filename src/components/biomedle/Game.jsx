@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import GameTemplate from './GameTemplate';
 import BiomeChart from './BiomeChart';
 import GuessInput from './GuessInput';
@@ -26,16 +27,34 @@ import {
   shareText,
   similarity,
 } from '../../game/logic';
+import {
+  loadArchiveGame,
+  randomArchiveDate,
+  resolvePuzzleParam,
+  saveArchiveGame,
+} from '../../game/archive';
 import './Game.css';
 
 const SEEN_HELP_KEY = 'biomedle:v2:seenHelp';
 
+// /game plays today's live puzzle; /game?date=YYYY-MM-DD plays a past puzzle (archive).
 const Game = () => {
+  const [params] = useSearchParams();
+  const param = params.get('date');
+  const { date, archive, message } = resolvePuzzleParam(param, dateKey());
+  return <Puzzle key={archive ? date : 'live'} archiveDate={archive ? date : null} notice={message} />;
+};
+
+const Puzzle = ({ archiveDate, notice }) => {
   const [today, setToday] = useState(() => dateKey());
-  const answerKey = useMemo(() => answerForDate(today, ANSWER_POOL), [today]);
+  const isArchive = Boolean(archiveDate);
+  const puzzleDate = archiveDate || today;
+  const answerKey = useMemo(() => answerForDate(puzzleDate, ANSWER_POOL), [puzzleDate]);
   const answerName = COUNTRY_BY_KEY.get(answerKey)?.name || answerKey;
 
-  const [game, setGame] = useState(() => loadGame(localStorage, today, answerKey));
+  const [game, setGame] = useState(() => (isArchive
+    ? loadArchiveGame(localStorage, archiveDate, answerKey)
+    : loadGame(localStorage, today, answerKey)));
   const [stats, setStats] = useState(() => loadStats(localStorage));
   const [answer, setAnswer] = useState(null); // country data for today's answer
   const [loadError, setLoadError] = useState(false);
@@ -45,21 +64,23 @@ const Game = () => {
   const [imageError, setImageError] = useState(false);
   const [modal, setModal] = useState(() => (localStorage.getItem(SEEN_HELP_KEY) ? null : 'help'));
 
-  // Roll over to the new puzzle at UTC midnight if the tab stays open.
-  useEffect(() => {
-    const t = setInterval(() => {
-      const now = dateKey();
-      if (now !== today) {
-        setToday(now);
-        setGame(loadGame(localStorage, now, answerForDate(now, ANSWER_POOL)));
-        setAnswer(null);
-        setGuessData({});
-        setImage(null);
-        setImageError(false);
-      }
-    }, 30000);
-    return () => clearInterval(t);
+  // Roll over to the new puzzle at UTC midnight if the tab stays open (live puzzle only).
+  const rollover = useCallback(() => {
+    const now = dateKey();
+    if (now === today) return;
+    setToday(now);
+    setGame(loadGame(localStorage, now, answerForDate(now, ANSWER_POOL)));
+    setAnswer(null);
+    setGuessData({});
+    setImage(null);
+    setImageError(false);
   }, [today]);
+
+  useEffect(() => {
+    if (isArchive) return undefined;
+    const t = setInterval(rollover, 30000);
+    return () => clearInterval(t);
+  }, [isArchive, rollover]);
 
   const loadAnswer = useCallback(() => {
     setLoadError(false);
@@ -80,16 +101,22 @@ const Game = () => {
     });
   }, [game.guesses]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => saveGame(localStorage, game), [game]);
+  useEffect(() => {
+    if (isArchive) saveArchiveGame(localStorage, game);
+    else saveGame(localStorage, game);
+  }, [game, isArchive]);
 
   // Record finished games once, and fetch the map.
   useEffect(() => {
     if (game.status === 'playing') return;
-    setStats((s) => {
-      const next = recordResult(s, game);
-      if (next !== s) saveStats(localStorage, next);
-      return next;
-    });
+    // Archive plays never touch stats or streaks.
+    if (!isArchive) {
+      setStats((s) => {
+        const next = recordResult(s, game);
+        if (next !== s) saveStats(localStorage, next);
+        return next;
+      });
+    }
     if (!image) {
       fetchCountryImage(answerKey)
         .then(setImage)
@@ -126,7 +153,13 @@ const Game = () => {
   });
 
   const onShare = async () => {
-    const text = shareText({ date: today, status: game.status, rows });
+    const text = shareText({
+      date: puzzleDate,
+      status: game.status,
+      rows,
+      archive: isArchive,
+      ...(isArchive ? { url: `https://www.9904.io/game?date=${puzzleDate}` } : {}),
+    });
     try {
       if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
         await navigator.share({ text });
@@ -145,14 +178,26 @@ const Game = () => {
   }, []);
 
   const done = game.status !== 'playing';
+  const navigate = useNavigate();
+  const randomPast = () => {
+    const d = randomArchiveDate(dateKey(), Math.random, archiveDate);
+    if (d) navigate(`/game?date=${d}`);
+  };
   const remaining = GUESS_LIMIT - game.guesses.length;
 
   return (
     <GameTemplate onHelp={() => setModal('help')} onStats={() => setModal('stats')}>
       <div className="game">
+        {notice && <p className="notice" role="status">{notice}</p>}
+        {isArchive && (
+          <p className="archive-bar">
+            <span className="pill">Archive</span> {puzzleDate} · plays here don’t count toward your streak
+            <Link to="/game" className="archive-bar__link">Back to today</Link>
+          </p>
+        )}
         <section className="mystery card">
           <div className="mystery__head">
-            <span className="mystery__label">Puzzle #{puzzleNumber(today)}</span>
+            <span className="mystery__label">Puzzle #{puzzleNumber(puzzleDate)}{isArchive ? ' (archive)' : ''}</span>
             {answer && <span className="mystery__area">{formatArea(answer.areaKm2)}</span>}
           </div>
           {answer ? (
@@ -183,6 +228,9 @@ const Game = () => {
               imageError={imageError}
               onShare={onShare}
               onStats={() => setModal('stats')}
+              archive={isArchive}
+              onRandomPast={randomPast}
+              onNextPuzzle={rollover}
             />
           ) : (
             <div className="card">
@@ -205,6 +253,9 @@ const Game = () => {
           )}
           <GuessList rows={rows} limit={GUESS_LIMIT} />
         </section>
+        {!isArchive && !done && (
+          <p className="archive-link"><Link to="/game/archive">Play past puzzles</Link></p>
+        )}
       </div>
 
       {modal === 'help' && <HelpModal onClose={closeModal} />}
