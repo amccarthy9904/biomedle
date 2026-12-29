@@ -28,4 +28,6 @@ export const formatShare = (share) => {
   return `${Math.round(pct)}%`;
 };
 
-export const formatArea = (km2) => `${km2.toLocaleString('en-US')} km²`;
+/** Area rounded to 3 significant figures: 9,824,608 -> "9,820,000 km²", 21.8 -> "21.8 km²". */
+export const formatArea = (km2) =>
+  `${Number(Number(km2).toPrecision(3)).toLocaleString('en-US', { maximumFractionDigits: 2 })} km²`;

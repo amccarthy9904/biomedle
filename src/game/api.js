@@ -36,7 +36,7 @@ export function toCountryData(item) {
   }
   return {
     key: item.country,
-    areaKm2: Math.round(item.total_area / 1e6),
+    areaKm2: item.total_area / 1e6,   // unrounded: formatArea shows 3 significant figures (Nauru 21.8)
     biomes,
   };
 }
