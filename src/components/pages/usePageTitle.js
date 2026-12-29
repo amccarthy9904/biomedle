@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 
-export const DEFAULT_TITLE = 'Biomedle: guess the country from its biomes';
 export const SITE_ORIGIN = 'https://www.9904.io';
 
 export default function usePageTitle(title) {
