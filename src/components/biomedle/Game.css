@@ -1,5 +1,4 @@
-/* Biomedle game styles. Everything is scoped under .bm so the Home/Fax pages are unaffected;
-   rules that look redundant override the global element rules in Template.css and Home.css. */
+/* Biomedle game styles. Everything is scoped under .bm. */
 
 .bm {
   --bg: #0f1412;
