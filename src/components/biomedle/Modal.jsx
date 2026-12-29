@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-const Modal = ({ title, onClose, children }) => {
+const Modal = ({ title, onClose, children, className = '' }) => {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -17,7 +17,7 @@ const Modal = ({ title, onClose, children }) => {
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
       <div
-        className="modal"
+        className={`modal ${className}`.trim()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
