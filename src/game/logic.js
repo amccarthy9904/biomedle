@@ -1,0 +1,212 @@
+// Pure game logic: no React, no network. Everything here is unit-tested in logic.test.js.
+import seedrandom from 'seedrandom';
+
+export const GUESS_LIMIT = 10;
+// Puzzle #1 is this UTC date.
+export const EPOCH = '2024-01-01';
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** UTC calendar date as 'YYYY-MM-DD'. */
+export function dateKey(date = new Date()) {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/** 1-based puzzle number for a 'YYYY-MM-DD' key (EPOCH is #1). */
+export function puzzleNumber(key) {
+  return Math.round((Date.parse(`${key}T00:00:00Z`) - Date.parse(`${EPOCH}T00:00:00Z`)) / DAY_MS) + 1;
+}
+
+/** Milliseconds until the next UTC midnight. */
+export function msUntilNextPuzzle(now = new Date()) {
+  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  return next - now.getTime();
+}
+
+/** Deterministic Fisher-Yates shuffle. */
+export function seededShuffle(items, seed) {
+  const rng = seedrandom(seed);
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/**
+ * Answer for a day. The pool is shuffled once with a fixed seed and walked one per day,
+ * so no country repeats until the whole pool has been used; each later cycle reshuffles.
+ */
+export function answerForDate(key, pool) {
+  if (!pool.length) throw new Error('empty answer pool');
+  const sorted = [...pool].sort();
+  const n = puzzleNumber(key) - 1;
+  const cycle = Math.floor(n / sorted.length);
+  const order = seededShuffle(sorted, `biomedle-cycle-${cycle}`);
+  return order[((n % sorted.length) + sorted.length) % sorted.length];
+}
+
+/** Lowercase, strip accents and punctuation, collapse spaces. */
+export function normalize(text) {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’`]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/** Resolve free text to a country key, matching names and aliases; null if none. */
+export function resolveGuess(text, countries) {
+  // Compare without spaces so "cote d ivoire", "cote divoire" and "Côte d'Ivoire" all match.
+  const compact = (s) => normalize(s).replace(/ /g, '');
+  const q = compact(text);
+  if (!q) return null;
+  for (const c of countries) {
+    if ([c.key, c.name, ...c.aliases].some((n) => compact(n) === q)) return c.key;
+  }
+  return null;
+}
+
+/** Up to `limit` suggestions: prefix matches first, then substring matches. */
+export function suggest(text, countries, limit = 6, exclude = []) {
+  const q = normalize(text);
+  if (!q) return [];
+  const skip = new Set(exclude);
+  const scored = [];
+  for (const c of countries) {
+    if (skip.has(c.key)) continue;
+    const names = [c.name, ...c.aliases].map(normalize);
+    let score = -1;
+    if (names.some((n) => n.startsWith(q))) score = 0;
+    else if (names.some((n) => n.split(' ').some((w) => w.startsWith(q)))) score = 1;
+    else if (names.some((n) => n.includes(q))) score = 2;
+    if (score >= 0) scored.push([score, c]);
+  }
+  scored.sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name));
+  return scored.slice(0, limit).map(([, c]) => c);
+}
+
+/**
+ * Biome similarity, 0-100: the share of land area the two biome mixes have in common
+ * (sum over biomes of the smaller share).
+ */
+export function similarity(biomesA, biomesB) {
+  let overlap = 0;
+  for (const [name, share] of Object.entries(biomesA)) {
+    overlap += Math.min(share, biomesB[name] || 0);
+  }
+  return Math.round(Math.min(1, overlap) * 100);
+}
+
+/** 'bigger' if the answer is larger than the guess, 'smaller', or 'same' (within 5%). */
+export function areaHint(guessArea, answerArea) {
+  if (!guessArea || !answerArea) return 'same';
+  const ratio = answerArea / guessArea;
+  if (ratio > 1.05) return 'bigger';
+  if (ratio < 0.95) return 'smaller';
+  return 'same';
+}
+
+export function newGame(key) {
+  return { date: key, guesses: [], status: 'playing' };
+}
+
+/**
+ * Apply a guess. Returns the same object when the guess is ignored
+ * (game over, duplicate, or empty), so callers can detect a no-op with ===.
+ */
+export function applyGuess(game, guessKey, answerKey, limit = GUESS_LIMIT) {
+  if (game.status !== 'playing' || !guessKey || game.guesses.includes(guessKey)) return game;
+  const guesses = [...game.guesses, guessKey];
+  let status = 'playing';
+  if (guessKey === answerKey) status = 'won';
+  else if (guesses.length >= limit) status = 'lost';
+  return { ...game, guesses, status };
+}
+
+export function emptyStats() {
+  return { played: 0, wins: 0, currentStreak: 0, maxStreak: 0, lastCompleted: null, lastWon: null, distribution: {} };
+}
+
+function previousDay(key) {
+  return dateKey(new Date(Date.parse(`${key}T00:00:00Z`) - DAY_MS));
+}
+
+/** Record a finished game in stats. Recording the same date twice is a no-op. */
+export function recordResult(stats, game) {
+  if (game.status === 'playing' || stats.lastCompleted === game.date) return stats;
+  const won = game.status === 'won';
+  const continues = stats.lastWon === previousDay(game.date);
+  const currentStreak = won ? (continues ? stats.currentStreak + 1 : 1) : 0;
+  const distribution = { ...stats.distribution };
+  if (won) distribution[game.guesses.length] = (distribution[game.guesses.length] || 0) + 1;
+  return {
+    played: stats.played + 1,
+    wins: stats.wins + (won ? 1 : 0),
+    currentStreak,
+    maxStreak: Math.max(stats.maxStreak, currentStreak),
+    lastCompleted: game.date,
+    lastWon: won ? game.date : stats.lastWon,
+    distribution,
+  };
+}
+
+/** Streak shown to the player: 0 if they missed a day since their last win. */
+export function displayStreak(stats, today) {
+  if (stats.lastWon === today || stats.lastWon === previousDay(today)) return stats.currentStreak;
+  return 0;
+}
+
+export function scoreSquare(score, correct) {
+  if (correct) return '🟩';
+  if (score >= 75) return '🟨';
+  if (score >= 40) return '🟧';
+  return '⬛';
+}
+
+/** Spoiler-free share text. rows: [{ score, correct }] in guess order. */
+export function shareText({ date, status, rows, limit = GUESS_LIMIT, url = 'https://www.9904.io/game' }) {
+  const tally = status === 'won' ? rows.length : 'X';
+  const squares = rows.map((r) => scoreSquare(r.score, r.correct)).join('');
+  return `Biomedle #${puzzleNumber(date)} ${tally}/${limit}\n${squares}\n${url}`;
+}
+
+// ---- persistence (localStorage, injectable for tests) ----
+
+const GAME_KEY = 'biomedle:v2:game';
+const STATS_KEY = 'biomedle:v2:stats';
+const LEGACY_KEY = 'SCORES';
+
+function read(storage, key) {
+  try {
+    const raw = storage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Today's saved game, or a fresh one if the saved game is from another day or unreadable. */
+export function loadGame(storage, today) {
+  storage.removeItem(LEGACY_KEY);
+  const saved = read(storage, GAME_KEY);
+  if (saved && saved.date === today && Array.isArray(saved.guesses) && saved.status) return saved;
+  return newGame(today);
+}
+
+export function saveGame(storage, game) {
+  storage.setItem(GAME_KEY, JSON.stringify(game));
+}
+
+export function loadStats(storage) {
+  return { ...emptyStats(), ...(read(storage, STATS_KEY) || {}) };
+}
+
+export function saveStats(storage, stats) {
+  storage.setItem(STATS_KEY, JSON.stringify(stats));
+}
