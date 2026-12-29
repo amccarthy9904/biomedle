@@ -201,20 +201,6 @@ const Puzzle = ({ archiveDate, notice }) => {
     }
   };
 
-  // Desktop: the button copies the text; this saves the image next to it.
-  const onSaveImage = () => {
-    const file = shareImageRef.current;
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = shareFileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-
   const closeModal = useCallback(() => {
     localStorage.setItem(SEEN_HELP_KEY, '1');
     setModal(null);
@@ -270,7 +256,6 @@ const Puzzle = ({ archiveDate, notice }) => {
               image={image}
               imageError={imageError}
               onShare={onShare}
-              onSaveImage={onSaveImage}
               onStats={() => setModal('stats')}
               archive={isArchive}
               onRandomPast={randomPast}
@@ -299,7 +284,7 @@ const Puzzle = ({ archiveDate, notice }) => {
           {!done && <AdSlot name="game" />}
         </section>
         {!isArchive && !done && (
-          <p className="archive-link"><Link to="/biomedle/archive">Play past puzzles</Link></p>
+          <p className="archive-link"><Link to="/biomedle/archive">Previous puzzles</Link></p>
         )}
       </div>
 
