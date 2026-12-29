@@ -1,5 +1,7 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import SiteLinks from '../pages/SiteLinks';
+import { GAME_PATH } from '../../routes';
 
 const GameTemplate = ({ children, onHelp, onStats }) => (
   <div className="bm">
@@ -12,7 +14,9 @@ const GameTemplate = ({ children, onHelp, onStats }) => (
         )}
       </div>
       <h1 className="bm-title">
-        Biome<span>dle</span>
+        <Link to={GAME_PATH} className="bm-title__link" aria-label="Biomedle: today’s puzzle">
+          Biome<span>dle</span>
+        </Link>
       </h1>
       <div className="bm-header__side bm-header__side--right">
         {onStats && (
