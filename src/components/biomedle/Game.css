@@ -67,17 +67,24 @@
   letter-spacing: -0.02em;
 }
 
-.bm-title span {
+.bm-title__word span {
   color: var(--accent);
 }
 
 .bm-title__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   color: inherit;
   text-decoration: none;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   border-radius: 8px;
+}
+
+.bm-title__mark {
+  flex: none;
 }
 
 .bm-title__link:focus-visible {
