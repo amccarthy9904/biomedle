@@ -19,6 +19,11 @@ export const BIOME_COLORS = {
 
 export const biomeColor = (name) => BIOME_COLORS[name] || '#9AA39C';
 
+// What players see. The data keeps RESOLVE's key 'N/A' for its "Rock and Ice" ecoregion (glaciers,
+// ice caps and bare high mountains), so it is renamed only on screen.
+const BIOME_LABELS = { 'N/A': 'Rock and Ice' };
+export const biomeLabel = (name) => BIOME_LABELS[name] || name;
+
 /** Biomes sorted by share, largest first: [[name, share], ...] */
 export const sortedBiomes = (biomes) => Object.entries(biomes).sort((a, b) => b[1] - a[1]);
 

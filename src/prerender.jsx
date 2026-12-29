@@ -33,7 +33,7 @@ const Intro = ({ archive }) => (
           : 'Everyone gets the same country, and a new puzzle starts at midnight UTC. Share your result without spoiling the answer, and keep your streak going.'}
       </p>
       <p className="small">
-        <Link to="/how-to-play">How to play</Link> · <Link to={archive ? GAME_PATH : ARCHIVE_PATH}>{archive ? 'Today’s puzzle' : 'Past puzzles'}</Link> · <Link to="/about">About</Link>
+        <Link to="/how-to-play">How to play</Link> · <Link to={archive ? GAME_PATH : ARCHIVE_PATH}>{archive ? 'Today’s puzzle' : 'Previous puzzles'}</Link> · <Link to="/about">About</Link>
       </p>
       <noscript>
         <p>Biomedle needs JavaScript to run.</p>

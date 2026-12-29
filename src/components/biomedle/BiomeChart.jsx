@@ -1,14 +1,14 @@
 import React from 'react';
 import { Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip } from 'chart.js';
-import { biomeColor, sortedBiomes, formatShare } from '../../game/biomes';
+import { biomeColor, biomeLabel, sortedBiomes, formatShare } from '../../game/biomes';
 
 ChartJS.register(ArcElement, Tooltip);
 
 const BiomeChart = ({ biomes, size = 'large', centerLabel }) => {
   const entries = sortedBiomes(biomes);
   const data = {
-    labels: entries.map(([name]) => name),
+    labels: entries.map(([name]) => biomeLabel(name)),
     datasets: [
       {
         data: entries.map(([, share]) => Math.round(share * 1000) / 10),
@@ -29,7 +29,7 @@ const BiomeChart = ({ biomes, size = 'large', centerLabel }) => {
       tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${ctx.parsed}%` } },
     },
   };
-  const summary = entries.map(([name, share]) => `${name} ${formatShare(share)}`).join(', ');
+  const summary = entries.map(([name, share]) => `${biomeLabel(name)} ${formatShare(share)}`).join(', ');
 
   return (
     <div className={`biome-chart biome-chart--${size}`}>
@@ -42,7 +42,7 @@ const BiomeChart = ({ biomes, size = 'large', centerLabel }) => {
           {entries.map(([name, share]) => (
             <li key={name}>
               <span className="swatch" style={{ background: biomeColor(name) }} aria-hidden="true" />
-              <span className="biome-legend__name">{name}</span>
+              <span className="biome-legend__name">{biomeLabel(name)}</span>
               <span className="biome-legend__pct">{formatShare(share)}</span>
             </li>
           ))}

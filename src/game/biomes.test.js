@@ -1,4 +1,4 @@
-import { formatArea } from './biomes';
+import { formatArea, biomeLabel } from './biomes';
 
 describe('formatArea', () => {
   test('rounds to 3 significant figures', () => {
@@ -11,5 +11,14 @@ describe('formatArea', () => {
     expect(formatArea(21.8)).toBe('21.8 km²');
     expect(formatArea(15.83)).toBe('15.8 km²');
     expect(formatArea(0.44)).toBe('0.44 km²');
+  });
+});
+
+describe('biomeLabel', () => {
+  test("shows RESOLVE's 'N/A' (Rock and Ice) as Rock and Ice", () => {
+    expect(biomeLabel('N/A')).toBe('Rock and Ice');
+  });
+  test('leaves other biome names as they are', () => {
+    expect(biomeLabel('Tundra')).toBe('Tundra');
   });
 });
