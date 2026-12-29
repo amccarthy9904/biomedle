@@ -29,7 +29,7 @@ const HelpModal = ({ onClose }) => (
       for everyone.
     </p>
     <p className="muted small">
-      {ANSWER_POOL.length} countries are in the game so far. Others are marked “no data yet” and don’t use a guess.
+      You can guess any country or territory. {ANSWER_POOL.length} of them can be the daily answer so far.
     </p>
     <p className="muted small">
       Biome data: RESOLVE Ecoregions 2017, processed with Google Earth Engine. Areas are approximate.
