@@ -40,6 +40,8 @@ The output goes to `build/` (Vite `build.outDir`, kept so the Amplify artifact p
 
 `VITE_IMAGE_BASE` is optional. It overrides the map image base URL (default: the CloudFront distribution in front of the `biomedle-images` S3 bucket).
 
+The after-guess sand animation reads map pixels, so the images need a CORS header. CloudFront sends one only to `https://www.9904.io`; on localhost the animation falls back to the comparison view. To see it locally, serve a copy of the maps with `Access-Control-Allow-Origin: *` and point `VITE_IMAGE_BASE` at it.
+
 ## Data
 
 `src/game/countryData.json` holds every country's area (m²) and biome shares. It is written by `regen_countries.py export-json` in the [biomedle_data](https://github.com/amccarthy9904/biomedle_data) repo; map images are uploaded to S3 by `regen_countries.py upload`. Commit the new JSON after regenerating data.
