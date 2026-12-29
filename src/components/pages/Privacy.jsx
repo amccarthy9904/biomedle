@@ -7,8 +7,8 @@ const Privacy = () => (
   <PageLayout title="Privacy policy">
     <p className="muted small">Last updated: December 2026.</p>
     <p>
-      This policy explains what Biomedle (www.9904.io/biomedle) stores on your device and what third parties may collect
-      when ads are shown.
+      This policy explains what Biomedle (www.9904.io/biomedle) stores on your device, how it counts visits, and what
+      third parties may collect when ads are shown.
     </p>
 
     <h2>What Biomedle stores in your browser</h2>
@@ -17,6 +17,23 @@ const Privacy = () => (
       uses your browser’s local storage: today’s guesses, your statistics (games played, wins, streaks) and whether
       you have seen the help screen. This data never leaves your device through Biomedle. You can remove it at any time
       by clearing site data for this website in your browser settings.
+    </p>
+
+    <h2>Visitor statistics</h2>
+    <p>
+      Biomedle counts visits with Cloudflare Web Analytics to learn how many people play and which pages they open. It
+      sets no cookies and uses no local storage, and it does not track you across other websites or build a profile
+      of you. When a page loads, a small script sends Cloudflare the page address, the referring site, your browser
+      and device type, and timing data about how fast the page loaded. Cloudflare processes your IP address to deliver
+      this but does not use it to identify you. See{' '}
+      <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">
+        cloudflare.com/web-analytics
+      </a>{' '}
+      and{' '}
+      <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">
+        Cloudflare’s privacy policy
+      </a>
+      .
     </p>
 
     <h2>Advertising</h2>
