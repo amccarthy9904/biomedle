@@ -24,6 +24,7 @@ test('every page in routes.js pre-renders with real content', () => {
     expect(p.html.length).toBeGreaterThan(500);
   }
   expect(pages.find((p) => p.path === '/about').html).toContain('RESOLVE Ecoregions 2017');
+  expect(pages.find((p) => p.path === '/about').html).toContain('the Philippines and Australia have mangroves');
   expect(pages.find((p) => p.path === '/biomedle').html).toContain('Guess the country from its biomes');
 });
 

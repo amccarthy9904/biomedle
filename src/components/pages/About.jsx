@@ -32,6 +32,11 @@ const About = () => (
       border or status. The list of 196 answerable countries is the 193 UN member states plus the Holy See, Taiwan and
       Palestine.
     </p>
+    <p>
+      The biome map shows the main natural biome of each region, so smaller or patchy habitats can be missing. For
+      example, the Philippines and Australia have mangroves, and Norway and Switzerland have glaciers, but the map
+      shows none there.
+    </p>
     <h2>Your data</h2>
     <p>
       Biomedle has no accounts. Your progress and statistics stay in your browser. Details are in the{' '}
