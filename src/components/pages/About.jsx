@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import PageLayout from './PageLayout';
+import { BIOME_INFO } from '../../game/biomeInfo';
+import { biomeLabel } from '../../game/biomes';
 
 const About = () => (
   <PageLayout title="About Biomedle">
@@ -25,6 +27,16 @@ const About = () => (
       </li>
       <li>
         <strong>Processing and maps:</strong> Google Earth Engine.
+      </li>
+      <li>
+        <strong>Biome photos:</strong> public domain or CC0 images from Wikimedia Commons, cropped:
+        <ul>
+          {Object.entries(BIOME_INFO).map(([name, info]) => (
+            <li key={name}>
+              {biomeLabel(name)}: <a href={info.source}>{info.place}</a>, {info.credit} ({info.license})
+            </li>
+          ))}
+        </ul>
       </li>
     </ul>
     <p>
