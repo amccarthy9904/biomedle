@@ -33,7 +33,7 @@ export const COUNTRIES = [
   {"key":"belarus","name":"Belarus","aliases":[]},
   {"key":"belize","name":"Belize","aliases":[]},
   {"key":"canada","name":"Canada","aliases":[]},
-  {"key":"congo, democratic republic of the","name":"DR Congo","aliases":["Congo, Democratic Republic of the","Democratic Republic of the Congo","DRC","Zaire"]},
+  {"key":"congo, democratic republic of the","name":"Democratic Republic of the Congo","aliases":["Congo, Democratic Republic of the","DR Congo","DRC","Zaire"]},
   {"key":"central african republic","name":"Central African Republic","aliases":[]},
   {"key":"congo","name":"Republic of the Congo","aliases":["Congo","Congo-Brazzaville"]},
   {"key":"switzerland","name":"Switzerland","aliases":[]},
