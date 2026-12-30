@@ -34,4 +34,7 @@
   margin: 16px 0 0;
   min-height: 250px;
   overflow: hidden;
+  /* Faint outline so the space reads as an ad spot even when no ad has filled it. */
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
 }
