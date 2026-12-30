@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { msUntilNextPuzzle } from '../../game/logic';
 import { formatCountdown } from '../../game/archive';
-import AdSlot from '../../ads/AdSlot';
 import { recoloredMapUrl } from '../../game/recolor';
 
 // Ticks once a second; when the UTC day turns over it calls onElapsed so the new puzzle loads.
@@ -92,7 +91,6 @@ const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError,
           </p>
         </>
       )}
-      <AdSlot name="result" />
     </section>
   );
 };
