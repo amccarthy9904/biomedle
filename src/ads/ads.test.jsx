@@ -12,8 +12,8 @@ beforeEach(() => {
   delete window.adsbygoogle;
 });
 
-test('shipped config is inert', () => {
-  expect(ADSENSE_CLIENT).toBe('');
+test('shipped config: publisher ID set (site verification), no ad units yet', () => {
+  expect(ADSENSE_CLIENT).toMatch(/^ca-pub-\d{16}$/);
   expect(Object.values(AD_SLOTS).every((v) => v === '')).toBe(true);
   expect(CONTACT_EMAIL).toBe('');
 });

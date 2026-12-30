@@ -3,7 +3,7 @@
 // See ADS_TODO.md for the owner steps to turn ads on.
 
 // AdSense publisher ID, e.g. 'ca-pub-0000000000000000'. Leave '' until AdSense approves the site.
-export const ADSENSE_CLIENT = '';
+export const ADSENSE_CLIENT = 'ca-pub-6131329410084498';
 
 // Ad unit (slot) IDs created in the AdSense console (Ads > By ad unit > Display ads).
 // A slot with an empty ID renders nothing.
