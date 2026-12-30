@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import GameTemplate from './GameTemplate';
 import BiomeChart from './BiomeChart';
@@ -37,7 +37,6 @@ import {
   resolvePuzzleParam,
   saveArchiveGame,
 } from '../../game/archive';
-import { makeShareImage } from '../../game/shareImage';
 import { prefersReducedMotion } from '../../game/sand';
 import './Game.css';
 
@@ -174,23 +173,6 @@ const Puzzle = ({ archiveDate, notice }) => {
     rows,
     archive: isArchive,
   };
-  const shareFileName = `biomedle-${puzzleNumber(puzzleDate)}.png`;
-
-  // Make the result image as soon as the game ends, so Share can hand it over without waiting:
-  // iOS Safari refuses navigator.share after async work inside the tap.
-  const shareImageRef = useRef(null);
-  const shareImageKey = game.status !== 'playing' && rows.every((r) => !r.pending)
-    ? `${puzzleDate}:${rows.map((r) => r.score).join(',')}` : '';
-  useEffect(() => {
-    shareImageRef.current = null;
-    if (!shareImageKey) return undefined;
-    let live = true;
-    makeShareImage(shareOpts)
-      .then((blob) => { if (live && blob) shareImageRef.current = new File([blob], shareFileName, { type: 'image/png' }); })
-      .catch(() => {});
-    return () => { live = false; };
-  }, [shareImageKey]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const onShare = async () => {
     const text = shareText({
       ...shareOpts,
@@ -198,12 +180,8 @@ const Puzzle = ({ archiveDate, notice }) => {
     });
     try {
       if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-        const file = shareImageRef.current;
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ text, files: [file] });
-        } else {
-          await navigator.share({ text });
-        }
+        // Text only: with an image attached, many Android apps drop the text.
+        await navigator.share({ text });
         return 'Shared!';
       }
       await navigator.clipboard.writeText(text);
