@@ -22,11 +22,11 @@ export const BIOME_INFO = {
   },
   'Tropical & Subtropical Coniferous Forests': {
     img: 'tropical-conifer',
-    blurb: 'Warm pine and pine–oak forests, mostly in Mexico, Central America and the Caribbean, often on poor or dry soils.',
-    place: 'Caribbean pine, Pinar del Río, Cuba',
-    credit: 'tonyblake',
+    blurb: 'Warm pine and pine–oak forests, mostly in Mexico, Central America and the Caribbean, with smaller patches in tropical Asia.',
+    place: 'Benguet pine, Bukidnon, Philippines',
+    credit: 'Obsidian Soul',
     license: 'CC0',
-    source: `${C}Pinus_caribaea,_Candelaria,_Pinar_del_R%C3%ADo,_Cuba_1.jpg`,
+    source: `${C}Pinus_kesiya_(Benguet_pine)_in_Bukidnon,_Philippines_01.jpg`,
   },
   'Temperate Broadleaf & Mixed Forests': {
     img: 'temperate-broadleaf',
