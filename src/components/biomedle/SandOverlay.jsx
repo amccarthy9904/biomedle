@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Modal from './Modal';
+import { themeColor } from './SettingsContext';
 import { countryImageUrl } from '../../game/api';
-import { biomeLabel, formatShare } from '../../game/biomes';
+import { biomeLabel, formatShare, isColorblindPalette } from '../../game/biomes';
+import { recolorImageToCanvas } from '../../game/recolor';
 import { paletteFor, rowInterval, sampleBlocks, sharedSegments, sliceAngles, thinBlocks } from '../../game/sand';
 
 // Scene, in CSS pixels; the canvas scales down with the card on narrow screens.
@@ -23,10 +25,14 @@ const KEEP = 0.9; // 10% fewer blocks
 const JITTER_MS = 40;
 const LOAD_TIMEOUT_MS = 4000;
 const DONE_HOLD_MS = 3500;
-const RING_BG = '#1f2a22';
-const SLICE_BORDER = '#141b16';
-const TEXT = '#e9f0ea';
-const MUTED = '#9aab9e';
+// Canvas colours come from the theme (CSS custom properties), read when the animation starts.
+const sceneColors = () => ({
+  ring: themeColor('--surface-2', '#1f2a22'),
+  border: themeColor('--surface', '#172019'),
+  text: themeColor('--text', '#e9f0ea'),
+  muted: themeColor('--muted', '#9aab9e'),
+});
+let C = sceneColors();
 
 const loadImage = (url) => new Promise((resolve, reject) => {
   const img = new Image();
@@ -68,7 +74,7 @@ const sector = (ctx, cx, a0, a1, rOut, rIn) => {
 /** A donut whose slice i is filled from the rim inward by fill[i] (0..1). */
 const drawDonut = (ctx, cx, slices, fill) => {
   sector(ctx, cx, 0, Math.PI * 2, R, R_IN);
-  ctx.fillStyle = RING_BG;
+  ctx.fillStyle = C.ring;
   ctx.fill();
   slices.forEach((s, i) => {
     const f = fill[i];
@@ -78,7 +84,7 @@ const drawDonut = (ctx, cx, slices, fill) => {
     ctx.fill();
   });
   if (slices.length > 1) {
-    ctx.strokeStyle = SLICE_BORDER;
+    ctx.strokeStyle = C.border;
     ctx.lineWidth = 2;
     slices.forEach((s) => {
       ctx.beginPath();
@@ -101,10 +107,10 @@ const drawStatic = (ctx, mysterySlices, guessName) => {
   drawDonut(ctx, RIGHT_X, mysterySlices, mysterySlices.map(() => 1));
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = MUTED;
+  ctx.fillStyle = C.muted;
   ctx.font = "800 26px Inter, system-ui, sans-serif";
   ctx.fillText('?', RIGHT_X, CY + 1);
-  ctx.fillStyle = TEXT;
+  ctx.fillStyle = C.text;
   ctx.font = "600 13px Inter, system-ui, sans-serif";
   ctx.fillText(fitText(ctx, guessName, W / 2 - 8), LEFT_X, LABEL_Y);
   ctx.fillText('Mystery country', RIGHT_X, LABEL_Y);
@@ -120,6 +126,7 @@ function runSand(canvas, { guessKey, guessName, guessBiomes, answerBiomes }, onD
   canvas.height = H * dpr;
   const ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
+  C = sceneColors();
   const slices = sliceAngles(guessBiomes);
   const mysterySlices = sliceAngles(answerBiomes);
   const sliceIndex = new Map(slices.map((s, i) => [s.name, i]));
@@ -149,6 +156,10 @@ function runSand(canvas, { guessKey, guessName, guessBiomes, answerBiomes }, onD
       clearTimeout(timeout);
       const box = fitMap(img);
       const { blocks, rows } = sampleBlocks(readPixels(img, box), box.w, box.h, BLOCK, paletteFor(guessBiomes));
+      // In colourblind mode the map itself is repainted to match the colourblind donut colours.
+      const pic = isColorblindPalette()
+        ? recolorImageToCanvas(img, Math.round(box.w * dpr), Math.round(box.h * dpr), guessBiomes)
+        : img;
       const interval = rowInterval(rows, { total: ROWS_MS, min: 18, max: 60 });
       // Bottom row goes first; each block gets a little jitter so the row crumbles like sand.
       const items = thinBlocks(blocks, KEEP).map((b) => ({
@@ -184,7 +195,7 @@ function runSand(canvas, { guessKey, guessName, guessBiomes, answerBiomes }, onD
             ctx.beginPath();
             ctx.rect(box.x, box.y, box.w, Math.min(box.h, keepH));
             ctx.clip();
-            ctx.drawImage(img, box.x, box.y, box.w, box.h);
+            ctx.drawImage(pic, box.x, box.y, box.w, box.h);
             ctx.restore();
           }
           // Blocks in flight; each aims at its slice's current sand level in the left donut.
@@ -299,6 +310,17 @@ const SandOverlay = ({ guessKey, guessName, guessBiomes, answerBiomes, score, on
 
   const skip = useCallback(() => (done ? onClose() : runRef.current?.finish()), [done, onClose]);
 
+  // Space skips to the end, then closes, like a tap.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== ' ' && e.code !== 'Space') return;
+      e.preventDefault();
+      skip();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [skip]);
+
   return (
     <Modal title={guessName} onClose={skip} className="modal--sand">
       <div className="sand" onClick={skip} role="presentation">
@@ -312,7 +334,7 @@ const SandOverlay = ({ guessKey, guessName, guessBiomes, answerBiomes, score, on
           />
           {done && <Result guessBiomes={guessBiomes} answerBiomes={answerBiomes} score={score} />}
         </div>
-        <p className="sand__hint">{done ? 'Tap to close' : 'Tap to skip'}</p>
+        <p className="sand__hint">{done ? 'Tap or press Space to close' : 'Tap or press Space to skip'}</p>
         <p className="visually-hidden" aria-live="polite">
           {done ? `${guessName}: ${score}% biome match with the mystery country` : ''}
         </p>

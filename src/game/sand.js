@@ -1,14 +1,39 @@
 // Pure helpers for the "sand" animation: a guessed country's biome map breaks into 5×5 blocks
 // that fall, one row at a time, into that country's biome donut.
-import { biomeColor, sortedBiomes } from './biomes';
+import { biomeColor, mapColor, sortedBiomes } from './biomes';
 
 export const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-/** [{ name, color, rgb }] for the biomes a country has, largest share first. */
-export const paletteFor = (biomes) => sortedBiomes(biomes).map(([name]) => {
-  const color = biomeColor(name);
-  return { name, color, rgb: hexToRgb(color) };
-});
+/**
+ * [{ name, color, rgb }] for the biomes a country has, largest share first. rgb is the biome's colour
+ * in the map images (to match pixels against); color is how to draw it in the current palette.
+ */
+export const paletteFor = (biomes) => sortedBiomes(biomes).map(([name]) => ({
+  name,
+  color: biomeColor(name),
+  rgb: hexToRgb(mapColor(name)),
+}));
+
+/**
+ * Repaint RGBA pixels in place: each opaque pixel takes the current-palette colour of the nearest
+ * biome in the palette (matched on the map colours); alpha is kept, so edges stay smooth.
+ */
+export function recolorPixels(pixels, palette) {
+  if (!palette.length) return pixels;
+  const out = palette.map((p) => hexToRgb(p.color));
+  const cache = new Map();
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3] === 0) continue;
+    const key = (pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2];
+    let k = cache.get(key);
+    if (k === undefined) {
+      k = palette.indexOf(nearestBiome([pixels[i], pixels[i + 1], pixels[i + 2]], palette));
+      cache.set(key, k);
+    }
+    [pixels[i], pixels[i + 1], pixels[i + 2]] = out[k];
+  }
+  return pixels;
+}
 
 /** The palette entry closest to an [r, g, b] colour (squared RGB distance). */
 export function nearestBiome(rgb, palette) {

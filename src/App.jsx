@@ -8,11 +8,13 @@ import About from './components/pages/About';
 import Privacy from './components/pages/Privacy';
 import Contact from './components/pages/Contact';
 import LegacyRedirect from './components/pages/LegacyRedirect';
+import { SettingsProvider } from './components/biomedle/SettingsContext';
 import { ARCHIVE_PATH, GAME_PATH, pageFor } from './routes';
 
 const page = (path, el) => <Route path={path} element={<Titled title={pageFor(path).title}>{el}</Titled>} />;
 
 const App = () => (
+  <SettingsProvider>
   <BrowserRouter>
     <Routes>
       <Route path="/" element={<Navigate to={GAME_PATH} replace />} />
@@ -28,6 +30,7 @@ const App = () => (
       <Route path="*" element={<Navigate to={GAME_PATH} replace />} />
     </Routes>
   </BrowserRouter>
+  </SettingsProvider>
 );
 
 export default App;
