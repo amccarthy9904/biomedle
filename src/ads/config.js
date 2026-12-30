@@ -13,7 +13,7 @@ export const AD_SLOTS = {
 };
 
 // Shown on /contact. Leave '' to show "contact form coming soon" instead.
-export const CONTACT_EMAIL = '';
+export const CONTACT_EMAIL = 'contact@9904.io';
 
 // Regions where consent is denied by default (Consent Mode v2): EEA + UK + Switzerland.
 export const CONSENT_DENIED_REGIONS = [
