@@ -47,10 +47,9 @@ const About = () => (
     <p>
       The biome map shows the main natural biome of each region, so smaller or patchy habitats can be missing. For
       example, the Philippines and Australia have mangroves, and Norway and Switzerland have glaciers, but the map
-      shows none there. We made two corrections. The source map covers most of Saint Kitts and Nevis, and about a third of
+      shows none there. We made one correction: the source map covers most of Saint Kitts and Nevis, and about a third of
       Saint Vincent and the Grenadines, with mangroves that satellite images don’t show, so those areas use the nearest
-      other biome instead. It also shows all of Barbados as desert, but the island gets 1,100–2,200 mm of rain a year and
-      was once forested, so Barbados counts as tropical dry broadleaf forest.
+      other biome instead.
     </p>
     <h2>Your data</h2>
     <p>
