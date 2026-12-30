@@ -31,7 +31,7 @@ const HowToPlay = () => (
     </p>
     <h2>Which countries can be the answer?</h2>
     <p>
-      Any of the {ANSWER_POOL.length} countries can be the answer: the 193 UN member states plus the Holy See, Taiwan
+      Any of the {ANSWER_POOL.length} countries can be the answer: the 193 UN member states plus Vatican City, Taiwan
       and Palestine. Territories aren’t included.
     </p>
     <p className="muted small">

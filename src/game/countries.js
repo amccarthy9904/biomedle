@@ -1,5 +1,5 @@
 // Every country a player can guess, and every one can be the daily answer: the 193 UN members,
-// the Holy See, Taiwan and Palestine (196). Territories and Western Sahara are left out (2026-12-28).
+// Vatican City (key "holy see"), Taiwan and Palestine (196). Territories and Western Sahara are left out (2026-12-28).
 // key = the API / DynamoDB key (lowercase ISO 3166 name);
 // name = what players see; aliases = other names accepted when guessing.
 

@@ -41,7 +41,7 @@ const About = () => (
     </ul>
     <p>
       Areas are approximate and boundaries follow the datasets above; they are not a statement about any disputed
-      border or status. The list of 196 answerable countries is the 193 UN member states plus the Holy See, Taiwan and
+      border or status. The list of 196 answerable countries is the 193 UN member states plus Vatican City, Taiwan and
       Palestine.
     </p>
     <p>

@@ -1,6 +1,6 @@
 import COUNTRY_DATA from './countryData.json';
 
-// Countries that can be the daily answer: all 196 countries in countries.js (193 UN members, the Holy See,
+// Countries that can be the daily answer: all 196 countries in countries.js (193 UN members, Vatican City,
 // Taiwan and Palestine). Set 2026-12-28; it replaced a 188-key pool that included territories.
 // Edit with care: the daily schedule is a seeded shuffle of this list, so any change reshuffles every future answer.
 export const ANSWER_POOL = [
