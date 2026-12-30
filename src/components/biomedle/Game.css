@@ -277,6 +277,77 @@
   max-width: 100%;
 }
 
+/* Hover card for a donut slice (BiomeChart). */
+.biome-tip {
+  position: absolute;
+  left: 50%;
+  z-index: 20;
+  width: 260px;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 10px 30px var(--shadow);
+  pointer-events: none;
+  text-align: left;
+}
+
+.biome-tip--below {
+  transform: translate(-50%, 18px);
+}
+
+.biome-tip--above {
+  transform: translate(-50%, calc(-100% - 18px));
+}
+
+.biome-tip__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--border);
+}
+
+.biome-tip__body {
+  padding: 10px 12px 12px;
+}
+
+.biome-tip__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.biome-tip__head .swatch {
+  flex: none;
+  margin-top: 2px;
+}
+
+.biome-tip__name {
+  flex: 1;
+}
+
+.biome-tip__pct {
+  font-variant-numeric: tabular-nums;
+}
+
+.biome-tip__blurb {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.biome-tip__place {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
 .biome-chart__center {
   position: absolute;
   inset: 0;
