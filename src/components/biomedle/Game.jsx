@@ -274,7 +274,7 @@ const Puzzle = ({ archiveDate, notice }) => {
             </div>
           )}
           <GuessList rows={rows} limit={GUESS_LIMIT} highlightKey={newestKey} />
-          {!done && <AdSlot name="game" />}
+          <AdSlot name="game" />
         </section>
         {!isArchive && !done && (
           <p className="archive-link"><Link to="/biomedle/archive">Previous puzzles</Link></p>
