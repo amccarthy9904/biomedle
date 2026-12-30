@@ -112,6 +112,30 @@ export function areaHint(guessArea, answerArea) {
   return 'same';
 }
 
+/**
+ * How the mystery country's area compares with the guess, for the sand animation.
+ * { dir: 'bigger' | 'smaller' | 'same', pct, times }: pct is the whole-number percentage difference
+ * (smaller tops out at 99), and times is set (one decimal under 100) when the answer is 10× or more
+ * the guess, where a percentage stops being readable. 'same' follows areaHint's 5% band.
+ */
+export function sizeDiff(guessArea, answerArea) {
+  const dir = areaHint(guessArea, answerArea);
+  if (dir === 'same') return { dir, pct: 0, times: null };
+  const ratio = answerArea / guessArea;
+  if (dir === 'smaller') return { dir, pct: Math.min(99, Math.max(5, Math.round((1 - ratio) * 100))), times: null };
+  const pct = Math.max(5, Math.round((ratio - 1) * 100));
+  if (ratio < 10) return { dir, pct, times: null };
+  const times = ratio < 100 ? Math.round(ratio * 10) / 10 : Math.round(ratio);
+  return { dir, pct, times };
+}
+
+/** "45% smaller", "120% bigger", "12.5× bigger", "about the same size". */
+export function sizeDiffText({ dir, pct, times }) {
+  if (dir === 'same') return 'about the same size';
+  if (times) return `${times.toLocaleString('en-US')}× bigger`;
+  return `${pct}% ${dir}`;
+}
+
 export function newGame(key, answer) {
   return answer ? { date: key, answer, guesses: [], status: 'playing' } : { date: key, guesses: [], status: 'playing' };
 }

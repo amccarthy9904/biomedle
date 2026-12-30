@@ -4,6 +4,7 @@ import { themeColor } from './SettingsContext';
 import { countryImageUrl } from '../../game/api';
 import { biomeLabel, formatShare, isColorblindPalette } from '../../game/biomes';
 import { recolorImageToCanvas } from '../../game/recolor';
+import { sizeDiff, sizeDiffText } from '../../game/logic';
 import { paletteFor, rowInterval, sampleBlocks, sharedSegments, sliceAngles, thinBlocks } from '../../game/sand';
 
 // Scene, in CSS pixels; the canvas scales down with the card on narrow screens.
@@ -259,8 +260,18 @@ const CountUp = ({ to, ms = 800 }) => {
   return <>{n}</>;
 };
 
-/** Score and shared-biome bar, shown where the map was once the left donut is full. */
-const Result = ({ guessBiomes, answerBiomes, score }) => {
+/** "Mystery country is 45% smaller", with the percentage counting up like the score. */
+const SizeLine = ({ diff }) => (
+  <p className={`sand__size sand__size--${diff.dir}`}>
+    Mystery country is{' '}
+    {diff.dir === 'same' || diff.times
+      ? <strong>{sizeDiffText(diff)}</strong>
+      : <><strong><CountUp to={diff.pct} />%</strong> {diff.dir}</>}
+  </p>
+);
+
+/** Score, size difference and shared-biome bar, shown where the map was once the left donut is full. */
+const Result = ({ guessBiomes, answerBiomes, score, diff }) => {
   const [grown, setGrown] = useState(false);
   useEffect(() => {
     const t = requestAnimationFrame(() => setGrown(true));
@@ -271,6 +282,7 @@ const Result = ({ guessBiomes, answerBiomes, score }) => {
       <p className="sand__score">
         <strong><CountUp to={score} />%</strong> biome match
       </p>
+      {diff && <SizeLine diff={diff} />}
       <div className="sand__bar" aria-hidden="true">
         {sharedSegments(guessBiomes, answerBiomes).map((s) => (
           <span
@@ -287,14 +299,16 @@ const Result = ({ guessBiomes, answerBiomes, score }) => {
 
 /**
  * After a guess: the guessed country's map, centred above two donuts, falls into the empty left donut
- * (the guess); the right donut is the mystery country. Then the match score counts up where the map was.
+ * (the guess); the right donut is the mystery country. Then the match score and how much bigger or smaller
+ * the mystery country is count up where the map was.
  * Tap or Escape skips to the end, then closes.
  */
-const SandOverlay = ({ guessKey, guessName, guessBiomes, answerBiomes, score, onClose }) => {
+const SandOverlay = ({ guessKey, guessName, guessBiomes, answerBiomes, guessArea, answerArea, score, onClose }) => {
   const canvasRef = useRef(null);
   const runRef = useRef(null);
   const [done, setDone] = useState(false);
   const markDone = useCallback(() => setDone(true), []);
+  const diff = guessArea && answerArea ? sizeDiff(guessArea, answerArea) : null;
 
   useEffect(() => {
     if (!canvasRef.current) return undefined;
@@ -332,11 +346,11 @@ const SandOverlay = ({ guessKey, guessName, guessBiomes, answerBiomes, score, on
             aria-label={`Biome map of ${guessName} falling into its biome chart, next to the mystery country's chart`}
             role="img"
           />
-          {done && <Result guessBiomes={guessBiomes} answerBiomes={answerBiomes} score={score} />}
+          {done && <Result guessBiomes={guessBiomes} answerBiomes={answerBiomes} score={score} diff={diff} />}
         </div>
         <p className="sand__hint">{done ? 'Tap or press Space to close' : 'Tap or press Space to skip'}</p>
         <p className="visually-hidden" aria-live="polite">
-          {done ? `${guessName}: ${score}% biome match with the mystery country` : ''}
+          {done ? `${guessName}: ${score}% biome match with the mystery country${diff ? `, which is ${sizeDiffText(diff)}` : ''}` : ''}
         </p>
       </div>
     </Modal>
