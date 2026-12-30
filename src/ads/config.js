@@ -7,9 +7,9 @@ export const ADSENSE_CLIENT = 'ca-pub-6131329410084498';
 
 // Ad unit (slot) IDs created in the AdSense console (Ads > By ad unit > Display ads).
 // A slot with an empty ID renders nothing.
+// One ad only: below the guess list while playing; the result screen has none (owner's choice, 2026-12-29).
 export const AD_SLOTS = {
-  game: '', // below the guess list while playing
-  result: '', // inside the result panel after a game ends
+  game: '6756826367', // biomedle-horizontal
 };
 
 // Shown on /contact. Leave '' to show "contact form coming soon" instead.

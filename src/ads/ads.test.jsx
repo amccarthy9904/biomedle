@@ -13,9 +13,9 @@ beforeEach(() => {
   delete window.adsbygoogle;
 });
 
-test('shipped config: publisher ID set (site verification), no ad units yet', () => {
+test('shipped config: publisher ID and the one game ad unit', () => {
   expect(ADSENSE_CLIENT).toMatch(/^ca-pub-\d{16}$/);
-  expect(Object.values(AD_SLOTS).every((v) => v === '')).toBe(true);
+  expect(AD_SLOTS).toEqual({ game: '6756826367' });
   expect(CONTACT_EMAIL).toBe('contact@9904.io');
 });
 
@@ -26,7 +26,7 @@ test('disabled: no script injected and no consent calls', () => {
 });
 
 test('AdSlot renders nothing when disabled', () => {
-  const { container } = render(<AdSlot name="game" />);
+  const { container } = render(<AdSlot name="game" client="" />);
   expect(container).toBeEmptyDOMElement();
   const withSlotNoClient = render(<AdSlot name="game" client="" slots={{ game: '123' }} />);
   expect(withSlotNoClient.container).toBeEmptyDOMElement();
