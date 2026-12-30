@@ -287,6 +287,8 @@ const Puzzle = ({ archiveDate, notice }) => {
           guessName={sandRow.name}
           guessBiomes={sandRow.data.biomes}
           answerBiomes={answer.biomes}
+          guessArea={sandRow.data.areaKm2}
+          answerArea={answer.areaKm2}
           score={sandRow.score}
           onClose={closeSand}
         />

@@ -1,6 +1,6 @@
 import {
   GUESS_LIMIT, dateKey, puzzleNumber, answerForDate, normalize, resolveGuess, suggest,
-  similarity, areaHint, newGame, applyGuess, emptyStats, recordResult, displayStreak,
+  similarity, areaHint, sizeDiff, sizeDiffText, newGame, applyGuess, emptyStats, recordResult, displayStreak,
   shareText, scoreSquare, loadGame, saveGame, loadStats, saveStats, msUntilNextPuzzle,
 } from './logic';
 import { COUNTRIES } from './countries';
@@ -168,6 +168,26 @@ describe('similarity', () => {
     const a = { x: 0.7, y: 0.3 };
     const b = { x: 0.2, y: 0.5, z: 0.3 };
     expect(similarity(a, b)).toBe(similarity(b, a));
+  });
+});
+
+describe('sizeDiff', () => {
+  test('percentages either way, × for 10 times or more, same within 5%', () => {
+    expect(sizeDiff(100, 145)).toEqual({ dir: 'bigger', pct: 45, times: null });
+    expect(sizeDiff(200, 110)).toEqual({ dir: 'smaller', pct: 45, times: null });
+    expect(sizeDiff(100, 103)).toEqual({ dir: 'same', pct: 0, times: null });
+    expect(sizeDiff(100, 950)).toEqual({ dir: 'bigger', pct: 850, times: null });
+    expect(sizeDiff(100, 1250)).toMatchObject({ dir: 'bigger', times: 12.5 });
+    expect(sizeDiff(21.8, 17_098_246).times).toBe(784323);
+    expect(sizeDiff(17_098_246, 21.8)).toEqual({ dir: 'smaller', pct: 99, times: null });
+    expect(sizeDiff(0, 100).dir).toBe('same');
+  });
+  test('text', () => {
+    expect(sizeDiffText(sizeDiff(100, 145))).toBe('45% bigger');
+    expect(sizeDiffText(sizeDiff(200, 110))).toBe('45% smaller');
+    expect(sizeDiffText(sizeDiff(100, 1250))).toBe('12.5× bigger');
+    expect(sizeDiffText(sizeDiff(21.8, 17_098_246))).toBe('784,323× bigger');
+    expect(sizeDiffText(sizeDiff(100, 100))).toBe('about the same size');
   });
 });
 

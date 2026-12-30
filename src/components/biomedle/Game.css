@@ -1017,6 +1017,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+.sand__size {
+  text-align: center;
+  font-size: 0.95rem;
+  margin-top: -4px;
+}
+
+.sand__size strong {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .sand__bar {
   display: flex;
   height: 14px;
