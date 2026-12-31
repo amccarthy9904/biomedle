@@ -9,6 +9,8 @@ import AchievementToast from '../components/biomedle/AchievementToast';
 import { SCENARIOS, countryName, reviewContext, runScenario } from './scenarios';
 import { CONTINENTS } from '../game/continents';
 import { LADDERS } from '../game/achievements';
+import { BIOME_INFO, biomeShort } from '../game/biomeInfo';
+import { biomeColor, biomeLabel } from '../game/biomes';
 
 // A full page load, so settings (read once at start-up) apply too.
 const open = (id) => {
@@ -64,6 +66,22 @@ const ReviewLab = () => {
             </ul>
           </section>
         ))}
+        <section className="card" data-testid="review-biome-names">
+          <h3>Biome names</h3>
+          <p className="muted small">The game shows the short name; the full name is on the About and biome pages.</p>
+          <ul className="biome-legend">
+            {Object.keys(BIOME_INFO).map((name) => (
+              <li key={name}>
+                <span className="swatch" style={{ background: biomeColor(name) }} aria-hidden="true" />
+                <span className="biome-legend__name">
+                  {biomeShort(name)}
+                  <br />
+                  <span className="muted small">{biomeLabel(name)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
         <section className="card">
           <h3>Achievement popups</h3>
           <p className="muted small">Shows one popup without changing any data.</p>

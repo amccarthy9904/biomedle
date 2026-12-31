@@ -73,3 +73,17 @@ test('winning today records the game in Statistics', async ({ page }) => {
   await openStats(page);
   await expect(page.locator('.stat-tile').first()).toContainText('1');
 });
+
+test('the game shows short biome names', async ({ page }) => {
+  await openScenario(page, 'legend-short-names');
+  await expect(page.locator('.biome-legend__name')).toHaveText([
+    'Tropical pine forests', 'Tropical dry forests', 'Tropical rainforests', 'Mangroves',
+  ]);
+  await expect(page.locator('.biome-chart__ring')).toHaveAttribute('aria-label', /Tropical pine forests 52%/);
+  await expect(page.locator('.game')).not.toContainText('Subtropical');
+});
+
+test('review lab lists every short biome name', async ({ page }) => {
+  await page.goto('/biomedle/demo');
+  await expect(page.getByTestId('review-biome-names').locator('li')).toHaveCount(15);
+});

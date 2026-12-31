@@ -2,7 +2,7 @@ import React from 'react';
 import Modal from './Modal';
 import { useSettings } from './SettingsContext';
 import { HARD_ACCENTS, HARD_ORIGINAL } from '../../game/settings';
-import { biomeLabel } from '../../game/biomes';
+import { biomeShort } from '../../game/biomeInfo';
 
 const Toggle = ({ id, label, hint, checked, onChange }) => (
   <div className="setting">
@@ -77,8 +77,8 @@ const SettingsModal = ({ onClose }) => {
                 type="button"
                 role="radio"
                 aria-checked={settings.hardAccent === a.id}
-                aria-label={biomeLabel(a.biome)}
-                title={biomeLabel(a.biome)}
+                aria-label={biomeShort(a.biome)}
+                title={biomeShort(a.biome)}
                 className={`accent-swatch${settings.hardAccent === a.id ? ' is-on' : ''}`}
                 style={{ background: a.swatch }}
                 onClick={() => update({ hardAccent: a.id })}
