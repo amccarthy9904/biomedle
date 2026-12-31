@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import PageLayout from './PageLayout';
-import { BIOME_INFO, biomeImage, biomePath } from '../../game/biomeInfo';
+import { BIOME_INFO, biomeImage, biomeImageSet, biomePath } from '../../game/biomeInfo';
 import { biomeStats } from '../../game/biomeStats';
 import { mapColor } from '../../game/biomes';
 
@@ -17,7 +17,15 @@ const BiomesIndex = () => (
       {Object.entries(BIOME_INFO).map(([name, info]) => (
         <li key={name} className="biome-card">
           <Link to={biomePath(name)} className="biome-card__link">
-            <img src={biomeImage(name)} alt="" width="1280" height="720" loading="lazy" />
+            <img
+              src={biomeImage(name)}
+              srcSet={biomeImageSet(name)}
+              sizes="(min-width: 520px) 230px, 80vw"
+              alt=""
+              width="640"
+              height="360"
+              loading="lazy"
+            />
             <span className="biome-card__name">
               <span className="biome-page__swatch" style={{ background: mapColor(name) }} aria-hidden="true" />
               {info.short}

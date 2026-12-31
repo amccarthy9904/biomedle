@@ -1,6 +1,7 @@
 // Photo and short description for each RESOLVE biome, shown when a donut slice is hovered or tapped.
 // Photos are public domain or CC0 from Wikimedia Commons (licence checked per file on 2026-12-29),
-// cropped to 16:9 and stored in public/biomes. Credits are listed on the About page.
+// cropped to 16:9 and stored in public/biomes in two sizes: <img>.webp (640x360, cards) and <img>-1600.webp
+// (1600x900, guide pages and high-density screens). Credits are listed on the About page.
 const C = 'https://commons.wikimedia.org/wiki/File:';
 
 export const BIOME_INFO = {
@@ -17,10 +18,10 @@ export const BIOME_INFO = {
     short: 'Tropical dry forests',
     img: 'tropical-dry',
     blurb: 'Warm forests with a long dry season. Many trees drop their leaves to save water until the rains return.',
-    place: 'Vieques, Puerto Rico',
-    credit: 'Unknown (public domain)',
-    license: 'Public domain',
-    source: `${C}Sub-tropical_dry_forest_vieques.jpg`,
+    place: 'Baobabs near Morondava, Madagascar',
+    credit: 'Felana Rasoarimanana',
+    license: 'CC0',
+    source: `${C}All%C3%A9e_des_Baobabs,_2026.jpg`,
   },
   'Tropical & Subtropical Coniferous Forests': {
     short: 'Tropical pine forests',
@@ -62,19 +63,19 @@ export const BIOME_INFO = {
     short: 'Savannas',
     img: 'tropical-grassland',
     blurb: 'Savannas: warm grasslands with scattered trees, a wet and a dry season, and big herds of grazing animals.',
-    place: 'Serengeti National Park, Tanzania',
-    credit: 'Agness Abubakar Saidi',
+    place: 'Elephants, Maasai Mara, Kenya',
+    credit: 'Larry Li',
     license: 'CC0',
-    source: `${C}Zebras_grazing_among_acacia_trees,_Serengeti_National_Park.jpg`,
+    source: `${C}Family_life_of_elephants_(Unsplash).jpg`,
   },
   'Temperate Grasslands, Savannas & Shrublands': {
     short: 'Temperate grasslands',
     img: 'temperate-grassland',
     blurb: 'Prairies, steppes and pampas: open grassland with hot summers, cold winters and few trees.',
-    place: 'Cedar River National Grassland, North Dakota',
-    credit: 'US Forest Service, Northern Region',
+    place: 'American bison under a rainbow',
+    credit: 'US Fish & Wildlife Service, Mountain-Prairie Region',
     license: 'Public domain',
-    source: `${C}Cedar_River_National_Grassland,_Dakota_Prairie_Grasslands_(52097917932).jpg`,
+    source: `${C}American_Bison_with_Rainbow_(48804798767).jpg`,
   },
   'Flooded Grasslands & Savannas': {
     short: 'Flooded grasslands',
@@ -98,10 +99,10 @@ export const BIOME_INFO = {
     short: 'Tundra',
     img: 'tundra',
     blurb: 'Treeless land in the far north, with frozen ground below and low mosses, grasses and shrubs on top.',
-    place: 'Brooks Range, Alaska',
-    credit: 'US Fish & Wildlife Service',
+    place: 'Mulgrave Hills, Cape Krusenstern, Alaska',
+    credit: 'US National Park Service',
     license: 'Public domain',
-    source: `${C}Tundra_looking_south_toward_Brooks_Range,_Alaska.jpg`,
+    source: `${C}Tundra_and_Mulgrave_Hills_(933fedb0-1dd8-b71c-079d-bd390237f5f2).jpg`,
   },
   'Mediterranean Forests, Woodlands & Scrub': {
     short: 'Mediterranean woodlands',
@@ -153,3 +154,6 @@ export const biomeBySlug = (slug) => Object.keys(BIOME_INFO).find((k) => BIOME_I
 export const mainBiome = (biomes) =>
   Object.entries(biomes || {}).reduce((best, e) => (!best || e[1] > best[1] ? e : best), null)?.[0];
 export const biomeImage = (name) => (BIOME_INFO[name] ? `/biomes/${BIOME_INFO[name].img}.webp` : null);
+/** srcset with both photo sizes, so the browser picks one sharp enough for the space and screen. */
+export const biomeImageSet = (name) =>
+  (BIOME_INFO[name] ? `/biomes/${BIOME_INFO[name].img}.webp 640w, /biomes/${BIOME_INFO[name].img}-1600.webp 1600w` : undefined);

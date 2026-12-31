@@ -441,8 +441,9 @@ export const SCENARIOS = [
   },
 
   // Pages
-  { id: 'page-biomes', group: 'Biome pages', label: 'Biomes index', about: 'All biomes as cards with photo, chart colour and share of land. Linked from the footer.', setup: (s) => { reset(s); return '/biomes'; } },
+  { id: 'page-biomes', group: 'Biome pages', label: 'Biomes index', about: 'All biomes as cards with photo, chart colour and share of land. Linked from the footer. Scroll down and open a biome: its page starts at the top, and Back returns to the same spot.', setup: (s) => { reset(s); return '/biomes'; } },
   { id: 'biome-tundra', group: 'Biome pages', label: 'Tundra', about: 'Desktop (1100px+): vertical ad in a sticky rail on the right; bottom ad under the article. Phone: bottom ad only.', setup: (s) => { reset(s); return '/biomes/tundra'; } },
+  { id: 'biome-photo-hd', group: 'Biome pages', label: 'High-resolution photo', about: 'Temperate grasslands: the photo is sharp on the page (1600 px file on wide or high-density screens).', setup: (s) => { reset(s); return '/biomes/temperate-grassland'; } },
   { id: 'biome-rainforest', group: 'Biome pages', label: 'Tropical rainforests', about: 'Long full name shortened; the full name is noted under the title.', setup: (s) => { reset(s); return '/biomes/tropical-moist'; } },
   { id: 'biome-desert', group: 'Biome pages', label: 'Deserts', about: 'Guide text, facts and tip.', setup: (s) => { reset(s); return '/biomes/desert'; } },
   { id: 'biome-mediterranean', group: 'Biome pages', label: 'Mediterranean woodlands', about: 'The “Spotting it in the puzzle” box sits in the article, above the bottom ad (it used to float over the ad).', setup: (s) => { reset(s); return '/biomes/mediterranean'; } },

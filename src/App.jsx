@@ -9,6 +9,7 @@ import Privacy from './components/pages/Privacy';
 import Contact from './components/pages/Contact';
 import BiomesIndex from './components/pages/BiomesIndex';
 import BiomePage from './components/pages/BiomePage';
+import ScrollToTop from './components/pages/ScrollToTop';
 import LegacyRedirect from './components/pages/LegacyRedirect';
 import { SettingsProvider } from './components/biomedle/SettingsContext';
 import { ARCHIVE_PATH, GAME_PATH, pageFor } from './routes';
@@ -27,6 +28,7 @@ const BiomeRoute = () => {
 const App = () => (
   <SettingsProvider>
   <BrowserRouter>
+    <ScrollToTop />
     <Routes>
       <Route path="/" element={<Navigate to={GAME_PATH} replace />} />
       {page('/how-to-play', <HowToPlay />)}

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams, Navigate } from 'react-router-dom';
 import GameTemplate from '../biomedle/GameTemplate';
 import AdSlot from '../../ads/AdSlot';
-import { BIOME_INFO, biomeBySlug, biomeImage, biomePath, biomeShort } from '../../game/biomeInfo';
+import { BIOME_INFO, biomeBySlug, biomeImage, biomeImageSet, biomePath, biomeShort } from '../../game/biomeInfo';
 import { biomeLabel, mapColor } from '../../game/biomes';
 import { biomeStats } from '../../game/biomeStats';
 import { BIOME_TEXTS } from '../../content/biomeTexts';
@@ -46,7 +46,14 @@ export const BiomeArticle = ({ name }) => {
       </h2>
       {info.short !== biomeLabel(name) && <p className="muted small biome-page__full">Full name in the data: {biomeLabel(name)}</p>}
       <figure className="biome-page__photo">
-        <img src={biomeImage(name)} alt={`${info.short}: ${info.place}`} width="1280" height="720" />
+        <img
+          src={biomeImage(name)}
+          srcSet={biomeImageSet(name)}
+          sizes="(min-width: 768px) 682px, 92vw"
+          alt={`${info.short}: ${info.place}`}
+          width="1600"
+          height="900"
+        />
         <figcaption className="small muted">
           {info.place}. Photo: <a href={info.source} target="_blank" rel="noopener noreferrer">{info.credit}</a> ({info.license})
         </figcaption>
