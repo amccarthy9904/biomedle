@@ -76,3 +76,37 @@ test('guide tip sits inside the article and never over the ads', async ({ page }
   expect(bottom.y).toBeGreaterThanOrEqual(article.y + article.height);
   expect(await page.locator('.biome-guide-tip').evaluate((e) => getComputedStyle(e).position)).toBe('static');
 });
+
+test('biome page photo has at least as many pixels as the space it fills', async ({ page }) => {
+  await openScenario(page, 'biome-photo-hd');
+  const img = page.locator('.biome-page__photo img');
+  await expect.poll(() => img.evaluate((e) => e.complete && e.currentSrc)).toContain('-1600.webp');
+  const natural = await img.evaluate(async (e) => {
+    const file = new Image();
+    file.src = e.currentSrc;
+    await file.decode();
+    return file.naturalWidth;
+  });
+  const needed = await img.evaluate((e) => e.getBoundingClientRect().width * window.devicePixelRatio);
+  expect(natural).toBeGreaterThanOrEqual(needed);
+});
+
+test('opening a biome starts at the top of its page; Back returns to the same spot', async ({ page }) => {
+  await openScenario(page, 'page-biomes');
+  const card = page.locator('.biome-card a', { hasText: 'Mangroves' });
+  await card.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 100));
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(100);
+  await card.click();
+  await expect(page.locator('.biome-page__title')).toHaveText('Mangroves');
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  // Same from a link at the bottom of a biome page.
+  await page.locator('.site-links a', { hasText: 'About' }).click();
+  await expect(page).toHaveURL(/\/about/);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.goBack();
+  await page.goBack();
+  await expect(page.locator('.biome-card')).toHaveCount(15);
+  await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(60);
+});
