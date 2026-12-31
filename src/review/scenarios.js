@@ -438,6 +438,7 @@ export const SCENARIOS = [
   { id: 'biome-tundra', group: 'Biome pages', label: 'Tundra', about: 'Desktop (1100px+): vertical ad in a sticky rail on the right; bottom ad under the article. Phone: bottom ad only.', setup: (s) => { reset(s); return '/biomes/tundra'; } },
   { id: 'biome-rainforest', group: 'Biome pages', label: 'Tropical rainforests', about: 'Long full name shortened; the full name is noted under the title.', setup: (s) => { reset(s); return '/biomes/tropical-moist'; } },
   { id: 'biome-desert', group: 'Biome pages', label: 'Deserts', about: 'Guide text, facts and tip.', setup: (s) => { reset(s); return '/biomes/desert'; } },
+  { id: 'biome-mediterranean', group: 'Biome pages', label: 'Mediterranean woodlands', about: 'The “Spotting it in the puzzle” box sits in the article, above the bottom ad (it used to float over the ad).', setup: (s) => { reset(s); return '/biomes/mediterranean'; } },
   { id: 'biome-mangroves', group: 'Biome pages', label: 'Mangroves', about: 'A biome that is never the largest slice: “Main biome in 0 countries”.', setup: (s) => { reset(s); return '/biomes/mangroves'; } },
   { id: 'biome-rock-ice', group: 'Biome pages', label: 'Rock and ice', about: 'The 15th page: glaciers and bare rock (data key N/A).', setup: (s) => { reset(s); return '/biomes/rock-ice'; } },
   {

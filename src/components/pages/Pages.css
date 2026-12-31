@@ -143,7 +143,7 @@
   font-weight: 700;
 }
 
-.bm .biome-tip {
+.bm .biome-guide-tip {
   margin: 24px 0;
   padding: 16px;
   border-left: 4px solid var(--accent);
@@ -151,12 +151,12 @@
   background: var(--surface-2);
 }
 
-.bm .biome-tip h3 {
+.bm .biome-guide-tip h3 {
   margin: 0 0 8px;
   font-size: 1rem;
 }
 
-.bm .biome-tip p {
+.bm .biome-guide-tip p {
   margin: 0;
 }
 

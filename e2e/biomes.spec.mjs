@@ -19,7 +19,7 @@ test('biome page: short name, photo, facts (no country lists), text, bottom ad',
   await expect(page.locator('.biome-page__photo img')).toBeVisible();
   await expect(page.locator('.biome-facts dd')).toHaveCount(4);
   await expect(page.locator('.biome-page h3', { hasText: 'Plants and animals' })).toBeVisible();
-  await expect(page.locator('.biome-tip')).toBeVisible();
+  await expect(page.locator('.biome-guide-tip')).toBeVisible();
   await expect(page.getByTestId('ad-biomeBottom')).toHaveCount(1);
 });
 
@@ -45,7 +45,7 @@ test('every biome page has its guide text and tip', async ({ page }) => {
   for (const id of ['biome-mangroves', 'biome-rock-ice']) {
     await openScenario(page, id);
     await expect(page.locator('.biome-page h3', { hasText: 'Where it is found' })).toBeVisible();
-    await expect(page.locator('.biome-tip')).toBeVisible();
+    await expect(page.locator('.biome-guide-tip')).toBeVisible();
   }
   await expect(page.locator('.biome-facts')).toContainText('0 countries');
 });
@@ -63,4 +63,16 @@ test('result screen links to the main biome with its short name', async ({ page 
 test('no biome link while the game is in progress', async ({ page }) => {
   await openScenario(page, 'mid-game');
   await expect(page.getByTestId('main-biome')).toHaveCount(0);
+});
+
+test('guide tip sits inside the article and never over the ads', async ({ page }) => {
+  await openScenario(page, 'biome-mediterranean');
+  const tip = await page.locator('.biome-guide-tip').boundingBox();
+  const article = await page.locator('.biome-page').boundingBox();
+  expect(tip.y).toBeGreaterThanOrEqual(article.y);
+  expect(tip.y + tip.height).toBeLessThanOrEqual(article.y + article.height);
+  expect(tip.x + tip.width).toBeLessThanOrEqual(article.x + article.width);
+  const bottom = await page.getByTestId('ad-biomeBottom').boundingBox();
+  expect(bottom.y).toBeGreaterThanOrEqual(article.y + article.height);
+  expect(await page.locator('.biome-guide-tip').evaluate((e) => getComputedStyle(e).position)).toBe('static');
 });

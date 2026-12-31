@@ -73,7 +73,7 @@ export const BiomeArticle = ({ name }) => {
       ) : null}
 
       {text?.tip && (
-        <aside className="biome-tip">
+        <aside className="biome-guide-tip">
           <h3>Spotting it in the puzzle</h3>
           <p>{text.tip}</p>
         </aside>
