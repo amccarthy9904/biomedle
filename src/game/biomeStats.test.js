@@ -1,4 +1,5 @@
 import { biomeStats } from './biomeStats';
+import { BIOME_TEXTS } from '../content/biomeTexts';
 import { BIOME_INFO, biomeBySlug, biomePath, biomeShort, mainBiome } from './biomeInfo';
 
 describe('biome stats', () => {
@@ -32,5 +33,18 @@ describe('biome names and pages', () => {
     expect(mainBiome({ Tundra: 0.2, Mangroves: 0.7, 'N/A': 0.1 })).toBe('Mangroves');
     expect(biomePath('Tundra')).toBe('/biomes/tundra');
     expect(mainBiome({})).toBeUndefined();
+  });
+});
+
+describe('biome guide texts', () => {
+  test('every biome page has an intro, at least three sections and a tip', () => {
+    for (const info of Object.values(BIOME_INFO)) {
+      const t = BIOME_TEXTS[info.img];
+      expect(t, info.img).toBeDefined();
+      expect(t.intro.length).toBeGreaterThan(80);
+      expect(t.sections.length).toBeGreaterThanOrEqual(3);
+      expect(t.tip.length).toBeGreaterThan(80);
+    }
+    expect(Object.keys(BIOME_TEXTS).sort()).toEqual(Object.values(BIOME_INFO).map((i) => i.img).sort());
   });
 });

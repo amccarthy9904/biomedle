@@ -3,41 +3,17 @@ import { Link } from 'react-router-dom';
 import { msUntilNextPuzzle } from '../../game/logic';
 import { formatCountdown } from '../../game/archive';
 import { recoloredMapUrl } from '../../game/recolor';
-import { biomeImage, biomePath, biomeShort, mainBiome } from '../../game/biomeInfo';
+import { biomePath, biomeShort, mainBiome } from '../../game/biomeInfo';
 import { mapColor } from '../../game/biomes';
-import { devVariant } from '../../game/devVariant';
 
-// Link to the guide page of the answer's largest biome. Style (review only): ?biomeLink=chip (default) | card | text.
+// Link to the guide page of the answer's largest biome, shown under the map once the game is over.
 const MainBiomeLink = ({ biomes }) => {
   const name = mainBiome(biomes);
   if (!name || !biomePath(name)) return null;
-  const style = devVariant('biomeLink', 'chip');
-  const short = biomeShort(name);
   const swatch = <span className="biome-page__swatch" style={{ background: mapColor(name) }} aria-hidden="true" />;
-  if (style === 'text') {
-    return (
-      <p className="result__biome result__biome--text small" data-testid="main-biome">
-        Mostly {short.toLowerCase()}: <Link to={biomePath(name)}>read about this biome</Link>
-      </p>
-    );
-  }
-  if (style === 'card') {
-    return (
-      <p className="result__biome result__biome--card" data-testid="main-biome">
-        <Link to={biomePath(name)}>
-          <img src={biomeImage(name)} alt="" width="96" height="54" />
-          <span className="result__biome-text">
-            <span className="small muted">Main biome</span>
-            <strong>{swatch}{short}</strong>
-            <span className="small">Learn about it →</span>
-          </span>
-        </Link>
-      </p>
-    );
-  }
   return (
     <p className="result__biome result__biome--chip" data-testid="main-biome">
-      <Link to={biomePath(name)}>{swatch}<span>Main biome: <strong>{short}</strong> →</span></Link>
+      <Link to={biomePath(name)}>{swatch}<span>Main biome: <strong>{biomeShort(name)}</strong> →</span></Link>
     </p>
   );
 };

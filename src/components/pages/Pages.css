@@ -56,12 +56,6 @@
     gap: 24px;
     align-items: start;
   }
-  .bm .biome-layout--rail-left {
-    grid-template-columns: 300px minmax(0, 1fr);
-  }
-  .bm .biome-layout--rail-left .biome-layout__rail {
-    order: -1;
-  }
   .bm .biome-layout__rail {
     position: sticky;
     top: 16px;
@@ -230,42 +224,4 @@
 .bm .result__biome--chip a:hover {
   border-color: var(--hover-border);
   background: var(--hover-bg);
-}
-
-.bm .result__biome--card a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-  color: var(--text);
-  text-align: left;
-  text-decoration: none;
-}
-
-.bm .result__biome--card a:hover {
-  border-color: var(--hover-border);
-}
-
-.bm .result__biome--card img {
-  flex: none;
-  width: 96px;
-  height: 54px;
-  object-fit: cover;
-  border-radius: calc(var(--radius) - 2px);
-}
-
-.bm .result__biome-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.bm .result__biome-text strong {
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }

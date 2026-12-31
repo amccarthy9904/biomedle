@@ -13,7 +13,7 @@ test('biomes index lists every biome with a link', async ({ page }) => {
 });
 
 test('biome page: short name, photo, facts (no country lists), text, bottom ad', async ({ page }) => {
-  await openScenario(page, 'biome-rail-right');
+  await openScenario(page, 'biome-tundra');
   await expect(page).toHaveTitle('Tundra | Biomes | Biomedle');
   await expect(page.locator('.biome-page__title')).toHaveText('Tundra');
   await expect(page.locator('.biome-page__photo img')).toBeVisible();
@@ -23,8 +23,8 @@ test('biome page: short name, photo, facts (no country lists), text, bottom ad',
   await expect(page.getByTestId('ad-biomeBottom')).toHaveCount(1);
 });
 
-test('side ad only on wide screens, on the chosen side', async ({ page }) => {
-  await openScenario(page, 'biome-rail-right');
+test('side ad only on wide screens, on the right', async ({ page }) => {
+  await openScenario(page, 'biome-tundra');
   if (!isDesktop(page)) {
     await expect(page.getByTestId('ad-biomeSide')).toHaveCount(0);
     return;
@@ -33,11 +33,6 @@ test('side ad only on wide screens, on the chosen side', async ({ page }) => {
   await expect(side).toHaveCount(1);
   const article = await page.locator('.biome-page').boundingBox();
   expect((await side.boundingBox()).x).toBeGreaterThan(article.x + article.width);
-  await openScenario(page, 'biome-rail-left');
-  const left = await page.getByTestId('ad-biomeSide').boundingBox();
-  expect(left.x + left.width).toBeLessThan((await page.locator('.biome-page').boundingBox()).x);
-  await openScenario(page, 'biome-no-rail');
-  await expect(page.getByTestId('ad-biomeSide')).toHaveCount(0);
 });
 
 test('long full names are shortened, with the full name noted', async ({ page }) => {
@@ -46,20 +41,24 @@ test('long full names are shortened, with the full name noted', async ({ page })
   await expect(page.locator('.biome-page__full')).toContainText('Tropical & Subtropical Moist Broadleaf Forests');
 });
 
-test('biome without text yet shows a draft marker', async ({ page }) => {
-  await openScenario(page, 'biome-no-text');
-  await expect(page.locator('.biome-page__draft')).toBeVisible();
+test('every biome page has its guide text and tip', async ({ page }) => {
+  for (const id of ['biome-mangroves', 'biome-rock-ice']) {
+    await openScenario(page, id);
+    await expect(page.locator('.biome-page h3', { hasText: 'Where it is found' })).toBeVisible();
+    await expect(page.locator('.biome-tip')).toBeVisible();
+  }
+  await expect(page.locator('.biome-facts')).toContainText('0 countries');
 });
 
-for (const style of ['chip', 'card', 'text']) {
-  test(`result screen links to the main biome (${style})`, async ({ page }) => {
-    await openScenario(page, `won-biome-${style}`);
-    const link = page.getByTestId('main-biome').locator('a');
-    await expect(link).toHaveAttribute('href', /^\/biomes\/[a-z-]+$/);
-    await link.click();
-    await expect(page.locator('.biome-page__title')).toBeVisible();
-  });
-}
+test('result screen links to the main biome with its short name', async ({ page }) => {
+  await openScenario(page, 'won-biome-link');
+  const link = page.getByTestId('main-biome').locator('a');
+  await expect(link).toHaveAttribute('href', /^\/biomes\/[a-z-]+$/);
+  await expect(link).toContainText('Main biome:');
+  const short = (await link.locator('strong').innerText()).trim();
+  await link.click();
+  await expect(page.locator('.biome-page__title')).toHaveText(short);
+});
 
 test('no biome link while the game is in progress', async ({ page }) => {
   await openScenario(page, 'mid-game');

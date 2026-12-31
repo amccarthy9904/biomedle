@@ -5,7 +5,6 @@ import AdSlot from '../../ads/AdSlot';
 import { BIOME_INFO, biomeBySlug, biomeImage, biomePath, biomeShort } from '../../game/biomeInfo';
 import { biomeLabel, mapColor } from '../../game/biomes';
 import { biomeStats } from '../../game/biomeStats';
-import { devVariant } from '../../game/devVariant';
 import { BIOME_TEXTS } from '../../content/biomeTexts';
 import '../biomedle/Game.css';
 import './Pages.css';
@@ -71,9 +70,7 @@ export const BiomeArticle = ({ name }) => {
             {s.paras.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
           </section>
         ))
-      ) : (
-        <p className="muted biome-page__draft">[Draft: the full guide for this biome isn’t written yet.]</p>
-      )}
+      ) : null}
 
       {text?.tip && (
         <aside className="biome-tip">
@@ -96,22 +93,20 @@ export const BiomeArticle = ({ name }) => {
   );
 };
 
-/** /biomes/:slug. Layout (review only): ?rail=right (default) | left | none. */
+/** /biomes/:slug: the article with an ad below it, and a vertical ad in a right-hand rail on wide screens. */
 const BiomePage = () => {
   const { slug } = useParams();
   const name = biomeBySlug(slug);
   const wide = useWide();
   if (!name) return <Navigate to="/biomes" replace />;
-  const rail = devVariant('rail', 'right');
-  const showRail = wide && rail !== 'none';
   return (
     <GameTemplate>
-      <div className={`biome-layout${showRail ? ` biome-layout--rail biome-layout--rail-${rail}` : ''}`}>
+      <div className={`biome-layout${wide ? ' biome-layout--rail' : ''}`}>
         <div className="biome-layout__main">
           <BiomeArticle name={name} />
           <AdSlot name="biomeBottom" className="ad-slot--page" />
         </div>
-        {showRail && (
+        {wide && (
           <div className="biome-layout__rail">
             <AdSlot name="biomeSide" vertical />
           </div>
