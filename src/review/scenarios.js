@@ -434,6 +434,52 @@ export const SCENARIOS = [
   },
 
   // Pages
+  { id: 'page-biomes', group: 'Biome pages', label: 'Biomes index', about: 'All biomes as cards with photo, chart colour and share of land. Linked from the footer.', setup: (s) => { reset(s); return '/biomes'; } },
+  { id: 'biome-rail-right', group: 'Biome pages', label: 'Tundra, side ad right', about: 'Full draft text. Desktop (1100px+): vertical ad in a sticky rail on the right; bottom ad under the article. Phone: bottom ad only.', setup: (s) => { reset(s); return '/biomes/tundra?rail=right'; } },
+  { id: 'biome-rail-left', group: 'Biome pages', label: 'Tundra, side ad left', about: 'Same page with the vertical ad rail on the left.', setup: (s) => { reset(s); return '/biomes/tundra?rail=left'; } },
+  { id: 'biome-no-rail', group: 'Biome pages', label: 'Tundra, no side ad', about: 'For comparison: bottom ad only, narrower page.', setup: (s) => { reset(s); return '/biomes/tundra?rail=none'; } },
+  { id: 'biome-rainforest', group: 'Biome pages', label: 'Tropical rainforests', about: 'Second full draft, default layout.', setup: (s) => { reset(s); return '/biomes/tropical-moist'; } },
+  { id: 'biome-desert', group: 'Biome pages', label: 'Deserts', about: 'Third full draft, default layout.', setup: (s) => { reset(s); return '/biomes/desert'; } },
+  { id: 'biome-no-text', group: 'Biome pages', label: 'Mangroves (no text yet)', about: 'A biome whose guide is not written yet: photo, facts and a draft marker.', setup: (s) => { reset(s); return '/biomes/mangroves'; } },
+  {
+    id: 'won-biome-chip',
+    group: 'Biome pages',
+    label: 'Result link: chip',
+    about: 'Won game: a pill under the map, “Main biome: <short name> →”, linking to the biome page. Default.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, game(c.today, c.answer, [...c.wrong.slice(0, 3), c.answer], 'won'));
+      put(s, K.stats, statsWith({ played: 1, wins: 1, currentStreak: 1, maxStreak: 1, lastCompleted: c.today, lastWon: c.today, distribution: { 4: 1 } }));
+      put(s, K.achievements, withUnlocked({ ...emptyProgress(), wins: 1, guesses: 4, solved: [c.answer], seen: { [`live:${c.today}`]: 1 } }, 1, c.today));
+      return '/biomedle?biomeLink=chip';
+    },
+  },
+  {
+    id: 'won-biome-card',
+    group: 'Biome pages',
+    label: 'Result link: card',
+    about: 'Won game: a small card with the biome photo, short name and “Learn about it →”.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, game(c.today, c.answer, [...c.wrong.slice(0, 3), c.answer], 'won'));
+      put(s, K.stats, statsWith({ played: 1, wins: 1, currentStreak: 1, maxStreak: 1, lastCompleted: c.today, lastWon: c.today, distribution: { 4: 1 } }));
+      put(s, K.achievements, withUnlocked({ ...emptyProgress(), wins: 1, guesses: 4, solved: [c.answer], seen: { [`live:${c.today}`]: 1 } }, 1, c.today));
+      return '/biomedle?biomeLink=card';
+    },
+  },
+  {
+    id: 'won-biome-text',
+    group: 'Biome pages',
+    label: 'Result link: text',
+    about: 'Won game: one line of text, “Mostly <biome>: read about this biome”.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, game(c.today, c.answer, [...c.wrong.slice(0, 3), c.answer], 'won'));
+      put(s, K.stats, statsWith({ played: 1, wins: 1, currentStreak: 1, maxStreak: 1, lastCompleted: c.today, lastWon: c.today, distribution: { 4: 1 } }));
+      put(s, K.achievements, withUnlocked({ ...emptyProgress(), wins: 1, guesses: 4, solved: [c.answer], seen: { [`live:${c.today}`]: 1 } }, 1, c.today));
+      return '/biomedle?biomeLink=text';
+    },
+  },
   { id: 'page-how-to-play', group: 'Pages', label: 'How to play', about: '', setup: (s) => { reset(s); return '/how-to-play'; } },
   { id: 'page-about', group: 'Pages', label: 'About', about: '', setup: (s) => { reset(s); return '/about'; } },
   { id: 'page-privacy', group: 'Pages', label: 'Privacy', about: 'Includes Google’s required sentence on third-party ad cookies and prior visits (Advertising section).', setup: (s) => { reset(s); return '/privacy'; } },

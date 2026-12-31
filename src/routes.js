@@ -1,6 +1,8 @@
 // Every real page of the site: its path, browser title and search/link-preview description.
 // Used by App.jsx for titles and by the build-time pre-render (src/prerender.jsx) for static HTML.
 
+import { BIOME_INFO } from './game/biomeInfo';
+
 export const GAME_PATH = '/biomedle';
 export const ARCHIVE_PATH = '/biomedle/archive';
 
@@ -31,5 +33,20 @@ export const PAGES = [
   },
   { path: '/contact', title: 'Contact | Biomedle', description: 'Report a bug or a data error, or send a suggestion for Biomedle.' },
 ];
+
+// Biome guides: an index and one page per biome (slug = photo name in public/biomes).
+PAGES.push({
+  path: '/biomes',
+  title: 'Biomes | Biomedle',
+  description: 'A guide to the biomes in Biomedle: what each one is like, where it is found, and how to spot it in the puzzle.',
+});
+for (const [name, info] of Object.entries(BIOME_INFO)) {
+  PAGES.push({
+    path: `/biomes/${info.img}`,
+    title: `${info.short} | Biomes | Biomedle`,
+    description: `${info.short}: ${info.blurb}`,
+    biome: name,
+  });
+}
 
 export const pageFor = (path) => PAGES.find((p) => p.path === path);
