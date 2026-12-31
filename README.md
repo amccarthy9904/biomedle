@@ -25,6 +25,23 @@ npm test
 
 Tests run with Vitest (jsdom). Use `npx vitest` for watch mode.
 
+## Review lab
+
+```
+npm run review       # http://localhost:5173/biomedle/demo
+npm run test:e2e     # Playwright, phone and desktop
+```
+
+The review lab is a page on the development server that lists scenarios from `src/review/scenarios.js`: a first visit, a game in progress, won and lost games, the archive, every appearance setting, hard mode, achievements, and the info pages. **Open** replaces the browser's saved Biomedle data with the scenario's and loads its page, so any state can be checked without playing to it. It also shows today's answers. `/biomedle/demo?scenario=<id>` opens a scenario directly.
+
+`npm run test:e2e` runs the Playwright tests in `e2e/` against the review lab; each test opens a scenario. It starts the review server, or reuses one already running on port 5173. Run `npx playwright install chromium` once on a new machine.
+
+The review server loads map images through a same-origin proxy (`/__img` in `vite.config.js`, set by `.env.review`), so the guess animation works locally.
+
+The lab only exists under `import.meta.env.DEV`; production builds leave out `src/review/`, and the lab never ships.
+
+**Each new feature adds at least one scenario to `src/review/scenarios.js` and a test to `e2e/` that opens it**, in the same change as the feature.
+
 ## Build
 
 ```
@@ -40,7 +57,7 @@ The output goes to `build/` (Vite `build.outDir`, kept so the Amplify artifact p
 
 `VITE_IMAGE_BASE` is optional. It overrides the map image base URL (default: the CloudFront distribution in front of the `biomedle-images` S3 bucket).
 
-The after-guess sand animation reads map pixels, so the images need a CORS header. CloudFront sends one only to `https://www.9904.io`; on localhost the animation falls back to the comparison view. To see it locally, serve a copy of the maps with `Access-Control-Allow-Origin: *` and point `VITE_IMAGE_BASE` at it.
+The after-guess sand animation reads map pixels, so the images need a CORS header. CloudFront sends one only to `https://www.9904.io`; with `npm run dev` on localhost the animation falls back to the comparison view. `npm run review` routes images through a local proxy, so the animation works there.
 
 ## Data
 
@@ -50,3 +67,5 @@ The after-guess sand animation reads map pixels, so the images need a CORS heade
 
 - `src/game/`: game logic, country data and image URLs, and country lists.
 - `src/components/biomedle/`: UI components.
+- `src/review/`: review lab scenarios and page (development server only).
+- `e2e/`: Playwright tests that run against the review lab.

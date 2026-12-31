@@ -1,0 +1,75 @@
+import { test, expect } from '@playwright/test';
+import { answers, closeSand, guess, openScenario, openStats } from './helpers.mjs';
+
+test('first visit: donut intro with 10 tries; Play closes it for good', async ({ page }) => {
+  await openScenario(page, 'first-visit');
+  const intro = page.locator('.modal--intro');
+  await expect(intro).toBeVisible();
+  await expect(intro.getByRole('heading', { name: 'How to play' })).toBeVisible();
+  await expect(intro.locator('.intro__donut circle')).toHaveCount(14);
+  await expect(intro.locator('.intro__count strong')).toHaveText('10');
+  await expect(intro.locator('.intro__line')).toHaveText('Guess the country from its biomes.');
+  await intro.getByRole('button', { name: 'Play' }).click();
+  await expect(intro).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.modal--intro')).toHaveCount(0);
+});
+
+test('intro in hard mode says 6 tries', async ({ page }) => {
+  await openScenario(page, 'first-visit-hard');
+  await expect(page.locator('.intro__count strong')).toHaveText('6');
+});
+
+test('new day: 10 pips and no guesses', async ({ page }) => {
+  await openScenario(page, 'fresh-day');
+  await expect(page.locator('.pips span')).toHaveCount(10);
+  await expect(page.locator('.guess-list__empty')).toBeVisible();
+  await expect(page.locator('.mystery__area')).toBeVisible();
+});
+
+test('mid-game: rows with match scores and size hints', async ({ page }) => {
+  await openScenario(page, 'mid-game');
+  await expect(page.locator('.guess-row')).toHaveCount(3);
+  await expect(page.locator('.guess-row .pill--icon')).toHaveCount(3);
+  await expect(page.locator('.play__count')).toHaveText('7 guesses left');
+});
+
+test('one guess left', async ({ page }) => {
+  await openScenario(page, 'last-guess');
+  await expect(page.locator('.play__count')).toHaveText('1 guess left');
+});
+
+test('won today: result, map and countdown', async ({ page }) => {
+  const a = await answers(page);
+  await openScenario(page, 'won-today');
+  await expect(page.locator('.result__kicker')).toHaveText(/Solved in 4\/10/i);
+  await expect(page.locator('.result__answer')).toHaveText(a.answer);
+  await expect(page.getByTestId('countdown')).toBeVisible();
+});
+
+test('lost today', async ({ page }) => {
+  await openScenario(page, 'lost-today');
+  await expect(page.locator('.result__kicker')).toHaveText(/Out of guesses/i);
+});
+
+test('guess animation plays and ends on the match score and size line', async ({ page }) => {
+  const errors = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await openScenario(page, 'sand-animation');
+  await guess(page, 'Mongolia');
+  await expect(page.locator('.modal--sand canvas')).toBeVisible();
+  await page.keyboard.press('Space'); // skip to the end
+  await expect(page.locator('.sand__score')).toBeVisible();
+  await expect(page.locator('.sand__size')).toBeVisible();
+  await closeSand(page);
+  expect(errors.filter((e) => /CORS|Failed to load/.test(e))).toEqual([]);
+});
+
+test('winning today records the game in Statistics', async ({ page }) => {
+  const a = await answers(page);
+  await openScenario(page, 'fresh-day');
+  await guess(page, a.answer);
+  await expect(page.locator('.result--won')).toBeVisible();
+  await openStats(page);
+  await expect(page.locator('.stat-tile').first()).toContainText('1');
+});

@@ -752,6 +752,64 @@
   max-width: 300px;
 }
 
+/* First-visit intro (IntroModal.jsx) */
+.intro .modal__body {
+  justify-items: center;
+  gap: 10px;
+  padding: 26px 22px 22px;
+  text-align: center;
+}
+
+.intro h2 {
+  font-size: 1.35rem;
+}
+
+.intro__line {
+  color: var(--muted);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.intro__play {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.intro__donut {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.intro__donut circle {
+  animation: intro-draw 0.45s ease-out both;
+}
+
+@keyframes intro-draw {
+  from {
+    stroke-dasharray: 0 1000;
+  }
+}
+
+.intro__count {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+}
+
+.intro__count strong {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro__count span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
 .modal:focus {
   outline: none;
 }
@@ -1129,6 +1187,87 @@
   --glow: transparent;
 }
 
+/* Hard mode: black, with the accent the player picked from the biome colours (--hard-accent, set on <html>
+   by Settings and public/theme-init.js; desert pink by default). Overrides the light/dark choice; the
+   "Original colours" option sets data-hard='off' instead. */
+:root[data-hard='on'] .bm {
+  --bg: #000000;
+  --surface: #121212;
+  --surface-2: #1c1c1c;
+  --border: #333333;
+  --text: #f2f2f2;
+  --muted: #a8a8a8;
+  --accent: var(--hard-accent, #fa647f);
+  --accent-strong: color-mix(in oklab, var(--accent) 85%, black);
+  --hot: color-mix(in oklab, var(--accent) 60%, white);
+  --cold: #474747;
+  --correct: var(--accent);
+  --on-accent: #0b0b0b;
+  --hover-bg: #262626;
+  --hover-border: #4d4d4d;
+  --active-bg: #2b2b2b;
+  --error: #ff8f80;
+  --correct-bg: color-mix(in oklab, var(--accent) 16%, black);
+  --won-border: color-mix(in oklab, var(--accent) 55%, black);
+  --won-bg: color-mix(in oklab, var(--accent) 13%, black);
+  --glow: color-mix(in srgb, var(--accent) 10%, transparent);
+  --swatch-edge: rgba(255, 255, 255, 0.14);
+  --shadow: rgba(0, 0, 0, 0.6);
+  --backdrop: rgba(0, 0, 0, 0.75);
+}
+
+:root[data-hard='on'][data-contrast='high'] .bm {
+  --surface: #000000;
+  --surface-2: #141414;
+  --border: #bdbdbd;
+  --text: #ffffff;
+  --muted: #e6e6e6;
+  --hot: color-mix(in oklab, var(--accent) 40%, white);
+  --cold: #6e6e6e;
+  --hover-border: #dddddd;
+  --swatch-edge: rgba(255, 255, 255, 0.5);
+  --glow: transparent;
+}
+
+/* Accent picker in Settings (hard mode only). */
+.accent-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.accent-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  padding: 0;
+  cursor: pointer;
+}
+
+.accent-swatch.is-on {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.accent-original {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.accent-original.is-on {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
 :root[data-contrast='high'] .bm .card,
 :root[data-contrast='high'] .bm .guess-row,
 :root[data-contrast='high'] .bm .modal {
@@ -1229,4 +1368,198 @@
 .switch:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* ---- hard mode ---- */
+
+.pill--hard {
+  min-width: 0;
+  height: 24px;
+  font-size: 0.75rem;
+  color: var(--accent);
+  border-color: var(--accent-strong);
+}
+
+/* ---- achievements ---- */
+
+.ach-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ach {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.ach__icon {
+  font-size: 1.4rem;
+  line-height: 1.2;
+  text-align: center;
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.ach.is-earned .ach__icon {
+  filter: none;
+  opacity: 1;
+}
+
+.ach__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.ach__title {
+  font-size: 0.92rem;
+}
+
+.ach__count {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ach.is-complete .ach__count {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.ach__desc,
+.ach__earned {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.ach__earned {
+  color: var(--accent);
+}
+
+.ach__bar {
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.ach__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+/* Achievement popup: top centre, above modals, gone in about 3 seconds. */
+.toast-layer {
+  position: fixed;
+  top: 14px;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 360px;
+  padding: 10px 16px 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--accent-strong);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 10px 30px var(--shadow);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  animation: toast-in 0.3s ease-out, toast-out 0.3s ease-in 2.9s forwards;
+}
+
+.toast__icon {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.toast__text {
+  display: grid;
+}
+
+.toast__kicker {
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.toast__title {
+  font-size: 1rem;
+}
+
+.toast__desc {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.96);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* ---- review lab (development server only) ---- */
+
+.review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.review-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.review-item p {
+  margin: 2px 0 0;
+}
+
+.review-popups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.setting.setting--accent {
+  display: block;
 }

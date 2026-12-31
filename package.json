@@ -15,12 +15,15 @@
     "start": "vite",
     "build": "vite build && vite build --ssr src/prerender.jsx --outDir build-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "review": "vite --mode review --port 5173 --strictPort",
+    "test:e2e": "playwright test"
   },
   "engines": {
     "node": ">=18"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",

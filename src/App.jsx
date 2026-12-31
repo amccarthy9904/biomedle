@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import Game from './components/biomedle/Game';
 import Archive from './components/biomedle/Archive';
@@ -10,6 +10,9 @@ import Contact from './components/pages/Contact';
 import LegacyRedirect from './components/pages/LegacyRedirect';
 import { SettingsProvider } from './components/biomedle/SettingsContext';
 import { ARCHIVE_PATH, GAME_PATH, pageFor } from './routes';
+
+// Review lab (npm run review): import.meta.env.DEV is false in production builds, which drop it.
+const ReviewLab = import.meta.env.DEV ? lazy(() => import('./review/ReviewLab')) : null;
 
 const page = (path, el) => <Route path={path} element={<Titled title={pageFor(path).title}>{el}</Titled>} />;
 
@@ -24,6 +27,7 @@ const App = () => (
       {page('/contact', <Contact />)}
       {page(GAME_PATH, <Game />)}
       {page(ARCHIVE_PATH, <Archive />)}
+      {ReviewLab && <Route path="/biomedle/demo" element={<Suspense fallback={null}><ReviewLab /></Suspense>} />}
       <Route path="/game" element={<LegacyRedirect to={GAME_PATH} />} />
       <Route path="/game/archive" element={<LegacyRedirect to={ARCHIVE_PATH} />} />
       <Route path="/gamestart" element={<LegacyRedirect to={GAME_PATH} />} />

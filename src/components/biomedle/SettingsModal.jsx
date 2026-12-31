@@ -1,6 +1,8 @@
 import React from 'react';
 import Modal from './Modal';
 import { useSettings } from './SettingsContext';
+import { HARD_ACCENTS, HARD_ORIGINAL } from '../../game/settings';
+import { biomeLabel } from '../../game/biomes';
 
 const Toggle = ({ id, label, hint, checked, onChange }) => (
   <div className="setting">
@@ -57,6 +59,43 @@ const SettingsModal = ({ onClose }) => {
         checked={settings.highContrast}
         onChange={(v) => update({ highContrast: v })}
       />
+      <Toggle
+        id="setting-hard"
+        label="Hard mode"
+        hint="A different country each day, no size hints, and 6 guesses instead of 10"
+        checked={settings.hardMode}
+        onChange={(v) => update({ hardMode: v })}
+      />
+      {settings.hardMode && (
+        <div className="setting setting--accent" role="group" aria-labelledby="setting-hard-colour-label">
+          <span className="setting__label" id="setting-hard-colour-label">Hard mode colour</span>
+          <p className="setting__hint">Black, with a biome colour of your choice</p>
+          <div className="accent-picker" role="radiogroup" aria-label="Hard mode colour">
+            {HARD_ACCENTS.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                role="radio"
+                aria-checked={settings.hardAccent === a.id}
+                aria-label={biomeLabel(a.biome)}
+                title={biomeLabel(a.biome)}
+                className={`accent-swatch${settings.hardAccent === a.id ? ' is-on' : ''}`}
+                style={{ background: a.swatch }}
+                onClick={() => update({ hardAccent: a.id })}
+              />
+            ))}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={settings.hardAccent === HARD_ORIGINAL}
+              className={`accent-original${settings.hardAccent === HARD_ORIGINAL ? ' is-on' : ''}`}
+              onClick={() => update({ hardAccent: HARD_ORIGINAL })}
+            >
+              Original colours
+            </button>
+          </div>
+        </div>
+      )}
       <Toggle
         id="setting-quick"
         label="Quick mode"

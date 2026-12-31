@@ -9,6 +9,7 @@ import HelpModal from './HelpModal';
 import IntroModal from './IntroModal';
 import StatsModal from './StatsModal';
 import SandOverlay from './SandOverlay';
+import AchievementToast from './AchievementToast';
 import { useSettings } from './SettingsContext';
 import AdSlot from '../../ads/AdSlot';
 import { COUNTRY_BY_KEY } from '../../game/countries';
@@ -16,51 +17,83 @@ import { ANSWER_POOL } from '../../game/answerPool';
 import { fetchCountryData, fetchCountryImage } from '../../game/api';
 import { formatArea } from '../../game/biomes';
 import {
-  GUESS_LIMIT,
-  answerForDate,
+  answerFor,
   applyGuess,
   areaHint,
   dateKey,
   displayStreak,
+  limitFor,
   loadGame,
   loadStats,
   puzzleNumber,
   recordResult,
   saveGame,
+  savedLiveGame,
   saveStats,
   shareText,
   similarity,
 } from '../../game/logic';
 import {
+  archiveGames,
   loadArchiveGame,
   randomArchiveDate,
   resolvePuzzleParam,
   saveArchiveGame,
 } from '../../game/archive';
 import { prefersReducedMotion } from '../../game/sand';
+import { loadProgress, migrateProgress, recordGame, saveProgress, unlockNew } from '../../game/achievements';
 import './Game.css';
 
 const SEEN_HELP_KEY = 'biomedle:v2:seenHelp';
 
-// /biomedle plays today's live puzzle; /biomedle?date=YYYY-MM-DD plays a past puzzle (archive).
-const Game = () => {
-  const [params] = useSearchParams();
-  const param = params.get('date');
-  const { date, archive, message } = resolvePuzzleParam(param, dateKey());
-  return <Puzzle key={archive ? date : 'live'} archiveDate={archive ? date : null} notice={message} />;
+// Achievement progress, started from existing stats and archive games the first time. Hard mode is new, so
+// only normal-mode history needs carrying over.
+const initialProgress = () => {
+  const saved = loadProgress(localStorage);
+  if (saved) return saved;
+  const p = migrateProgress({
+    stats: loadStats(localStorage),
+    archiveGames: archiveGames(localStorage),
+    liveGame: savedLiveGame(localStorage),
+    today: dateKey(),
+  });
+  saveProgress(localStorage, p);
+  return p;
 };
 
-const Puzzle = ({ archiveDate, notice }) => {
+// /biomedle plays today's live puzzle; /biomedle?date=YYYY-MM-DD plays a past puzzle (archive).
+// The Hard mode setting picks which set: normal and hard puzzles have different countries and separate saves.
+const Game = () => {
+  const [params] = useSearchParams();
+  const { settings } = useSettings();
+  const hard = settings.hardMode;
+  const param = params.get('date');
+  const { date, archive, message } = resolvePuzzleParam(param, dateKey());
+  return (
+    <Puzzle
+      key={`${hard ? 'hard' : 'normal'}:${archive ? date : 'live'}`}
+      archiveDate={archive ? date : null}
+      notice={message}
+      hard={hard}
+    />
+  );
+};
+
+const Puzzle = ({ archiveDate, notice, hard }) => {
   const [today, setToday] = useState(() => dateKey());
   const isArchive = Boolean(archiveDate);
   const puzzleDate = archiveDate || today;
-  const answerKey = useMemo(() => answerForDate(puzzleDate, ANSWER_POOL), [puzzleDate]);
+  const mode = useMemo(() => ({ hard }), [hard]);
+  const limit = limitFor(hard);
+  const answerKey = useMemo(() => answerFor(puzzleDate, ANSWER_POOL, hard), [puzzleDate, hard]);
   const answerName = COUNTRY_BY_KEY.get(answerKey)?.name || answerKey;
 
   const [game, setGame] = useState(() => (isArchive
-    ? loadArchiveGame(localStorage, archiveDate, answerKey)
-    : loadGame(localStorage, today, answerKey)));
-  const [stats, setStats] = useState(() => loadStats(localStorage));
+    ? loadArchiveGame(localStorage, archiveDate, answerKey, mode)
+    : loadGame(localStorage, today, answerKey, mode)));
+  const [stats, setStats] = useState(() => loadStats(localStorage, mode));
+  const [progress, setProgress] = useState(initialProgress);
+  const [toasts, setToasts] = useState([]); // achievement ids waiting to pop up
   const [answer, setAnswer] = useState(null); // country data for today's answer
   const [loadError, setLoadError] = useState(false);
   const [guessData, setGuessData] = useState({}); // key -> data | 'error'
@@ -77,12 +110,12 @@ const Puzzle = ({ archiveDate, notice }) => {
     const now = dateKey();
     if (now === today) return;
     setToday(now);
-    setGame(loadGame(localStorage, now, answerForDate(now, ANSWER_POOL)));
+    setGame(loadGame(localStorage, now, answerFor(now, ANSWER_POOL, hard), mode));
     setAnswer(null);
     setGuessData({});
     setImage(null);
     setImageError(false);
-  }, [today]);
+  }, [today, hard, mode]);
 
   useEffect(() => {
     if (isArchive) return undefined;
@@ -110,21 +143,32 @@ const Puzzle = ({ archiveDate, notice }) => {
   }, [game.guesses]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (isArchive) saveArchiveGame(localStorage, game);
-    else saveGame(localStorage, game);
-  }, [game, isArchive]);
+    if (isArchive) saveArchiveGame(localStorage, game, mode);
+    else saveGame(localStorage, game, mode);
+  }, [game, isArchive, mode]);
 
-  // Record finished games once, and fetch the map.
+  // Record finished games once (stats, then achievements), and fetch the map.
   useEffect(() => {
     if (game.status === 'playing') return;
-    // Archive plays never touch stats or streaks.
+    // Archive plays never touch stats or streaks, but they do count toward achievements.
+    let s = stats;
     if (!isArchive) {
-      setStats((s) => {
-        const next = recordResult(s, game);
-        if (next !== s) saveStats(localStorage, next);
-        return next;
-      });
+      const next = recordResult(stats, game);
+      if (next !== stats) {
+        saveStats(localStorage, next, mode);
+        setStats(next);
+        s = next;
+      }
     }
+    const counted = recordGame(progress, game, { archive: isArchive });
+    // Streak achievements go by the best streak in either mode.
+    const otherBest = loadStats(localStorage, { hard: !hard }).maxStreak;
+    const { progress: unlocked, fresh } = unlockNew(counted, Math.max(s.maxStreak, otherBest), dateKey());
+    if (unlocked !== progress) {
+      saveProgress(localStorage, unlocked);
+      setProgress(unlocked);
+    }
+    if (fresh.length) setToasts((t) => [...t, ...fresh.filter((id) => !t.includes(id))]);
     if (!image) {
       fetchCountryImage(answerKey)
         .then(setImage)
@@ -143,7 +187,7 @@ const Puzzle = ({ archiveDate, notice }) => {
     } finally {
       setBusy(false);
     }
-    setGame((g) => applyGuess(g, key, answerKey));
+    setGame((g) => applyGuess(g, key, answerKey, limit));
     setNewestKey(key);
     // Show how the score is worked out, unless the guess wins (the result takes over), the player
     // turned on quick mode, or motion is off.
@@ -161,7 +205,7 @@ const Puzzle = ({ archiveDate, notice }) => {
       pending: !d,
       data,
       score: data && answer ? similarity(data.biomes, answer.biomes) : 0,
-      area: data && answer ? areaHint(data.areaKm2, answer.areaKm2) : 'same',
+      area: data && answer && !hard ? areaHint(data.areaKm2, answer.areaKm2) : null,
     };
   });
 
@@ -171,7 +215,9 @@ const Puzzle = ({ archiveDate, notice }) => {
     date: puzzleDate,
     status: game.status,
     rows,
+    limit,
     archive: isArchive,
+    hard,
   };
   const onShare = async () => {
     const text = shareText({
@@ -203,7 +249,7 @@ const Puzzle = ({ archiveDate, notice }) => {
     const d = randomArchiveDate(dateKey(), Math.random, archiveDate);
     if (d) navigate(`/biomedle?date=${d}`);
   };
-  const remaining = GUESS_LIMIT - game.guesses.length;
+  const remaining = limit - game.guesses.length;
 
   return (
     <GameTemplate onHelp={() => setModal('help')} onStats={() => setModal('stats')}>
@@ -218,7 +264,8 @@ const Puzzle = ({ archiveDate, notice }) => {
         <section className="mystery card">
           <div className="mystery__head">
             <span className="mystery__label">Puzzle #{puzzleNumber(puzzleDate)}{isArchive ? ' (archive)' : ''}</span>
-            {answer && <span className="mystery__area">{formatArea(answer.areaKm2)}</span>}
+            {answer && !hard && <span className="mystery__area">{formatArea(answer.areaKm2)}</span>}
+            {answer && hard && !isArchive && <span className="mystery__area pill pill--hard">Hard mode</span>}
           </div>
           {answer ? (
             <BiomeChart biomes={answer.biomes} centerLabel="?" />
@@ -243,7 +290,8 @@ const Puzzle = ({ archiveDate, notice }) => {
               status={game.status}
               answerName={answerName}
               guessCount={game.guesses.length}
-              limit={GUESS_LIMIT}
+              limit={limit}
+              hard={hard}
               image={image}
               answerBiomes={answer?.biomes}
               colorblind={settings.colorblind}
@@ -263,7 +311,7 @@ const Puzzle = ({ archiveDate, notice }) => {
                 </span>
               </div>
               <div className="pips" aria-hidden="true">
-                {Array.from({ length: GUESS_LIMIT }, (_, i) => (
+                {Array.from({ length: limit }, (_, i) => (
                   <span key={i} className={i < game.guesses.length ? 'is-used' : ''} />
                 ))}
               </div>
@@ -273,7 +321,7 @@ const Puzzle = ({ archiveDate, notice }) => {
               />
             </div>
           )}
-          <GuessList rows={rows} limit={GUESS_LIMIT} highlightKey={newestKey} />
+          <GuessList rows={rows} limit={limit} highlightKey={newestKey} />
           <AdSlot name="game" />
         </section>
         {!isArchive && !done && (
@@ -287,17 +335,23 @@ const Puzzle = ({ archiveDate, notice }) => {
           guessName={sandRow.name}
           guessBiomes={sandRow.data.biomes}
           answerBiomes={answer.biomes}
-          guessArea={sandRow.data.areaKm2}
-          answerArea={answer.areaKm2}
+          guessArea={hard ? null : sandRow.data.areaKm2}
+          answerArea={hard ? null : answer.areaKm2}
           score={sandRow.score}
           onClose={closeSand}
         />
       )}
+      {!sandRow && toasts.length > 0 && (
+        <AchievementToast key={toasts[0]} id={toasts[0]} onDone={() => setToasts((t) => t.slice(1))} />
+      )}
       {modal === 'help' && <HelpModal onClose={closeModal} />}
-      {modal === 'intro' && <IntroModal onClose={closeModal} />}
+      {modal === 'intro' && <IntroModal onClose={closeModal} limit={limit} />}
       {modal === 'stats' && (
         <StatsModal
           stats={stats}
+          progress={progress}
+          hard={hard}
+          bestStreak={Math.max(stats.maxStreak, loadStats(localStorage, { hard: !hard }).maxStreak)}
           streak={displayStreak(stats, today)}
           lastGuessCount={game.status === 'won' ? game.guesses.length : null}
           onClose={closeModal}

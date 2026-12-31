@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import SiteLinks from '../pages/SiteLinks';
 import BrandMark from './BrandMark';
 import SettingsModal from './SettingsModal';
+import { useSettings } from './SettingsContext';
 import { GAME_PATH } from '../../routes';
 
 // Symmetric 8-tooth gear centred on (12, 12): teeth r 7.5–10, hole r 3.1.
@@ -18,7 +19,7 @@ const GearIcon = () => (
 
 // Every page gets the header; the settings gear works everywhere, help and stats only in the game.
 const GameTemplate = ({ children, onHelp, onStats }) => {
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { panelOpen: settingsOpen, setPanelOpen: setSettingsOpen } = useSettings();
   return (
     <div className="bm">
       <header className="bm-header">

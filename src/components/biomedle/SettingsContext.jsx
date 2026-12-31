@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 import { DEFAULT_SETTINGS, applySettingsToElement, loadSettings, saveSettings } from '../../game/settings';
 import { setColorblindPalette } from '../../game/biomes';
 
-const SettingsContext = createContext({ settings: DEFAULT_SETTINGS, update: () => {} });
+const SettingsContext = createContext({ settings: DEFAULT_SETTINGS, update: () => {}, panelOpen: false, setPanelOpen: () => {} });
 
 const hasDom = typeof window !== 'undefined' && typeof document !== 'undefined';
 
@@ -28,7 +28,10 @@ export const SettingsProvider = ({ children }) => {
     });
   }, []);
 
-  const value = useMemo(() => ({ settings, update }), [settings, update]);
+  // Whether the Settings window is open lives here, above the game, because switching hard mode remounts the
+  // puzzle and the window must stay open through that.
+  const [panelOpen, setPanelOpen] = useState(false);
+  const value = useMemo(() => ({ settings, update, panelOpen, setPanelOpen }), [settings, update, panelOpen]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 };
 

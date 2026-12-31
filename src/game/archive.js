@@ -4,6 +4,8 @@ import { EPOCH, dateKey, newGame } from './logic';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ARCHIVE_KEY = 'biomedle:v2:archive';
+const HARD_ARCHIVE_KEY = 'biomedle:v2:hard:archive';
+const archiveKey = (hard) => (hard ? HARD_ARCHIVE_KEY : ARCHIVE_KEY);
 
 /** True for a real calendar date written as YYYY-MM-DD (rejects 2024-02-30 etc.). */
 export function isValidDateKey(key) {
@@ -61,9 +63,9 @@ export function formatCountdown(ms) {
 
 // ---- archive persistence: separate from the daily game and from stats ----
 
-function readAll(storage) {
+function readAll(storage, hard = false) {
   try {
-    const raw = storage.getItem(ARCHIVE_KEY);
+    const raw = storage.getItem(archiveKey(hard));
     const v = raw ? JSON.parse(raw) : null;
     return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   } catch {
@@ -72,19 +74,25 @@ function readAll(storage) {
 }
 
 /** Saved archive game for a date, or a new one if missing or played against a different answer. */
-export function loadArchiveGame(storage, date, answer) {
-  const saved = readAll(storage)[date];
+export function loadArchiveGame(storage, date, answer, { hard = false } = {}) {
+  const saved = readAll(storage, hard)[date];
   if (saved && saved.date === date && Array.isArray(saved.guesses) && saved.status && saved.answer === answer) return saved;
-  return newGame(date, answer);
+  const game = newGame(date, answer);
+  return hard ? { ...game, hard: true } : game;
 }
 
-export function saveArchiveGame(storage, game) {
-  storage.setItem(ARCHIVE_KEY, JSON.stringify({ ...readAll(storage), [game.date]: game }));
+export function saveArchiveGame(storage, game, { hard = false } = {}) {
+  storage.setItem(archiveKey(hard), JSON.stringify({ ...readAll(storage, hard), [game.date]: game }));
+}
+
+/** Every saved archive game, finished or not. */
+export function archiveGames(storage, { hard = false } = {}) {
+  return Object.values(readAll(storage, hard)).filter((g) => g && Array.isArray(g.guesses) && g.status);
 }
 
 /** { 'YYYY-MM-DD': 'won' | 'lost' | 'playing' } for the archive list. */
-export function archiveStatuses(storage) {
+export function archiveStatuses(storage, { hard = false } = {}) {
   const out = {};
-  for (const [d, g] of Object.entries(readAll(storage))) if (g && g.status && (g.status !== 'playing' || g.guesses?.length)) out[d] = g.status;
+  for (const [d, g] of Object.entries(readAll(storage, hard))) if (g && g.status && (g.status !== 'playing' || g.guesses?.length)) out[d] = g.status;
   return out;
 }
