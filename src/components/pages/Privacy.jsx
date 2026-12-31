@@ -14,8 +14,8 @@ const Privacy = () => (
     <h2>What Biomedle stores in your browser</h2>
     <p>
       Biomedle has no accounts and does not send your guesses or results to its own server. To remember your game, it
-      uses your browser’s local storage: today’s guesses, your statistics (games played, wins, streaks) and whether
-      you have seen the help screen. This data never leaves your device through Biomedle. You can remove it at any time
+      uses your browser’s local storage: today’s and past puzzles’ guesses, your statistics (games played, wins,
+      streaks), achievement progress, your settings and whether you have seen the help screen. This data never leaves your device through Biomedle. You can remove it at any time
       by clearing site data for this website in your browser settings.
     </p>
 

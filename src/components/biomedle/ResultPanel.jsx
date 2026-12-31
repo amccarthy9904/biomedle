@@ -42,7 +42,7 @@ const useMapSrc = (image, biomes, colorblind) => {
   return colorblind && recolored ? recolored : image;
 };
 
-const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError, answerBiomes, colorblind, onShare, onStats, archive, onRandomPast, onNextPuzzle }) => {
+const ResultPanel = ({ status, answerName, guessCount, limit, hard, image, imageError, answerBiomes, colorblind, onShare, onStats, archive, onRandomPast, onNextPuzzle }) => {
   const mapSrc = useMapSrc(image, answerBiomes, colorblind);
   const [copied, setCopied] = useState('');
   const won = status === 'won';
@@ -56,7 +56,7 @@ const ResultPanel = ({ status, answerName, guessCount, limit, image, imageError,
   return (
     <section className={`result ${won ? 'result--won' : 'result--lost'}`} aria-live="polite">
       <div className="result__text">
-        <p className="result__kicker">{won ? `Solved in ${guessCount}/${limit}` : 'Out of guesses'}</p>
+        <p className="result__kicker">{won ? `Solved in ${guessCount}/${limit}` : 'Out of guesses'}{hard ? ' · Hard mode' : ''}</p>
         <h2 className="result__answer">{answerName}</h2>
       </div>
       <figure className="result__map">

@@ -44,3 +44,8 @@ amplifytools.xcconfig
 **.sample
 #amplify-do-not-edit-end
 /build-ssr
+
+# review lab / e2e
+/build-ssr
+/test-results
+/playwright-report

@@ -2,6 +2,11 @@
 import seedrandom from 'seedrandom';
 
 export const GUESS_LIMIT = 10;
+// Hard mode is a second daily puzzle: its own country, fewer guesses, no size hints, and its own saved games
+// and stats. Games played in it carry hard: true.
+export const HARD_GUESS_LIMIT = 6;
+
+export const limitFor = (hard) => (hard ? HARD_GUESS_LIMIT : GUESS_LIMIT);
 // Puzzle #1 is this UTC date.
 export const EPOCH = '2024-01-01';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -48,6 +53,25 @@ export function answerForDate(key, pool) {
   const order = seededShuffle(sorted, `biomedle-cycle-${cycle}`);
   return order[((n % sorted.length) + sorted.length) % sorted.length];
 }
+
+/**
+ * Hard mode answer for a day: a separate seeded walk through the pool, never the same country as that day's
+ * normal answer (on a clash it takes the next country in the hard order).
+ */
+export function hardAnswerForDate(key, pool) {
+  if (!pool.length) throw new Error('empty answer pool');
+  const sorted = [...pool].sort();
+  const n = puzzleNumber(key) - 1;
+  const cycle = Math.floor(n / sorted.length);
+  const order = seededShuffle(sorted, `biomedle-hard-cycle-${cycle}`);
+  const i = ((n % sorted.length) + sorted.length) % sorted.length;
+  const pick = order[i];
+  if (sorted.length < 2 || pick !== answerForDate(key, pool)) return pick;
+  return order[(i + 1) % sorted.length];
+}
+
+/** The day's answer for a mode. */
+export const answerFor = (key, pool, hard = false) => (hard ? hardAnswerForDate(key, pool) : answerForDate(key, pool));
 
 /** Lowercase, strip accents and punctuation, collapse spaces. */
 export function normalize(text) {
@@ -194,10 +218,11 @@ export function scoreSquare(score, correct) {
 }
 
 /** Spoiler-free share text. rows: [{ score, correct }] in guess order. */
-export function shareText({ date, status, rows, limit = GUESS_LIMIT, archive = false, url = 'https://www.9904.io/biomedle' }) {
+export function shareText({ date, status, rows, limit = GUESS_LIMIT, archive = false, hard = false, url = 'https://www.9904.io/biomedle' }) {
   const tally = status === 'won' ? rows.length : 'X';
   const squares = rows.map((r) => scoreSquare(r.score, r.correct)).join('');
-  const tag = archive ? ' (archive)' : '';
+  const tags = [archive && 'archive', hard && 'hard mode'].filter(Boolean);
+  const tag = tags.length ? ` (${tags.join(', ')})` : '';
   return `Biomedle #${puzzleNumber(date)}${tag} ${tally}/${limit}\n${squares}\n${url}`;
 }
 
@@ -205,6 +230,10 @@ export function shareText({ date, status, rows, limit = GUESS_LIMIT, archive = f
 
 const GAME_KEY = 'biomedle:v2:game';
 const STATS_KEY = 'biomedle:v2:stats';
+const HARD_GAME_KEY = 'biomedle:v2:hard:game';
+const HARD_STATS_KEY = 'biomedle:v2:hard:stats';
+const gameKey = (hard) => (hard ? HARD_GAME_KEY : GAME_KEY);
+const statsKey = (hard) => (hard ? HARD_STATS_KEY : STATS_KEY);
 const LEGACY_KEY = 'SCORES';
 
 function read(storage, key) {
@@ -222,22 +251,29 @@ function read(storage, key) {
  * against that answer (saves made before the answer was stored, or before the answer pool
  * changed, start fresh), so a finished game never reveals a different country.
  */
-export function loadGame(storage, today, answer) {
+export function loadGame(storage, today, answer, { hard = false } = {}) {
   storage.removeItem(LEGACY_KEY);
-  const saved = read(storage, GAME_KEY);
+  const saved = read(storage, gameKey(hard));
   if (saved && saved.date === today && Array.isArray(saved.guesses) && saved.status
       && (!answer || saved.answer === answer)) return saved;
-  return newGame(today, answer);
+  const game = newGame(today, answer);
+  return hard ? { ...game, hard: true } : game;
 }
 
-export function saveGame(storage, game) {
-  storage.setItem(GAME_KEY, JSON.stringify(game));
+/** The saved daily game as stored, or null (no clean-up, no new game). */
+export function savedLiveGame(storage, { hard = false } = {}) {
+  const g = read(storage, gameKey(hard));
+  return g && Array.isArray(g.guesses) && g.status ? g : null;
 }
 
-export function loadStats(storage) {
-  return { ...emptyStats(), ...(read(storage, STATS_KEY) || {}) };
+export function saveGame(storage, game, { hard = false } = {}) {
+  storage.setItem(gameKey(hard), JSON.stringify(game));
 }
 
-export function saveStats(storage, stats) {
-  storage.setItem(STATS_KEY, JSON.stringify(stats));
+export function loadStats(storage, { hard = false } = {}) {
+  return { ...emptyStats(), ...(read(storage, statsKey(hard)) || {}) };
+}
+
+export function saveStats(storage, stats, { hard = false } = {}) {
+  storage.setItem(statsKey(hard), JSON.stringify(stats));
 }
