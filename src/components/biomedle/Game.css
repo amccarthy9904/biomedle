@@ -752,6 +752,64 @@
   max-width: 300px;
 }
 
+/* First-visit intro (IntroModal.jsx) */
+.intro .modal__body {
+  justify-items: center;
+  gap: 10px;
+  padding: 26px 22px 22px;
+  text-align: center;
+}
+
+.intro h2 {
+  font-size: 1.35rem;
+}
+
+.intro__line {
+  color: var(--muted);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.intro__play {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.intro__donut {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.intro__donut circle {
+  animation: intro-draw 0.45s ease-out both;
+}
+
+@keyframes intro-draw {
+  from {
+    stroke-dasharray: 0 1000;
+  }
+}
+
+.intro__count {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+}
+
+.intro__count strong {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro__count span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
 .modal:focus {
   outline: none;
 }

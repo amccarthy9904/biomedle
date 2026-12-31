@@ -1,9 +1,23 @@
 import { test, expect } from '@playwright/test';
 import { answers, closeSand, guess, openScenario, openStats } from './helpers.mjs';
 
-test('first visit opens the intro window', async ({ page }) => {
+test('first visit: donut intro with 10 tries; Play closes it for good', async ({ page }) => {
   await openScenario(page, 'first-visit');
-  await expect(page.locator('.modal--intro')).toBeVisible();
+  const intro = page.locator('.modal--intro');
+  await expect(intro).toBeVisible();
+  await expect(intro.getByRole('heading', { name: 'How to play' })).toBeVisible();
+  await expect(intro.locator('.intro__donut circle')).toHaveCount(14);
+  await expect(intro.locator('.intro__count strong')).toHaveText('10');
+  await expect(intro.locator('.intro__line')).toHaveText('Guess the country from its biomes.');
+  await intro.getByRole('button', { name: 'Play' }).click();
+  await expect(intro).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.modal--intro')).toHaveCount(0);
+});
+
+test('intro in hard mode says 6 tries', async ({ page }) => {
+  await openScenario(page, 'first-visit-hard');
+  await expect(page.locator('.intro__count strong')).toHaveText('6');
 });
 
 test('new day: 10 pips and no guesses', async ({ page }) => {

@@ -345,7 +345,7 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
         <AchievementToast key={toasts[0]} id={toasts[0]} onDone={() => setToasts((t) => t.slice(1))} />
       )}
       {modal === 'help' && <HelpModal onClose={closeModal} />}
-      {modal === 'intro' && <IntroModal onClose={closeModal} />}
+      {modal === 'intro' && <IntroModal onClose={closeModal} limit={limit} />}
       {modal === 'stats' && (
         <StatsModal
           stats={stats}

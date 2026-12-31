@@ -79,8 +79,15 @@ export const SCENARIOS = [
     id: 'first-visit',
     group: 'Basics',
     label: 'First visit',
-    about: 'Nothing saved. The intro window opens over today’s puzzle.',
+    about: 'Nothing saved. The intro window (biome donut, 10 tries) opens over today’s puzzle.',
     setup: (s) => reset(s, { seenHelp: false }),
+  },
+  {
+    id: 'first-visit-hard',
+    group: 'Basics',
+    label: 'Intro in hard mode',
+    about: 'First visit with hard mode already on: the donut says 6 tries.',
+    setup: (s) => reset(s, { seenHelp: false, settings: { hardMode: true } }),
   },
   {
     id: 'fresh-day',

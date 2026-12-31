@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
-const Modal = ({ title, onClose, children, className = '' }) => {
+// hideHead: the caller draws its own heading (give it id="modal-title").
+const Modal = ({ title, onClose, children, className = '', hideHead = false }) => {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -25,12 +26,14 @@ const Modal = ({ title, onClose, children, className = '' }) => {
         ref={ref}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="modal__head">
-          <h2 id="modal-title">{title}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
-            ✕
-          </button>
-        </div>
+        {!hideHead && (
+          <div className="modal__head">
+            <h2 id="modal-title">{title}</h2>
+            <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+              ✕
+            </button>
+          </div>
+        )}
         <div className="modal__body">{children}</div>
       </div>
     </div>
