@@ -1187,9 +1187,9 @@
   --glow: transparent;
 }
 
-/* Hard mode: black, with the accent the player picked from the biome colours (--hard-accent, set on <html>
-   by Settings and public/theme-init.js; desert pink by default). Overrides the light/dark choice; the
-   "Original colours" option sets data-hard='off' instead. */
+/* Hard mode: black (dark theme) or white (light theme), with the accent the player picked from the biome
+   colours (--hard-accent / --hard-accent-light, set on <html> by Settings and public/theme-init.js; desert
+   pink by default). The "Original colours" option sets data-hard='off' instead. */
 :root[data-hard='on'] .bm {
   --bg: #000000;
   --surface: #121212;
@@ -1226,6 +1226,47 @@
   --cold: #6e6e6e;
   --hover-border: #dddddd;
   --swatch-edge: rgba(255, 255, 255, 0.5);
+  --glow: transparent;
+}
+
+/* Hard mode, light theme: white, with the darkened accent so text in it reads at 4.5:1. */
+:root[data-hard='on'][data-theme='light'] .bm {
+  --bg: #ffffff;
+  --surface: #f7f7f7;
+  --surface-2: #ebebeb;
+  --border: #d4d4d4;
+  --text: #111111;
+  --muted: #555555;
+  --accent: var(--hard-accent-light, #ad4558);
+  --accent-strong: color-mix(in oklab, var(--accent) 85%, black);
+  --hot: var(--accent);
+  --cold: #c2c2c2;
+  --correct: var(--accent);
+  --on-accent: #ffffff;
+  --hover-bg: #eeeeee;
+  --hover-border: #b0b0b0;
+  --active-bg: #e4e4e4;
+  --error: #b3261e;
+  --correct-bg: color-mix(in oklab, var(--accent) 12%, white);
+  --won-border: color-mix(in oklab, var(--accent) 50%, white);
+  --won-bg: color-mix(in oklab, var(--accent) 9%, white);
+  --glow: color-mix(in srgb, var(--accent) 8%, transparent);
+  --swatch-edge: rgba(0, 0, 0, 0.15);
+  --shadow: rgba(0, 0, 0, 0.18);
+  --backdrop: rgba(0, 0, 0, 0.45);
+}
+
+:root[data-hard='on'][data-theme='light'][data-contrast='high'] .bm {
+  --surface: #ffffff;
+  --surface-2: #f2f2f2;
+  --border: #4d4d4d;
+  --text: #000000;
+  --muted: #262626;
+  --accent: color-mix(in oklab, var(--hard-accent-light, #ad4558) 80%, black);
+  --hot: var(--accent);
+  --cold: #8a8a8a;
+  --hover-border: #222222;
+  --swatch-edge: rgba(0, 0, 0, 0.5);
   --glow: transparent;
 }
 

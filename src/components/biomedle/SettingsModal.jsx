@@ -69,7 +69,7 @@ const SettingsModal = ({ onClose }) => {
       {settings.hardMode && (
         <div className="setting setting--accent" role="group" aria-labelledby="setting-hard-colour-label">
           <span className="setting__label" id="setting-hard-colour-label">Hard mode colour</span>
-          <p className="setting__hint">Black, with a biome colour of your choice</p>
+          <p className="setting__hint">{settings.theme === 'light' ? 'White' : 'Black'}, with a biome colour of your choice</p>
           <div className="accent-picker" role="radiogroup" aria-label="Hard mode colour">
             {HARD_ACCENTS.map((a) => (
               <button

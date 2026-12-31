@@ -329,6 +329,16 @@ export const SCENARIOS = [
     },
   },
   {
+    id: 'hard-light',
+    group: 'Hard mode',
+    label: 'Hard mode, light theme',
+    about: 'Hard mode with Appearance set to Light: white with a darker desert pink. Flip Dark/Light in Settings; both work in hard mode.',
+    setup: (s, c) => {
+      reset(s, { settings: { hardMode: true, theme: 'light' } });
+      put(s, K.hardGame, game(c.today, c.hardAnswer, c.wrong.slice(0, 3), 'playing', true));
+    },
+  },
+  {
     id: 'hard-both-modes',
     group: 'Hard mode',
     label: 'Both puzzles today',
@@ -426,7 +436,7 @@ export const SCENARIOS = [
   // Pages
   { id: 'page-how-to-play', group: 'Pages', label: 'How to play', about: '', setup: (s) => { reset(s); return '/how-to-play'; } },
   { id: 'page-about', group: 'Pages', label: 'About', about: '', setup: (s) => { reset(s); return '/about'; } },
-  { id: 'page-privacy', group: 'Pages', label: 'Privacy', about: '', setup: (s) => { reset(s); return '/privacy'; } },
+  { id: 'page-privacy', group: 'Pages', label: 'Privacy', about: 'Includes Google’s required sentence on third-party ad cookies and prior visits (Advertising section).', setup: (s) => { reset(s); return '/privacy'; } },
   { id: 'page-contact', group: 'Pages', label: 'Contact', about: '', setup: (s) => { reset(s); return '/contact'; } },
 ];
 
