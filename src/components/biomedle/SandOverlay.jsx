@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Modal from './Modal';
 import { themeColor } from './SettingsContext';
 import { countryImageUrl } from '../../game/api';
-import { biomeLabel, formatShare, isColorblindPalette } from '../../game/biomes';
+import { formatShare, isColorblindPalette } from '../../game/biomes';
+import { biomeShort } from '../../game/biomeInfo';
 import { recolorImageToCanvas } from '../../game/recolor';
 import { sizeDiff, sizeDiffText } from '../../game/logic';
 import { paletteFor, rowInterval, sampleBlocks, sharedSegments, sliceAngles, thinBlocks } from '../../game/sand';
@@ -287,7 +288,7 @@ const Result = ({ guessBiomes, answerBiomes, score, diff }) => {
         {sharedSegments(guessBiomes, answerBiomes).map((s) => (
           <span
             key={s.name}
-            title={`${biomeLabel(s.name)} ${formatShare(s.share)}`}
+            title={`${biomeShort(s.name)} ${formatShare(s.share)}`}
             style={{ width: grown ? `${s.share * 100}%` : 0, background: s.color }}
           />
         ))}

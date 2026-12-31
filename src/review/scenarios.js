@@ -107,6 +107,13 @@ export const SCENARIOS = [
     },
   },
   {
+    id: 'legend-short-names',
+    group: 'Basics',
+    label: 'Short biome names',
+    about: 'Past puzzle with four biomes. The legend, slice cards and guess bars use the short names (Tropical pine forests, not Tropical & Subtropical Coniferous Forests).',
+    setup: (s) => { reset(s); return '/biomedle?date=2026-11-20'; },
+  },
+  {
     id: 'last-guess',
     group: 'Basics',
     label: 'One guess left',

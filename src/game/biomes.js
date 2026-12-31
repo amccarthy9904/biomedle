@@ -48,8 +48,9 @@ export const biomeColor = (name) => (colorblind ? BIOME_COLORS_CB : BIOME_COLORS
 /** The RESOLVE colour, as it appears in the map images (for matching map pixels). */
 export const mapColor = (name) => BIOME_COLORS[name] || '#9AA39C';
 
-// What players see. The data keeps RESOLVE's key 'N/A' for its "Rock and Ice" ecoregion (glaciers,
-// ice caps and bare high mountains), so it is renamed only on screen.
+// Full names, for the About and biome guide pages; the game itself shows biomeShort (biomeInfo.js).
+// The data keeps RESOLVE's key 'N/A' for its "Rock and Ice" ecoregion (glaciers, ice caps and bare
+// high mountains), so it is renamed only on screen.
 const BIOME_LABELS = { 'N/A': 'Rock and Ice' };
 export const biomeLabel = (name) => BIOME_LABELS[name] || name;
 
