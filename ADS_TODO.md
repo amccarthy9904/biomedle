@@ -4,7 +4,7 @@ Everything is **inert by default**: with `ADSENSE_CLIENT = ''` in `src/ads/confi
 
 ## Owner steps
 1. Apply to Google AdSense for `www.9904.io` (site must be live with /privacy, /about, /contact, /how-to-play, which are built).
-2. Done 2026-12-29: `ADSENSE_CLIENT` is set and the tag is in index.html. One ad unit only, `biomedle-horizontal` (6756826367) in `AD_SLOTS.game`; it stays below the guess list after the game ends too (owner's choice, 2026-12-30). The `biomedle-vertical` unit (9804148762) exists in AdSense but is unused.
+2. Done 2026-12-29: `ADSENSE_CLIENT` is set and the tag is in index.html. One ad unit only, `biomedle-horizontal` (6756826367) in `AD_SLOTS.game`; it stays below the guess list after the game ends too (owner's choice, 2026-12-30). Biome guide pages (`/biomes/<slug>`, added 2026-12-30) have `biomeBottom` (the horizontal unit, below the article) and `biomeSide` (`biomedle-vertical`, 9804148762, in a right-hand rail rendered only on screens 1100px or wider).
 3. **ads.txt**: `public/ads.txt` is comment-only (valid per the IAB ads.txt spec, which allows `#` comments; it also stops Amplify's rewrite rule from returning index.html for /ads.txt). After approval, add the line `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0` with your own pub ID (no `ca-` prefix).
 4. **Consent message (EEA/UK)**: AdSense console > Privacy & messaging > create a GDPR message (Google-certified CMP, Funding Choices) for www.9904.io and publish it. The message loads with the AdSense tag; the code only sets Consent Mode v2 defaults (denied for EEA+UK+CH).
 5. Set `CONTACT_EMAIL` in `src/ads/config.js` (shown on /contact and /privacy). While empty the pages say "contact form coming soon".
