@@ -44,6 +44,11 @@ const Privacy = () => (
       your interests. Ads are shown only when the site has been enabled for AdSense.
     </p>
     <p>
+      Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or
+      other websites. Google’s use of advertising cookies enables it and its partners to serve ads to you based on
+      your visit to this site and/or other sites on the Internet.
+    </p>
+    <p>
       Learn how Google uses information from sites that use its services:{' '}
       <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">
         policies.google.com/technologies/partner-sites

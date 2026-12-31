@@ -13,9 +13,9 @@ beforeEach(() => {
   delete window.adsbygoogle;
 });
 
-test('shipped config: publisher ID and the one game ad unit', () => {
+test('shipped config: publisher ID, the game ad and the two biome page ads', () => {
   expect(ADSENSE_CLIENT).toMatch(/^ca-pub-\d{16}$/);
-  expect(AD_SLOTS).toEqual({ game: '6756826367' });
+  expect(AD_SLOTS).toEqual({ game: '6756826367', biomeBottom: '6756826367', biomeSide: '9804148762' });
   expect(CONTACT_EMAIL).toBe('contact@9904.io');
 });
 

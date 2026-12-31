@@ -329,6 +329,16 @@ export const SCENARIOS = [
     },
   },
   {
+    id: 'hard-light',
+    group: 'Hard mode',
+    label: 'Hard mode, light theme',
+    about: 'Hard mode with Appearance set to Light: white with a darker desert pink. Flip Dark/Light in Settings; both work in hard mode.',
+    setup: (s, c) => {
+      reset(s, { settings: { hardMode: true, theme: 'light' } });
+      put(s, K.hardGame, game(c.today, c.hardAnswer, c.wrong.slice(0, 3), 'playing', true));
+    },
+  },
+  {
     id: 'hard-both-modes',
     group: 'Hard mode',
     label: 'Both puzzles today',
@@ -424,9 +434,29 @@ export const SCENARIOS = [
   },
 
   // Pages
+  { id: 'page-biomes', group: 'Biome pages', label: 'Biomes index', about: 'All biomes as cards with photo, chart colour and share of land. Linked from the footer.', setup: (s) => { reset(s); return '/biomes'; } },
+  { id: 'biome-tundra', group: 'Biome pages', label: 'Tundra', about: 'Desktop (1100px+): vertical ad in a sticky rail on the right; bottom ad under the article. Phone: bottom ad only.', setup: (s) => { reset(s); return '/biomes/tundra'; } },
+  { id: 'biome-rainforest', group: 'Biome pages', label: 'Tropical rainforests', about: 'Long full name shortened; the full name is noted under the title.', setup: (s) => { reset(s); return '/biomes/tropical-moist'; } },
+  { id: 'biome-desert', group: 'Biome pages', label: 'Deserts', about: 'Guide text, facts and tip.', setup: (s) => { reset(s); return '/biomes/desert'; } },
+  { id: 'biome-mediterranean', group: 'Biome pages', label: 'Mediterranean woodlands', about: 'The “Spotting it in the puzzle” box sits in the article, above the bottom ad (it used to float over the ad).', setup: (s) => { reset(s); return '/biomes/mediterranean'; } },
+  { id: 'biome-mangroves', group: 'Biome pages', label: 'Mangroves', about: 'A biome that is never the largest slice: “Main biome in 0 countries”.', setup: (s) => { reset(s); return '/biomes/mangroves'; } },
+  { id: 'biome-rock-ice', group: 'Biome pages', label: 'Rock and ice', about: 'The 15th page: glaciers and bare rock (data key N/A).', setup: (s) => { reset(s); return '/biomes/rock-ice'; } },
+  {
+    id: 'won-biome-link',
+    group: 'Biome pages',
+    label: 'Result link: chip',
+    about: 'Won game: a pill under the map, “Main biome: <short name> →”, linking to the biome page. Default.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, game(c.today, c.answer, [...c.wrong.slice(0, 3), c.answer], 'won'));
+      put(s, K.stats, statsWith({ played: 1, wins: 1, currentStreak: 1, maxStreak: 1, lastCompleted: c.today, lastWon: c.today, distribution: { 4: 1 } }));
+      put(s, K.achievements, withUnlocked({ ...emptyProgress(), wins: 1, guesses: 4, solved: [c.answer], seen: { [`live:${c.today}`]: 1 } }, 1, c.today));
+      return '/biomedle';
+    },
+  },
   { id: 'page-how-to-play', group: 'Pages', label: 'How to play', about: '', setup: (s) => { reset(s); return '/how-to-play'; } },
   { id: 'page-about', group: 'Pages', label: 'About', about: '', setup: (s) => { reset(s); return '/about'; } },
-  { id: 'page-privacy', group: 'Pages', label: 'Privacy', about: '', setup: (s) => { reset(s); return '/privacy'; } },
+  { id: 'page-privacy', group: 'Pages', label: 'Privacy', about: 'Includes Google’s required sentence on third-party ad cookies and prior visits (Advertising section).', setup: (s) => { reset(s); return '/privacy'; } },
   { id: 'page-contact', group: 'Pages', label: 'Contact', about: '', setup: (s) => { reset(s); return '/contact'; } },
 ];
 

@@ -90,3 +90,19 @@ test('hard mode archive serves the hard puzzle', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('.archive-status--won')).toHaveCount(0);
 });
+
+test('hard mode: Dark/Light switch changes the theme', async ({ page }) => {
+  const bg = () => page.evaluate(() => getComputedStyle(document.querySelector('.bm')).backgroundColor);
+  await openScenario(page, 'hard-light');
+  expect(await hardAttr(page)).toBe('on');
+  expect(await bg()).toBe('rgb(255, 255, 255)');
+  await openSettings(page);
+  await expect(page.locator('.setting--accent .setting__hint')).toHaveText('White, with a biome colour of your choice');
+  await page.getByRole('radio', { name: 'Dark' }).click();
+  expect(await bg()).toBe('rgb(0, 0, 0)');
+  await expect(page.locator('.setting--accent .setting__hint')).toHaveText('Black, with a biome colour of your choice');
+  await page.getByRole('radio', { name: 'Light' }).click();
+  expect(await bg()).toBe('rgb(255, 255, 255)');
+  await page.reload();
+  expect(await bg()).toBe('rgb(255, 255, 255)');
+});

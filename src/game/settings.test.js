@@ -35,6 +35,7 @@ describe('settings storage', () => {
     expect(el.style.getPropertyValue('--hard-accent')).toBe('#fa647f');
     applySettingsToElement(el, { ...DEFAULT_SETTINGS, hardMode: true, hardAccent: 'tundra' });
     expect(el.style.getPropertyValue('--hard-accent')).toBe('#578aba');
+    expect(el.style.getPropertyValue('--hard-accent-light')).toBe('#3f6c97');
     applySettingsToElement(el, { ...DEFAULT_SETTINGS, hardMode: true, hardAccent: 'original' });
     expect(el.dataset.hard).toBe('off');
     applySettingsToElement(el, { ...DEFAULT_SETTINGS, hardMode: false });
@@ -43,7 +44,7 @@ describe('settings storage', () => {
   test('unknown hard mode colour falls back to desert pink', () => {
     expect(loadSettings(memory({ [SETTINGS_KEY]: '{"hardAccent":"plaid"}' })).hardAccent).toBe('desert');
   });
-  test('hard mode accents: one per biome, readable on black, copied exactly into theme-init.js', () => {
+  test('hard mode accents: one per biome, readable on black and on white, copied exactly into theme-init.js', () => {
     const biomes = Object.keys(BIOME_COLORS).filter((b) => b !== 'N/A');
     expect(HARD_ACCENTS.map((a) => a.biome).sort()).toEqual(biomes.sort());
     HARD_ACCENTS.forEach((a) => expect(a.swatch).toBe(BIOME_COLORS[a.biome]));
@@ -54,9 +55,13 @@ describe('settings storage', () => {
     };
     const surface2 = lum('#1c1c1c');
     HARD_ACCENTS.forEach((a) => expect((lum(a.accent) + 0.05) / (surface2 + 0.05)).toBeGreaterThanOrEqual(4.5));
+    const lightSurface2 = lum('#ebebeb');
+    HARD_ACCENTS.forEach((a) => expect((lightSurface2 + 0.05) / (lum(a.light) + 0.05)).toBeGreaterThanOrEqual(4.5));
     const init = readFileSync(resolve(__dirname, '../../public/theme-init.js'), 'utf8');
     const table = JSON.parse(init.match(/var accents = (\{.*?\});/)[1]);
     expect(table).toEqual(Object.fromEntries(HARD_ACCENTS.map((a) => [a.id, a.accent])));
+    const lightTable = JSON.parse(init.match(/var lightAccents = (\{.*?\});/)[1]);
+    expect(lightTable).toEqual(Object.fromEntries(HARD_ACCENTS.map((a) => [a.id, a.light])));
   });
 });
 

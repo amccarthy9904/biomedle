@@ -3,7 +3,8 @@ import { ADSENSE_CLIENT, AD_SLOTS, adsEnabled } from './config';
 
 // Responsive display ad. Renders nothing unless ads are enabled and the named slot has an ID.
 // Space (min-height) is reserved only when rendered, so there is no layout shift.
-const AdSlot = ({ name, client = ADSENSE_CLIENT, slots = AD_SLOTS }) => {
+// vertical: a tall side-rail unit. Callers render it only on wide screens (never hidden with CSS).
+const AdSlot = ({ name, vertical = false, className = '', client = ADSENSE_CLIENT, slots = AD_SLOTS }) => {
   const slotId = slots[name];
   const enabled = adsEnabled(client) && !!slotId;
   const pushed = useRef(false);
@@ -20,14 +21,14 @@ const AdSlot = ({ name, client = ADSENSE_CLIENT, slots = AD_SLOTS }) => {
 
   if (!enabled) return null;
   return (
-    <aside className="ad-slot" aria-label="Advertisement" data-testid={`ad-${name}`}>
+    <aside className={`ad-slot${vertical ? ' ad-slot--vertical' : ''}${className ? ` ${className}` : ''}`} aria-label="Advertisement" data-testid={`ad-${name}`}>
       <ins
         className="adsbygoogle"
-        style={{ display: 'block', minHeight: 250 }}
+        style={{ display: 'block', minHeight: vertical ? 600 : 250 }}
         data-ad-client={client}
         data-ad-slot={slotId}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
+        data-ad-format={vertical ? 'vertical' : 'auto'}
+        data-full-width-responsive={vertical ? 'false' : 'true'}
       />
     </aside>
   );

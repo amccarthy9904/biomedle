@@ -3,6 +3,20 @@ import { Link } from 'react-router-dom';
 import { msUntilNextPuzzle } from '../../game/logic';
 import { formatCountdown } from '../../game/archive';
 import { recoloredMapUrl } from '../../game/recolor';
+import { biomePath, biomeShort, mainBiome } from '../../game/biomeInfo';
+import { mapColor } from '../../game/biomes';
+
+// Link to the guide page of the answer's largest biome, shown under the map once the game is over.
+const MainBiomeLink = ({ biomes }) => {
+  const name = mainBiome(biomes);
+  if (!name || !biomePath(name)) return null;
+  const swatch = <span className="biome-page__swatch" style={{ background: mapColor(name) }} aria-hidden="true" />;
+  return (
+    <p className="result__biome result__biome--chip" data-testid="main-biome">
+      <Link to={biomePath(name)}>{swatch}<span>Main biome: <strong>{biomeShort(name)}</strong> →</span></Link>
+    </p>
+  );
+};
 
 // Ticks once a second; when the UTC day turns over it calls onElapsed so the new puzzle loads.
 const Countdown = ({ onElapsed }) => {
@@ -67,6 +81,7 @@ const ResultPanel = ({ status, answerName, guessCount, limit, hard, image, image
         )}
         <figcaption>Biome map of {answerName}</figcaption>
       </figure>
+      <MainBiomeLink biomes={answerBiomes} />
       <div className="result__actions">
         <button type="button" className="btn btn--primary" onClick={share}>
           {copied || 'Share result'}

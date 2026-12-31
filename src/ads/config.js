@@ -7,9 +7,12 @@ export const ADSENSE_CLIENT = 'ca-pub-6131329410084498';
 
 // Ad unit (slot) IDs created in the AdSense console (Ads > By ad unit > Display ads).
 // A slot with an empty ID renders nothing.
-// One ad only: below the guess list, while playing and after the game ends (owner's choice, 2026-12-30).
+// Game: one ad below the guess list, while playing and after the game ends (owner's choice, 2026-12-30).
+// Biome guide pages: one at the bottom, plus a vertical one in a side rail on desktop (owner's choice, 2026-12-30).
 export const AD_SLOTS = {
   game: '6756826367', // biomedle-horizontal
+  biomeBottom: '6756826367', // biomedle-horizontal
+  biomeSide: '9804148762', // biomedle-vertical
 };
 
 // Shown on /contact. Leave '' to show "contact form coming soon" instead.

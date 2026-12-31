@@ -4,12 +4,14 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
-import { Link } from 'react-router-dom';
+import { Link, Routes, Route } from 'react-router-dom';
 import GameTemplate from './components/biomedle/GameTemplate';
 import HowToPlay from './components/pages/HowToPlay';
 import About from './components/pages/About';
 import Privacy from './components/pages/Privacy';
 import Contact from './components/pages/Contact';
+import BiomesIndex from './components/pages/BiomesIndex';
+import BiomePage from './components/pages/BiomePage';
 import { GUESS_LIMIT } from './game/logic';
 import { ARCHIVE_PATH, GAME_PATH, PAGES } from './routes';
 
@@ -49,12 +51,13 @@ const ELEMENTS = {
   '/about': <About />,
   '/privacy': <Privacy />,
   '/contact': <Contact />,
+  '/biomes': <BiomesIndex />,
 };
 
 /** [{ path, title, description, html }] for every page in routes.js. */
 export function renderPages() {
   return PAGES.map((page) => {
-    const element = ELEMENTS[page.path];
+    const element = ELEMENTS[page.path] || (page.biome ? <Routes><Route path="/biomes/:slug" element={<BiomePage />} /></Routes> : null);
     if (!element) throw new Error(`No pre-render element for ${page.path}`);
     const html = renderToStaticMarkup(<StaticRouter location={page.path}>{element}</StaticRouter>);
     return { ...page, html };

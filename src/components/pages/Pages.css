@@ -31,10 +31,197 @@
 }
 
 .bm .ad-slot {
-  margin: 16px 0 0;
+  /* At least 150px clear of the game's last button (Google's guidance for game pages). */
+  margin: 40px 0 0;
   min-height: 250px;
   overflow: hidden;
   /* Faint outline so the space reads as an ad spot even when no ad has filled it. */
   border: 1px dashed var(--border);
   border-radius: var(--radius);
+}
+
+/* ---- Biome guide pages ---- */
+.bm .biome-layout {
+  display: block;
+}
+
+/* Desktop: article plus a side rail for the vertical ad (rail rendered only at >= 1100px). */
+@media (min-width: 1100px) {
+  .bm .bm-main:has(.biome-layout--rail) {
+    max-width: 1100px;
+  }
+  .bm .biome-layout--rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 24px;
+    align-items: start;
+  }
+  .bm .biome-layout__rail {
+    position: sticky;
+    top: 16px;
+  }
+  .bm .ad-slot--vertical {
+    margin: 0;
+    width: 300px;
+    min-height: 600px;
+  }
+}
+
+.bm .ad-slot--page {
+  margin-top: 24px;
+}
+
+.bm .page .biome-page__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 4px;
+  font-size: 1.75rem;
+}
+
+.bm .biome-page__swatch {
+  display: inline-block;
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--swatch-edge);
+}
+
+.bm .biome-page__full {
+  margin: 0 0 16px;
+}
+
+.bm .biome-page__photo {
+  margin: 0 0 16px;
+}
+
+.bm .biome-page__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.bm .biome-page__photo figcaption {
+  margin-top: 6px;
+}
+
+.bm .biome-page__intro {
+  font-size: 1.1rem;
+}
+
+.bm .biome-facts {
+  margin: 20px 0;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.bm .biome-facts h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+.bm .biome-facts dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.bm .biome-facts dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.bm .biome-facts dd {
+  margin: 2px 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.bm .biome-guide-tip {
+  margin: 24px 0;
+  padding: 16px;
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.bm .biome-guide-tip h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.bm .biome-guide-tip p {
+  margin: 0;
+}
+
+.bm .biome-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.bm .biome-grid li {
+  margin: 0;
+}
+
+.bm .biome-card__link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 8px 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.bm .biome-card__link:hover {
+  border-color: var(--hover-border);
+  background: var(--hover-bg);
+}
+
+.bm .biome-card__link img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: calc(var(--radius) - 2px);
+}
+
+.bm .biome-card__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+/* ---- Result screen: link to the answer's main biome ---- */
+.bm .result__biome {
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+.bm .result__biome--chip a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.bm .result__biome--chip a:hover {
+  border-color: var(--hover-border);
+  background: var(--hover-bg);
 }

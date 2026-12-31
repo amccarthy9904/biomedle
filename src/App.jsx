@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import Game from './components/biomedle/Game';
 import Archive from './components/biomedle/Archive';
 import Titled from './components/pages/Titled';
@@ -7,6 +7,8 @@ import HowToPlay from './components/pages/HowToPlay';
 import About from './components/pages/About';
 import Privacy from './components/pages/Privacy';
 import Contact from './components/pages/Contact';
+import BiomesIndex from './components/pages/BiomesIndex';
+import BiomePage from './components/pages/BiomePage';
 import LegacyRedirect from './components/pages/LegacyRedirect';
 import { SettingsProvider } from './components/biomedle/SettingsContext';
 import { ARCHIVE_PATH, GAME_PATH, pageFor } from './routes';
@@ -15,6 +17,12 @@ import { ARCHIVE_PATH, GAME_PATH, pageFor } from './routes';
 const ReviewLab = import.meta.env.DEV ? lazy(() => import('./review/ReviewLab')) : null;
 
 const page = (path, el) => <Route path={path} element={<Titled title={pageFor(path).title}>{el}</Titled>} />;
+
+const BiomeRoute = () => {
+  const { pathname } = useLocation();
+  const p = pageFor(pathname.replace(/\/$/, ''));
+  return <Titled title={p ? p.title : 'Biomes | Biomedle'}><BiomePage /></Titled>;
+};
 
 const App = () => (
   <SettingsProvider>
@@ -25,6 +33,8 @@ const App = () => (
       {page('/about', <About />)}
       {page('/privacy', <Privacy />)}
       {page('/contact', <Contact />)}
+      {page('/biomes', <BiomesIndex />)}
+      <Route path="/biomes/:slug" element={<BiomeRoute />} />
       {page(GAME_PATH, <Game />)}
       {page(ARCHIVE_PATH, <Archive />)}
       {ReviewLab && <Route path="/biomedle/demo" element={<Suspense fallback={null}><ReviewLab /></Suspense>} />}
