@@ -53,6 +53,8 @@ The output goes to `build/` (Vite `build.outDir`, kept so the Amplify artifact p
 
 `npm run build` also pre-renders every page in `src/routes.js`. It builds `src/prerender.jsx` for Node, and `scripts/prerender.mjs` writes `build/<page>/index.html` with that page's title, description, canonical link and static markup (the game and archive pages get a short introduction instead of a puzzle). It also writes `build/sitemap.xml`. In the browser the app replaces the static markup. Amplify has a 200 rewrite per page (`/about` → `/about/index.html`, and so on) placed before the single-page-app catch-all rule; add one when you add a page to `src/routes.js`. `npm run preview` doesn't apply those rewrites, so it serves the generic `index.html` for page paths.
 
+The build also writes `build/version.json` with an id that is compiled into the bundle (`vite.config.js`). `src/update.js` compares the two when a player returns to the tab, when a new day's puzzle starts, and when a map fails to load twice, and reloads the page if a newer version is live.
+
 ## Environment
 
 `VITE_IMAGE_BASE` is optional. It overrides the map image base URL (default: the CloudFront distribution in front of the `biomedle-images` S3 bucket).

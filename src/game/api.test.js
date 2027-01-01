@@ -62,8 +62,20 @@ describe('fetchCountryImage', () => {
   test('resolves with the URL once loaded', async () => {
     await expect(fetchCountryImage('peru', { ImageImpl: FakeImage })).resolves.toBe(`${IMAGE_BASE}/peru.webp`);
   });
-  test('rejects with ApiError when the image fails', async () => {
-    await expect(fetchCountryImage('broken', { ImageImpl: FakeImage })).rejects.toBeInstanceOf(ApiError);
+  test('tries a failed image once more', async () => {
+    let tries = 0;
+    class FailsOnce {
+      set src(url) {
+        tries += 1;
+        const n = tries;
+        setTimeout(() => (n === 1 ? this.onerror() : this.onload()), 0);
+      }
+    }
+    await expect(fetchCountryImage('peru', { ImageImpl: FailsOnce, retryDelay: 0 })).resolves.toBe(`${IMAGE_BASE}/peru.webp`);
+    expect(tries).toBe(2);
+  });
+  test('rejects with ApiError when the image fails twice', async () => {
+    await expect(fetchCountryImage('broken', { ImageImpl: FakeImage, retryDelay: 0 })).rejects.toBeInstanceOf(ApiError);
   });
 });
 

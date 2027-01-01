@@ -16,6 +16,7 @@ import { COUNTRY_BY_KEY } from '../../game/countries';
 import { ANSWER_POOL } from '../../game/answerPool';
 import { fetchCountryData, fetchCountryImage } from '../../game/api';
 import { formatArea } from '../../game/biomes';
+import { checkForUpdate } from '../../update';
 import {
   answerFor,
   applyGuess,
@@ -115,6 +116,7 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
     setGuessData({});
     setImage(null);
     setImageError(false);
+    checkForUpdate(); // a tab open since an earlier day may be running an old version
   }, [today, hard, mode]);
 
   useEffect(() => {
@@ -149,7 +151,7 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
 
   // Record finished games once (stats, then achievements), and fetch the map.
   useEffect(() => {
-    if (game.status === 'playing') return;
+    if (game.status === 'playing') return undefined;
     // Archive plays never touch stats or streaks, but they do count toward achievements.
     let s = stats;
     if (!isArchive) {
@@ -169,11 +171,15 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
       setProgress(unlocked);
     }
     if (fresh.length) setToasts((t) => [...t, ...fresh.filter((id) => !t.includes(id))]);
-    if (!image) {
-      fetchCountryImage(answerKey)
-        .then(setImage)
-        .catch(() => setImageError(true));
-    }
+    if (image) return undefined;
+    let live = true; // false once the puzzle changes, so a late map can't land on the next one
+    fetchCountryImage(answerKey)
+      .then((url) => { if (live) setImage(url); })
+      .catch(async () => {
+        // An old version may be asking for a file that has moved: reload if there is a newer one.
+        if (live && !(await checkForUpdate()) && live) setImageError(true);
+      });
+    return () => { live = false; };
   }, [game, answerKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onGuess = async (key) => {
