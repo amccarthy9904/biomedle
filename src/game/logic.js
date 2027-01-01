@@ -58,16 +58,35 @@ export function seededShuffle(items, seed) {
 }
 
 /**
+ * Countries added after launch, with the first day each can be the answer. The day must start a new cycle of the pool
+ * as it was before, so every earlier answer (archive, saved games) stays the same and nothing repeats early.
+ * If a country ships after its day here, move the day to the next cycle start.
+ */
+export const JOINS = { kosovo: '2027-03-22' };
+
+/** The pool, cycle number and position in it for a day. */
+function slotFor(key, pool) {
+  const n = puzzleNumber(key) - 1;
+  const all = [...pool].sort();
+  const before = all.filter((k) => !Object.hasOwn(JOINS, k));
+  const at = (sorted, day, firstCycle) => ({
+    sorted,
+    cycle: firstCycle + Math.floor(day / sorted.length),
+    i: ((day % sorted.length) + sorted.length) % sorted.length,
+  });
+  if (before.length === all.length || !before.length) return at(all, n, 0);
+  const start = puzzleNumber(JOINS[all.find((k) => Object.hasOwn(JOINS, k))]) - 1;
+  return n < start ? at(before, n, 0) : at(all, n - start, Math.ceil(start / before.length));
+}
+
+/**
  * Answer for a day. The pool is shuffled once with a fixed seed and walked one per day,
  * so no country repeats until the whole pool has been used; each later cycle reshuffles.
  */
 export function answerForDate(key, pool) {
   if (!pool.length) throw new Error('empty answer pool');
-  const sorted = [...pool].sort();
-  const n = puzzleNumber(key) - 1;
-  const cycle = Math.floor(n / sorted.length);
-  const order = seededShuffle(sorted, `biomedle-cycle-${cycle}`);
-  return order[((n % sorted.length) + sorted.length) % sorted.length];
+  const { sorted, cycle, i } = slotFor(key, pool);
+  return seededShuffle(sorted, `biomedle-cycle-${cycle}`)[i];
 }
 
 /**
@@ -76,11 +95,8 @@ export function answerForDate(key, pool) {
  */
 export function hardAnswerForDate(key, pool) {
   if (!pool.length) throw new Error('empty answer pool');
-  const sorted = [...pool].sort();
-  const n = puzzleNumber(key) - 1;
-  const cycle = Math.floor(n / sorted.length);
+  const { sorted, cycle, i } = slotFor(key, pool);
   const order = seededShuffle(sorted, `biomedle-hard-cycle-${cycle}`);
-  const i = ((n % sorted.length) + sorted.length) % sorted.length;
   const pick = order[i];
   if (sorted.length < 2 || pick !== answerForDate(key, pool)) return pick;
   return order[(i + 1) % sorted.length];

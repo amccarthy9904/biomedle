@@ -31,8 +31,8 @@ const HelpModal = ({ onClose }) => (
       don’t count toward your streak.
     </p>
     <p className="muted small">
-      Any of the {ANSWER_POOL.length} countries can be the answer: the UN members plus Vatican City, Taiwan and
-      Palestine. Territories aren’t included.
+      Any of the {ANSWER_POOL.length} countries can be the answer: the UN members plus Vatican City, Taiwan,
+      Palestine and Kosovo. Territories aren’t included.
     </p>
     <p className="muted small">
       Biome data: RESOLVE Ecoregions 2017, processed with Google Earth Engine. Areas are approximate.

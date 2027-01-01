@@ -78,5 +78,5 @@ test('Amplify has rules for every page and old address, then the 404 page', () =
 test('About names the licences of the data it uses', () => {
   const { html } = renderPages().find((p) => p.path === '/about');
   expect(html).toContain('ESA WorldCover');
-  expect(html.match(/creativecommons\.org\/licenses\/by\/4\.0/g)).toHaveLength(2);
+  expect(html.match(/creativecommons\.org\/licenses\/by\/4\.0/g)).toHaveLength(3);
 });

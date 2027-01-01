@@ -36,7 +36,7 @@ describe('bundled countryData.json', () => {
     expect(missing).toEqual([]);
     expect(ANSWER_POOL.filter((k) => !hasCountryData(k))).toEqual([]);
   });
-  test('holds only the 196 game countries (no territories or other leftovers)', () => {
+  test('holds only the 197 game countries (no territories or other leftovers)', () => {
     expect(Object.keys(COUNTRY_DATA).sort()).toEqual(COUNTRIES.map((c) => c.key).sort());
   });
   test('every entry has a positive area and shares summing to about 1', () => {
@@ -44,6 +44,20 @@ describe('bundled countryData.json', () => {
       const sum = Object.values(item.eco_data).reduce((a, b) => a + b, 0);
       expect([key, item.total_area > 0]).toEqual([key, true]);
       expect([key, Math.abs(sum - 1) < 0.01]).toEqual([key, true]);
+    }
+  });
+});
+
+describe('border data of 2027-01-01 (LSIB, with published areas for scattered islands)', () => {
+  const km2 = (k) => COUNTRY_DATA[k].total_area / 1e6;
+  test('Kosovo is separate from Serbia, and Tuvalu has its published area', () => {
+    expect(km2('kosovo')).toBeCloseTo(10886, -2);
+    expect(km2('serbia')).toBeCloseTo(77301, -2);
+    expect(km2('tuvalu')).toBe(26);
+  });
+  test('mangroves the source map gets wrong stay out of the small Caribbean countries', () => {
+    for (const k of ['grenada', 'saint kitts and nevis', 'saint vincent and the grenadines']) {
+      expect([k, COUNTRY_DATA[k].eco_data.Mangroves]).toEqual([k, undefined]);
     }
   });
 });
@@ -83,8 +97,8 @@ describe('answer pool and guessable countries', () => {
   test('every country in the guess list is guessable', () => {
     expect(COUNTRIES.filter((c) => !AVAILABLE.has(c.key)).map((c) => c.key)).toEqual([]);
   });
-  test('the answer pool is exactly the 196 countries in the guess list', () => {
-    expect(ANSWER_POOL).toHaveLength(196);
+  test('the answer pool is exactly the 197 countries in the guess list', () => {
+    expect(ANSWER_POOL).toHaveLength(197);
     expect([...ANSWER_POOL].sort()).toEqual(COUNTRIES.map((c) => c.key).sort());
     expect(ANSWER_POOL.every((k) => AVAILABLE.has(k))).toBe(true);
   });

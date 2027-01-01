@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -56,6 +56,10 @@ const amplifyRules = () => ({
   },
 });
 
+// Maps made but not uploaded yet, if the data repo sits next to this one: the review server shows them instead of the live ones.
+const NEW_MAPS = '../biomedle_data/regen_out/game_maps';
+const newMap = (url) => join(NEW_MAPS, basename(decodeURIComponent(url.split('?')[0])));
+
 const reviewFaults = () => ({
   name: 'biomedle-review-faults',
   apply: 'serve',
@@ -86,6 +90,10 @@ const reviewFaults = () => ({
         res.statusCode = 503;
         res.setHeader('Cache-Control', 'no-store');
         res.end();
+      } else if (req.url.startsWith('/__img/') && existsSync(newMap(req.url))) {
+        res.setHeader('Content-Type', 'image/webp');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(readFileSync(newMap(req.url)));
       } else next();
     });
   },

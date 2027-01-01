@@ -10,6 +10,7 @@ import { CONTINENTS, CONTINENT_COUNTRIES, CONTINENT_OF } from '../game/continent
 import { answerFor, dateKey, emptyStats, todayKey } from '../game/logic';
 import { lastArchiveDate } from '../game/archive';
 import { ACHIEVEMENTS_KEY, earnedIds, emptyProgress } from '../game/achievements';
+import { ISLAND_MAPS } from '../game/islandMaps';
 import { DEFAULT_SETTINGS, SETTINGS_KEY } from '../game/settings';
 
 const K = {
@@ -245,6 +246,29 @@ export const SCENARIOS = [
     about: 'Type “united”, press the down arrow to another country, then click Guess: the highlighted country is guessed, the same as Enter.',
     setup: (s) => reset(s, { settings: { quickMode: true } }),
   },
+  {
+    id: 'kosovo',
+    group: 'Basics',
+    label: 'Kosovo can be guessed',
+    about: 'Type “Kosova” or “Kosovo” and guess it: it counts as its own country, next to Serbia, which is guessed already. It can be the daily answer from 2027-03-22.',
+    setup: (s, c) => {
+      reset(s, { settings: { quickMode: true } });
+      if (c.answer !== 'serbia') put(s, K.game, game(c.today, c.answer, ['serbia'], 'playing'));
+    },
+  },
+  ...Object.keys(ISLAND_MAPS).map((key) => ({
+    id: `island-map-${key.split(/[ ,]/)[0]}`,
+    group: 'Island maps',
+    label: countryName(key),
+    about: 'A past puzzle, solved: enlarged islands with their names on the map, and a note in the caption.',
+    setup: (s, c) => {
+      reset(s);
+      let date = c.yesterday;
+      while (answerFor(date, ANSWER_POOL) !== key) date = shift(date, -1);
+      put(s, K.archive, { [date]: game(date, key, [key], 'won') });
+      return `/biomedle?date=${date}`;
+    },
+  })),
   {
     id: 'dialog-focus',
     group: 'Basics',

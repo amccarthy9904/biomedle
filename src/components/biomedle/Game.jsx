@@ -339,6 +339,7 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
         <section className="play">
           {done ? (
             <ResultPanel
+              answerKey={answerKey}
               status={game.status}
               answerName={answerName}
               guessCount={game.guesses.length}

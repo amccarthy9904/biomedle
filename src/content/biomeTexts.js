@@ -424,11 +424,11 @@ export const BIOME_TEXTS = {
       {
         heading: 'Where it is found',
         paras: [
-          'Most of the world’s ice is in Antarctica and Greenland, which are not among Biomedle’s 196 countries. Within them, rock and ice covers the ice caps of the North Atlantic, the Patagonian ice fields in the southern Andes, and the high Himalaya, Karakoram and Pamirs.',
+          'Most of the world’s ice is in Antarctica and Greenland, which are not among Biomedle’s 197 countries. Within them, rock and ice covers the ice caps of the North Atlantic, the Patagonian ice fields in the southern Andes, and the high Himalaya, Karakoram and Pamirs.',
           'The map shows the main biome of each region, so smaller glaciers, such as many in the Alps and Scandinavia, don’t appear. Mountain glaciers almost everywhere are shrinking as the climate warms.',
         ],
       },
     ],
-    tip: 'Only five countries have more than a sliver of rock and ice, and even the largest share is only about a tenth of the land. A visible rock-and-ice slice means very high mountains or a northern ice cap.',
+    tip: 'Only six countries have more than a sliver of rock and ice, and even the largest share is only about a tenth of the land. A visible rock-and-ice slice means very high mountains or a northern ice cap.',
   },
 };

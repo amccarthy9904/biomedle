@@ -1,9 +1,11 @@
 import {
-  GUESS_LIMIT, dateKey, puzzleNumber, answerForDate, normalize, resolveGuess, suggest,
+  GUESS_LIMIT, JOINS, hardAnswerForDate, dateKey, puzzleNumber, answerForDate, normalize, resolveGuess, suggest,
   similarity, areaHint, sizeDiff, sizeDiffText, newGame, applyGuess, emptyStats, recordResult, displayStreak,
   shareText, scoreSquare, loadGame, saveGame, loadStats, saveStats, msUntilNextPuzzle, todayKey,
 } from './logic';
+import seedrandom from 'seedrandom';
 import { COUNTRIES } from './countries';
+import { ANSWER_POOL } from './answerPool';
 
 const fakeStorage = (init = {}) => {
   const data = { ...init };
@@ -107,6 +109,41 @@ describe('answerForDate', () => {
   });
   test('empty pool throws', () => {
     expect(() => answerForDate('2024-01-01', [])).toThrow();
+  });
+});
+
+describe('a country that joins later (Kosovo)', () => {
+  const day = (n) => dateKey(new Date(Date.UTC(2024, 0, 1 + n)));
+  const start = puzzleNumber(JOINS.kosovo) - 1;
+  const old = ANSWER_POOL.filter((k) => k !== 'kosovo').sort();
+  // The schedule as it was with 196 countries, written out so a change in logic.js can't change it too.
+  const before = (n, name) => {
+    const rng = seedrandom(`${name}-${Math.floor(n / 196)}`);
+    const out = [...old];
+    for (let i = out.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(rng() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return [out[n % 196], out[((n % 196) + 1) % 196]];
+  };
+
+  test('joins at the start of a cycle of the 196 older countries', () => {
+    expect(old).toHaveLength(196);
+    expect(start % 196).toBe(0);
+  });
+  test('every answer before that day is unchanged, in both modes', () => {
+    for (let n = 0; n < start; n += 1) {
+      const [normal] = before(n, 'biomedle-cycle');
+      const [hard, next] = before(n, 'biomedle-hard-cycle');
+      expect([day(n), answerForDate(day(n), ANSWER_POOL)]).toEqual([day(n), normal]);
+      expect([day(n), hardAnswerForDate(day(n), ANSWER_POOL)]).toEqual([day(n), hard === normal ? next : hard]);
+    }
+  });
+  test('from that day, each 197 days use every country once', () => {
+    for (const cycle of [0, 1]) {
+      const seen = ANSWER_POOL.map((_, i) => answerForDate(day(start + cycle * 197 + i), ANSWER_POOL));
+      expect([...seen].sort()).toEqual([...ANSWER_POOL].sort());
+    }
   });
 });
 

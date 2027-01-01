@@ -25,11 +25,17 @@ const About = () => (
         it and redraw it as maps, with the corrections described below.
       </li>
       <li>
-        <strong>Country boundaries:</strong> FAO Global Administrative Unit Layers (GAUL) 2015 and the US Department
-        of State Large Scale International Boundaries (LSIB) 2017.
+        <strong>Country boundaries:</strong> US Department of State Large Scale International Boundaries (LSIB) 2017,
+        public domain.
       </li>
       <li>
-        <strong>Land cover, used to check and correct mangroves:</strong>{' '}
+        <strong>Land areas of nine scattered island countries</strong> (such as Tuvalu and Maldives):{' '}
+        <a href="https://data.worldbank.org/indicator/AG.LND.TOTL.K2">World Bank</a>, 2024, from FAO data, licensed
+        under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Other areas are measured from the
+        boundaries.
+      </li>
+      <li>
+        <strong>Land cover, used to correct mangroves and to draw scattered islands:</strong>{' '}
         <a href="https://esa-worldcover.org/">ESA WorldCover</a> 2021, licensed under{' '}
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. © ESA WorldCover project. Contains modified
         Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium.
@@ -50,8 +56,8 @@ const About = () => (
     </ul>
     <p>
       Areas are approximate and boundaries follow the datasets above; they are not a statement about any disputed
-      border or status. The list of 196 answerable countries is the 193 UN member states plus Vatican City, Taiwan and
-      Palestine.
+      border or status. The list of 197 answerable countries is the 193 UN member states plus Vatican City, Taiwan,
+      Palestine and Kosovo.
     </p>
     <p>
       The biome map shows the main natural biome of each region, so smaller or patchy habitats can be missing. For

@@ -1,4 +1,4 @@
-// Continent of each of the 196 countries in countries.js, for the continent achievements.
+// Continent of each of the 197 countries in countries.js, for the continent achievements.
 // Six continents; the Americas split into North (with Central America and the Caribbean) and South.
 // Transcontinental choices: Russia and Cyprus count as Europe; Türkiye, Georgia, Armenia, Azerbaijan and
 // Kazakhstan as Asia; Egypt as Africa. continents.test.js checks that every country has exactly one.
@@ -27,7 +27,7 @@ const LISTS = {
   Europe: [
     'albania', 'andorra', 'austria', 'belarus', 'belgium', 'bosnia and herzegovina', 'bulgaria', 'croatia',
     'cyprus', 'czechia', 'denmark', 'estonia', 'finland', 'france', 'germany', 'greece', 'holy see', 'hungary',
-    'iceland', 'ireland', 'italy', 'latvia', 'liechtenstein', 'lithuania', 'luxembourg', 'malta',
+    'iceland', 'ireland', 'italy', 'kosovo', 'latvia', 'liechtenstein', 'lithuania', 'luxembourg', 'malta',
     'moldova, republic of', 'monaco', 'montenegro', 'netherlands', 'north macedonia', 'norway', 'poland',
     'portugal', 'romania', 'russia', 'san marino', 'serbia', 'slovakia', 'slovenia', 'spain', 'sweden',
     'switzerland', 'ukraine', 'united kingdom of great britain and northern ireland',

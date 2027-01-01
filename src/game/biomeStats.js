@@ -1,4 +1,4 @@
-// Facts about each biome computed from the game's own country data (196 countries), for the biome guide pages.
+// Facts about each biome computed from the game's own country data (197 countries), for the biome guide pages.
 // Counts only: no lists of countries, so the pages can't be used to narrow down a puzzle (owner's choice).
 import COUNTRY_DATA from './countryData.json';
 
@@ -7,7 +7,7 @@ const totalLand = entries.reduce((sum, c) => sum + c.total_area, 0);
 
 /**
  * { worldShare, areaKm2, countriesWith, countriesMain } for a biome data key ('Tundra', 'N/A', …).
- * worldShare: share of all land in the 196 countries. countriesWith: countries with at least 1% of it.
+ * worldShare: share of all land in the 197 countries. countriesWith: countries with at least 1% of it.
  * countriesMain: countries where it is the largest biome.
  */
 export function biomeStats(name, data = COUNTRY_DATA) {
