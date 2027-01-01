@@ -67,3 +67,62 @@ test('dark theme: the map is repainted to match, and is the plain file in the li
   await expect(img).not.toHaveAttribute('src', /^blob:/);
   await expect(img).toBeVisible();
 });
+
+const CONTROLS = '.btn:not(.btn--primary), .icon-btn, .combobox input, .segmented, .switch:not(.is-on), .accent-original, .result__biome--chip a';
+
+/** Each control's outline: lowest contrast against the page, card and won-card colours, and whether it is the plain --border. */
+const outlines = (page) => page.evaluate((controls) => {
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const lum = (colour) => {
+    ctx.fillStyle = colour;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3), (v) => v / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const probe = document.querySelector('.bm').appendChild(document.createElement('i'));
+  const themeColour = (name) => {
+    probe.style.color = `var(${name})`;
+    return getComputedStyle(probe).color;
+  };
+  const backs = ['--bg', '--surface', '--won-bg'].map((v) => lum(themeColour(v)));
+  const border = themeColour('--border');
+  probe.remove();
+  return [...document.querySelectorAll(controls)].map((el) => {
+    const colour = getComputedStyle(el).borderTopColor;
+    const l = lum(colour);
+    return {
+      name: `${el.className || el.tagName} ${el.textContent.trim().slice(0, 20)}`,
+      contrast: Math.min(...backs.map((b) => (Math.max(l, b) + 0.05) / (Math.min(l, b) + 0.05))),
+      plain: colour === border,
+    };
+  });
+}, CONTROLS);
+
+test('dark theme: outlines of controls are 3:1 or more, normal and hard mode', async ({ page }) => {
+  await openScenario(page, 'control-outlines');
+  await expect(page.locator('.result__biome--chip a')).toBeVisible();
+  await page.addStyleTag({ content: '* { transition: none !important; }' });
+  const low = async () => (await outlines(page)).filter((o) => o.contrast < 3);
+  await openSettings(page);
+  expect((await outlines(page)).length).toBeGreaterThan(8);
+  expect(await low()).toEqual([]);
+  await page.locator('#setting-hard').click();
+  await expect(page.locator('.accent-original')).toBeVisible();
+  await expect(page.getByRole('combobox')).toBeAttached();
+  expect(await low()).toEqual([]);
+});
+
+test('outlines of controls keep the theme colour in the light theme and high contrast', async ({ page }) => {
+  await openScenario(page, 'control-outlines');
+  await expect(page.locator('.result__biome--chip a')).toBeVisible();
+  await page.addStyleTag({ content: '* { transition: none !important; }' });
+  await openSettings(page);
+  const changed = async () => (await outlines(page)).filter((o) => !o.plain);
+  await page.locator('#setting-contrast').click();
+  expect(await changed()).toEqual([]);
+  await page.getByRole('radio', { name: 'Light', exact: true }).click();
+  expect(await changed()).toEqual([]);
+  await page.locator('#setting-contrast').click();
+  expect(await changed()).toEqual([]);
+});

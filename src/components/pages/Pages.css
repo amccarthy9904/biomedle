@@ -215,13 +215,13 @@
   align-items: center;
   gap: 8px;
   padding: 6px 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 999px;
   color: var(--text);
   text-decoration: none;
 }
 
 .bm .result__biome--chip a:hover {
-  border-color: var(--hover-border);
+  border-color: var(--control-hover-border);
   background: var(--hover-bg);
 }
