@@ -14,11 +14,26 @@ for (const [id, title] of [
   });
 }
 
-test('every scenario in the review lab opens without errors', async ({ page }) => {
+test('review lab shows only categories until one is clicked, and lists every scenario', async ({ page }) => {
   await page.goto('/biomedle/demo');
-  await expect(page.locator('.review-item').first()).toBeVisible(); // the lab loads after the page
-  const count = await page.locator('.review-item').count();
-  expect(count).toBeGreaterThan(30);
+  const toggles = page.locator('.review-category__toggle');
+  await expect(toggles.first()).toBeVisible(); // the lab loads after the page
+  await expect(page.locator('.review-item')).toHaveCount(0);
+  const lefts = await toggles.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+  expect(new Set(lefts).size).toBe(1); // one column
+  for (const t of await toggles.all()) await t.click();
+  expect(await page.locator('.review-item').count()).toBeGreaterThan(30);
+  await toggles.first().click();
+  await expect(toggles.first()).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('review lab keeps a category open after Back from a scenario', async ({ page }) => {
+  await page.goto('/biomedle/demo');
+  await page.getByRole('button', { name: 'Appearance' }).click();
+  await page.locator('.review-item', { hasText: 'High contrast' }).getByRole('button', { name: 'Open' }).click();
+  await page.waitForURL((u) => !u.pathname.endsWith('/demo'));
+  await page.goBack();
+  await expect(page.locator('.review-item', { hasText: 'High contrast' })).toBeVisible();
 });
 
 test('privacy policy has Google’s third-party ad cookie disclosure', async ({ page }) => {

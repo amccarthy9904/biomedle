@@ -38,15 +38,32 @@ export const BIOME_COLORS_CB = {
   'N/A': '#6699CC',
 };
 
+// The dark theme draws the three darkest biomes in lighter greens: on its cards the map colours had a contrast of
+// only 1.7 to 2.8, these have at least 3 on every dark background (biomes.test.js checks).
+export const BIOME_COLORS_DARK = {
+  ...BIOME_COLORS,
+  'Tropical & Subtropical Moist Broadleaf Forests': '#6E8120',
+  'Temperate Broadleaf & Mixed Forests': '#2FA32B',
+  'Tropical & Subtropical Coniferous Forests': '#00A083',
+};
+
 let colorblind = false;
-/** Switch every chart, bar and recoloured map to the colourblind palette (set from Settings). */
-export const setColorblindPalette = (on) => { colorblind = Boolean(on); };
-export const isColorblindPalette = () => colorblind;
+let light = false;
+/** Choose the palette for every chart, bar and repainted map from the player's settings. */
+export const setPalette = (settings) => {
+  colorblind = Boolean(settings.colorblind);
+  light = settings.theme === 'light';
+};
+const themePalette = () => (light ? BIOME_COLORS : BIOME_COLORS_DARK);
 
 /** The colour a biome is drawn in, in the current palette. */
-export const biomeColor = (name) => (colorblind ? BIOME_COLORS_CB : BIOME_COLORS)[name] || '#9AA39C';
+export const biomeColor = (name) => (colorblind ? BIOME_COLORS_CB : themePalette())[name] || '#9AA39C';
+/** The theme's colour for a biome, without the colourblind palette: swatches on the biome pages. */
+export const pageColor = (name) => themePalette()[name] || '#9AA39C';
 /** The RESOLVE colour, as it appears in the map images (for matching map pixels). */
 export const mapColor = (name) => BIOME_COLORS[name] || '#9AA39C';
+/** Whether a map of these biomes must be repainted to match the charts in the current palette. */
+export const needsRepaint = (biomes) => Object.keys(biomes).some((name) => biomeColor(name) !== mapColor(name));
 
 // Full names, for the About and biome guide pages; the game itself shows biomeShort (biomeInfo.js).
 // The data keeps RESOLVE's key 'N/A' for its "Rock and Ice" ecoregion (glaciers, ice caps and bare
