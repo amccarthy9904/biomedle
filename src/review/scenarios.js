@@ -50,7 +50,8 @@ export function reviewContext(today = dateKey()) {
 
 // ---- helpers ----
 
-// Faults the review server acts out (reviewFaults in vite.config.js): new-version, map-fail-once, map-fail.
+// Faults the review server acts out (reviewFaults in vite.config.js): new-version, map-fail-once, map-fail,
+// storage-blocked, storage-full.
 const setFault = (name) => {
   document.cookie = `biomedle_review=${name}; path=/; max-age=${name ? 600 : 0}`;
 };
@@ -196,6 +197,70 @@ export const SCENARIOS = [
       put(s, K.game, game(c.today, c.answer, c.wrong.slice(0, 10), 'lost'));
       setFault('map-fail');
     },
+  },
+  {
+    id: 'carried-over',
+    group: 'Basics',
+    label: 'Past midnight, game unfinished',
+    about: 'Yesterday’s puzzle with 3 guesses stays open, with a bar saying a new one is out. Finish it: it counts for yesterday (streak 4 → 5) and the result offers today’s puzzle. “Skip to today’s” moves it to the archive as in progress.',
+    setup: (s, c) => {
+      reset(s);
+      const before = shift(c.yesterday, -1);
+      put(s, K.game, game(c.yesterday, c.yesterdayAnswer, c.wrong.slice(0, 3), 'playing'));
+      put(s, K.stats, statsWith({ played: 4, wins: 4, currentStreak: 4, maxStreak: 4, lastCompleted: before, lastWon: before, distribution: { 3: 4 } }));
+    },
+  },
+  {
+    id: 'two-tabs',
+    group: 'Basics',
+    label: 'Two tabs',
+    about: 'One guess made. Duplicate the tab, then guess in either one: the other follows, and a win counts once.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, game(c.today, c.answer, c.wrong.slice(0, 1), 'playing'));
+    },
+  },
+  {
+    id: 'country-names',
+    group: 'Basics',
+    label: 'Short country names',
+    about: 'These all work as guesses: UAE, PNG, NZ, CAR, St Lucia, St Kitts, St Vincent, The Gambia, Democratic Republic of Congo.',
+    setup: (s) => reset(s),
+  },
+
+  // Problems
+  {
+    id: 'bad-saves',
+    group: 'Problems',
+    label: 'Damaged saved data',
+    about: 'Saved game, stats and archive hold nonsense: today’s puzzle opens as new, and Statistics shows zeros.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, { date: c.today, answer: c.answer, guesses: [null, 7], status: 'playing' });
+      put(s, K.stats, { played: 'many', wins: null, maxStreak: {}, lastWon: 'yesterday', distribution: null });
+      put(s, K.archive, { [c.yesterday]: { status: 'won' }, x: null });
+    },
+  },
+  {
+    id: 'storage-blocked',
+    group: 'Problems',
+    label: 'Storage blocked',
+    about: 'The browser refuses all access to saved data. The game still plays; nothing is remembered after a reload.',
+    setup: (s) => { reset(s); setFault('storage-blocked'); },
+  },
+  {
+    id: 'storage-full',
+    group: 'Problems',
+    label: 'Storage full',
+    about: 'Saving fails but reading works. The game still plays, and a win shows in Statistics until a reload.',
+    setup: (s) => { reset(s); setFault('storage-full'); },
+  },
+  {
+    id: 'app-error',
+    group: 'Problems',
+    label: 'Page error',
+    about: 'What players see if the page itself fails: a message and Reload instead of a blank page. Here it fails again each time; go back to leave.',
+    setup: (s) => { reset(s); return '/biomedle/demo?crash=1'; },
   },
 
   // Statistics

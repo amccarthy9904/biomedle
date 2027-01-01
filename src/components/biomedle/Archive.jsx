@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import GameTemplate from './GameTemplate';
 import { archiveDates, archiveStatuses, randomArchiveDate } from '../../game/archive';
 import { dateKey, puzzleNumber } from '../../game/logic';
+import { store } from '../../game/storage';
 import { useSettings } from './SettingsContext';
 import './Game.css';
 
@@ -14,7 +15,7 @@ const Archive = () => {
   const today = dateKey();
   const dates = useMemo(() => archiveDates(today), [today]);
   const { settings } = useSettings();
-  const statuses = useMemo(() => archiveStatuses(localStorage, { hard: settings.hardMode }), [settings.hardMode]);
+  const statuses = useMemo(() => archiveStatuses(store, { hard: settings.hardMode }), [settings.hardMode]);
   const [shown, setShown] = useState(PAGE);
 
   const random = () => {

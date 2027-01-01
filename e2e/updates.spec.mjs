@@ -55,7 +55,8 @@ test('a new day checks for a newer version', async ({ page }) => {
   const reloaded = page.waitForEvent('load');
   await page.clock.fastForward('24:00:00');
   await reloaded;
-  await expect(page.locator('.guess-list__empty')).toBeVisible();
+  await expect(page.getByTestId('carried')).toBeVisible(); // the unfinished game survives midnight and the reload
+  await expect(page.locator('.guess-row')).toHaveCount(3);
   expect(await sameLoad(page)).toBe(false);
 });
 

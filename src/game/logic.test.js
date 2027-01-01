@@ -126,6 +126,29 @@ describe('resolveGuess', () => {
   });
 });
 
+describe('common country names', () => {
+  const name = (text) => COUNTRIES.find((c) => c.key === resolveGuess(text, COUNTRIES))?.name;
+  test.each([
+    ['UAE', 'United Arab Emirates'], ['PNG', 'Papua New Guinea'], ['nz', 'New Zealand'], ['CAR', 'Central African Republic'],
+    ['St Lucia', 'Saint Lucia'], ['St. Kitts', 'Saint Kitts and Nevis'], ['st kitts and nevis', 'Saint Kitts and Nevis'],
+    ['St Vincent', 'Saint Vincent and the Grenadines'], ['the Gambia', 'Gambia'], ['The Bahamas', 'Bahamas'],
+    ['the netherlands', 'Netherlands'], ['The Philippines', 'Philippines'],
+    ['democratic republic of congo', 'Democratic Republic of the Congo'], ['the republic of congo', 'Republic of the Congo'],
+    ['Congo', 'Republic of the Congo'],
+  ])('%s is %s, and the first suggestion', (text, expected) => {
+    expect(name(text)).toBe(expected);
+    expect(suggest(text, COUNTRIES)[0].name).toBe(expected);
+  });
+  test('every name and alias belongs to one country', () => {
+    for (const c of COUNTRIES) for (const n of [c.key, c.name, ...c.aliases]) expect([n, resolveGuess(n, COUNTRIES)]).toEqual([n, c.key]);
+  });
+  test('partly typed names still suggest', () => {
+    expect(suggest('st l', COUNTRIES)[0].name).toBe('Saint Lucia');
+    expect(suggest('the g', COUNTRIES).map((c) => c.name)).toContain('Gambia');
+    expect(suggest('the', COUNTRIES).length).toBeGreaterThan(0);
+  });
+});
+
 describe('suggest', () => {
   const list = [
     { key: 'a', name: 'Guinea', aliases: [] },

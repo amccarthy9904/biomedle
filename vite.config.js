@@ -12,10 +12,26 @@ const versionFile = (version) => ({
 });
 
 // Dev server only: /version.json, and the faults the review lab scenarios ask for with the biomedle_review cookie
-// (src/review/scenarios.js): new-version, map-fail-once, map-fail.
+// (src/review/scenarios.js): new-version, map-fail-once, map-fail, storage-blocked, storage-full. It also takes the
+// AdSense tag out of the page, so local runs never request ads with the live publisher ID.
+const ADSENSE_TAG = /<script async src="https:\/\/pagead2\.googlesyndication\.com[^>]*><\/script>/;
+const storageFaults = () => {
+  if (window.location.pathname === '/biomedle/demo') return; // the lab itself needs storage
+  const fault = /biomedle_review=([\w-]+)/.exec(document.cookie)?.[1];
+  const refuse = (name) => () => { throw new DOMException(name, name); };
+  if (fault === 'storage-blocked') Object.defineProperty(window, 'localStorage', { get: refuse('SecurityError') });
+  if (fault === 'storage-full') Storage.prototype.setItem = refuse('QuotaExceededError');
+};
 const reviewFaults = () => ({
   name: 'biomedle-review-faults',
   apply: 'serve',
+  transformIndexHtml: {
+    order: 'pre',
+    handler(html) {
+      if (!ADSENSE_TAG.test(html)) throw new Error('index.html: AdSense tag not found, so it would load locally');
+      return { html: html.replace(ADSENSE_TAG, ''), tags: [{ tag: 'script', children: `(${storageFaults})()`, injectTo: 'head-prepend' }] };
+    },
+  },
   configureServer(server) {
     server.middlewares.use((req, res, next) => {
       const fault = /(?:^|;\s*)biomedle_review=([\w-]+)/.exec(req.headers.cookie || '')?.[1];
@@ -43,6 +59,8 @@ export default defineConfig(({ command, isSsrBuild }) => ({
     // images CDN only allows https://www.9904.io to read pixels and the guess animation needs them.
     proxy: { '/__img': { target: 'https://d1ff8d0pbal9ws.cloudfront.net', changeOrigin: true, rewrite: (p) => p.replace(/^\/__img/, '') } },
   },
+  // npm run preview serves the real index.html, ad tag included: let only our own scripts run.
+  preview: { headers: { 'Content-Security-Policy': "script-src 'self'" } },
   // The SSR build of src/prerender.jsx only needs its module, not a second copy of public/.
   build: { outDir: 'build', copyPublicDir: !isSsrBuild },
   test: {

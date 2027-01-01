@@ -1604,3 +1604,13 @@
 .setting.setting--accent {
   display: block;
 }
+
+/* Shown by ErrorBoundary instead of the whole app */
+.crash {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  width: min(420px, 100% - 32px);
+  margin: 15vh auto 0;
+  text-align: center;
+}

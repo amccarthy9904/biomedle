@@ -51,12 +51,12 @@ test('consent defaults are denied for EEA/UK/CH and pushed before the loader scr
     return origAppend(el);
   };
   window.gtag = (...a) => order.push(a[0] + ':' + a[1]);
-  loadAdSense('ca-pub-test', window, document);
+  loadAdSense('ca-pub-test', window, document, 'www.9904.io');
   expect(order).toEqual(['consent:default', 'script']);
   const s = document.querySelector('script[data-adsense-loader]');
   expect(s.src).toContain('adsbygoogle.js?client=ca-pub-test');
   // idempotent
-  loadAdSense('ca-pub-test', window, document);
+  loadAdSense('ca-pub-test', window, document, 'www.9904.io');
   expect(document.querySelectorAll('script').length).toBe(1);
 });
 
@@ -93,7 +93,14 @@ test('loader adds no second tag when index.html already has one', () => {
   const s = document.createElement('script');
   s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-test';
   document.head.appendChild(s);
-  expect(loadAdSense('ca-pub-test', window, document)).toBe(true);
+  expect(loadAdSense('ca-pub-test', window, document, 'www.9904.io')).toBe(true);
   expect(document.querySelectorAll('script').length).toBe(1);
   expect(window.dataLayer).toBeUndefined();
+});
+
+test('no ad script on development machines', () => {
+  for (const host of ['localhost', '127.0.0.1', '[::1]', '192.168.1.20']) {
+    expect(loadAdSense('ca-pub-test', window, document, host)).toBe(false);
+  }
+  expect(document.querySelector('script')).toBeNull();
 });

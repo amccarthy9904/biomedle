@@ -16,6 +16,7 @@ for (const [id, title] of [
 
 test('every scenario in the review lab opens without errors', async ({ page }) => {
   await page.goto('/biomedle/demo');
+  await expect(page.locator('.review-item').first()).toBeVisible(); // the lab loads after the page
   const count = await page.locator('.review-item').count();
   expect(count).toBeGreaterThan(30);
 });
