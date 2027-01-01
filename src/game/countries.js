@@ -1,5 +1,6 @@
 // Every country a player can guess, and every one can be the daily answer: the 193 UN members,
-// Vatican City (key "holy see"), Taiwan and Palestine (196). Territories and Western Sahara are left out (2026-12-28).
+// Vatican City (key "holy see"), Taiwan, Palestine and Kosovo (197). Territories and Western Sahara are left out (2026-12-28).
+// Kosovo joined on 2027-01-01; it has no ISO 3166 entry, so its key is its plain name.
 // key = the API / DynamoDB key (lowercase ISO 3166 name);
 // name = what players see; aliases = other names accepted when guessing.
 
@@ -151,6 +152,7 @@ export const COUNTRIES = [
   {"key":"paraguay","name":"Paraguay","aliases":[]},
   {"key":"qatar","name":"Qatar","aliases":[]},
   {"key":"romania","name":"Romania","aliases":[]},
+  {"key":"kosovo","name":"Kosovo","aliases":["Kosova","Republic of Kosovo"]},
   {"key":"serbia","name":"Serbia","aliases":[]},
   {"key":"russia","name":"Russia","aliases":["Russian Federation"]},
   {"key":"rwanda","name":"Rwanda","aliases":[]},

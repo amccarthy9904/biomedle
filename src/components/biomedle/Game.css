@@ -686,6 +686,22 @@
   margin: 0 auto;
 }
 
+.result__map-frame {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+/* Island names on the enlarged-island maps (islandMaps.js) */
+.result__map-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
 .result__map-placeholder {
   display: grid;
   place-items: center;

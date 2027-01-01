@@ -31,8 +31,8 @@ const HowToPlay = () => (
     </p>
     <h2>Which countries can be the answer?</h2>
     <p>
-      Any of the {ANSWER_POOL.length} countries can be the answer: the 193 UN member states plus Vatican City, Taiwan
-      and Palestine. Territories aren’t included.
+      Any of the {ANSWER_POOL.length} countries can be the answer: the 193 UN member states plus Vatican City, Taiwan,
+      Palestine and Kosovo. Territories aren’t included.
     </p>
     <p className="muted small">
       Biome data: RESOLVE Ecoregions 2017, processed with Google Earth Engine. Areas are approximate. See the About

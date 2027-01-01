@@ -87,3 +87,12 @@ test('review lab lists every short biome name', async ({ page }) => {
   await page.goto('/biomedle/demo');
   await expect(page.getByTestId('review-biome-names').locator('li')).toHaveCount(15);
 });
+
+test('Kosovo can be guessed by either name, and the pages count it', async ({ page }) => {
+  await openScenario(page, 'kosovo');
+  await guess(page, 'Kosova');
+  await expect(page.locator('.guess-input__error')).toBeEmpty();
+  await expect(page.locator('.bm-main')).toContainText('Kosovo');
+  await page.goto('/about');
+  await expect(page.locator('body')).toContainText('list of 197 answerable countries');
+});

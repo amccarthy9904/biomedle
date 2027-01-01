@@ -36,7 +36,7 @@ describe('bundled countryData.json', () => {
     expect(missing).toEqual([]);
     expect(ANSWER_POOL.filter((k) => !hasCountryData(k))).toEqual([]);
   });
-  test('holds only the 196 game countries (no territories or other leftovers)', () => {
+  test('holds only the 197 game countries (no territories or other leftovers)', () => {
     expect(Object.keys(COUNTRY_DATA).sort()).toEqual(COUNTRIES.map((c) => c.key).sort());
   });
   test('every entry has a positive area and shares summing to about 1', () => {
@@ -83,8 +83,8 @@ describe('answer pool and guessable countries', () => {
   test('every country in the guess list is guessable', () => {
     expect(COUNTRIES.filter((c) => !AVAILABLE.has(c.key)).map((c) => c.key)).toEqual([]);
   });
-  test('the answer pool is exactly the 196 countries in the guess list', () => {
-    expect(ANSWER_POOL).toHaveLength(196);
+  test('the answer pool is exactly the 197 countries in the guess list', () => {
+    expect(ANSWER_POOL).toHaveLength(197);
     expect([...ANSWER_POOL].sort()).toEqual(COUNTRIES.map((c) => c.key).sort());
     expect(ANSWER_POOL.every((k) => AVAILABLE.has(k))).toBe(true);
   });

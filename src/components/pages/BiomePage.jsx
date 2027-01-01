@@ -6,6 +6,7 @@ import AdSlot from '../../ads/AdSlot';
 import { BIOME_INFO, biomeBySlug, biomeImage, biomeImageSet, biomePath, biomeShort } from '../../game/biomeInfo';
 import { biomeLabel, mapColor } from '../../game/biomes';
 import { biomeStats } from '../../game/biomeStats';
+import { COUNTRIES } from '../../game/countries';
 import { BIOME_TEXTS } from '../../content/biomeTexts';
 import '../biomedle/Game.css';
 import './Pages.css';
@@ -66,7 +67,7 @@ export const BiomeArticle = ({ name }) => {
         <dl>
           <div><dt>Share of all land</dt><dd>{pct(stats.worldShare)}</dd></div>
           <div><dt>Area</dt><dd>{km2(stats.areaKm2)}</dd></div>
-          <div><dt>Countries with some</dt><dd>{stats.countriesWith} of 196</dd></div>
+          <div><dt>Countries with some</dt><dd>{stats.countriesWith} of {COUNTRIES.length}</dd></div>
           <div><dt>Main biome in</dt><dd>{stats.countriesMain} {stats.countriesMain === 1 ? 'country' : 'countries'}</dd></div>
         </dl>
       </section>

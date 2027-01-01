@@ -29,7 +29,7 @@ const About = () => (
         of State Large Scale International Boundaries (LSIB) 2017.
       </li>
       <li>
-        <strong>Land cover, used to check and correct mangroves:</strong>{' '}
+        <strong>Land cover, used to correct mangroves and to draw scattered islands:</strong>{' '}
         <a href="https://esa-worldcover.org/">ESA WorldCover</a> 2021, licensed under{' '}
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. © ESA WorldCover project. Contains modified
         Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium.
@@ -50,8 +50,8 @@ const About = () => (
     </ul>
     <p>
       Areas are approximate and boundaries follow the datasets above; they are not a statement about any disputed
-      border or status. The list of 196 answerable countries is the 193 UN member states plus Vatican City, Taiwan and
-      Palestine.
+      border or status. The list of 197 answerable countries is the 193 UN member states plus Vatican City, Taiwan,
+      Palestine and Kosovo.
     </p>
     <p>
       The biome map shows the main natural biome of each region, so smaller or patchy habitats can be missing. For
