@@ -42,13 +42,29 @@ export function countryImageUrl(key) {
   return `${IMAGE_BASE}/${encodeURIComponent(key)}.webp`;
 }
 
-/** Resolves with the map URL once the image has loaded, so the UI can show an error instead of a broken image. */
-export function fetchCountryImage(key, { ImageImpl = window.Image } = {}) {
+const RETRY_DELAY_MS = 1500;
+
+const loadImage = (url, ImageImpl) => new Promise((resolve, reject) => {
+  const img = new ImageImpl();
+  img.onload = () => resolve(url);
+  img.onerror = reject;
+  img.src = url;
+});
+
+/**
+ * Resolves with the map URL once the image has loaded, so the UI can show an error instead of a broken image.
+ * A failed load is tried once more after a short wait, in case the connection dropped for a moment.
+ */
+export async function fetchCountryImage(key, { ImageImpl = window.Image, retryDelay = RETRY_DELAY_MS } = {}) {
   const url = countryImageUrl(key);
-  return new Promise((resolve, reject) => {
-    const img = new ImageImpl();
-    img.onload = () => resolve(url);
-    img.onerror = () => reject(new ApiError(`map failed to load for ${key}`));
-    img.src = url;
-  });
+  try {
+    return await loadImage(url, ImageImpl);
+  } catch {
+    await new Promise((r) => { setTimeout(r, retryDelay); });
+  }
+  try {
+    return await loadImage(url, ImageImpl);
+  } catch {
+    throw new ApiError(`map failed to load for ${key}`);
+  }
 }

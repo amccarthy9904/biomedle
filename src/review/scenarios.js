@@ -50,8 +50,14 @@ export function reviewContext(today = dateKey()) {
 
 // ---- helpers ----
 
+// Faults the review server acts out (reviewFaults in vite.config.js): new-version, map-fail-once, map-fail.
+const setFault = (name) => {
+  document.cookie = `biomedle_review=${name}; path=/; max-age=${name ? 600 : 0}`;
+};
+
 function reset(s, { settings = {}, seenHelp = true } = {}) {
   Object.values(K).forEach((k) => s.removeItem(k));
+  setFault('');
   s.setItem(K.settings, JSON.stringify({ ...DEFAULT_SETTINGS, ...settings }));
   if (seenHelp) s.setItem(K.seenHelp, '1');
 }
@@ -155,6 +161,40 @@ export const SCENARIOS = [
     setup: (s, c) => {
       reset(s);
       put(s, K.game, game(c.today, c.answer, c.wrong.slice(0, 1), 'playing'));
+    },
+  },
+  {
+    id: 'new-version',
+    group: 'Basics',
+    label: 'Old tab, newer version live',
+    about: 'Mid-game. Switch to another browser tab and back: the page reloads once and the three guesses are still there. It doesn’t reload if a guess is half typed.',
+    setup: (s, c) => {
+      reset(s);
+      window.sessionStorage.removeItem('biomedle:update-reload');
+      put(s, K.game, game(c.today, c.answer, c.wrong.slice(0, 3), 'playing'));
+      setFault('new-version');
+    },
+  },
+  {
+    id: 'map-retry',
+    group: 'Basics',
+    label: 'Map fails once',
+    about: 'Lost game whose map fails to load the first time: “Loading map…” for about 1.5 seconds, then the map.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, game(c.today, c.answer, c.wrong.slice(0, 10), 'lost'));
+      setFault('map-fail-once');
+    },
+  },
+  {
+    id: 'map-unavailable',
+    group: 'Basics',
+    label: 'Map keeps failing',
+    about: 'The map fails twice and there is no newer version: “Map unavailable right now”.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, game(c.today, c.answer, c.wrong.slice(0, 10), 'lost'));
+      setFault('map-fail');
     },
   },
 
