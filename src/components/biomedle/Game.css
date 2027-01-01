@@ -5,6 +5,9 @@
   --surface: #172019;
   --surface-2: #1f2a22;
   --border: #2c3a30;
+  /* Outline of things you can press or type in: 3:1 or more on the page and every card. --border is for cards and dividers. */
+  --control-border: #687e6f;
+  --control-hover-border: #82988a;
   --text: #e9f0ea;
   --muted: #9aab9e;
   --accent: #5cc46a;
@@ -138,7 +141,7 @@
 
 .bm .btn {
   appearance: none;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   background: var(--surface-2);
   color: var(--text);
   font: inherit;
@@ -152,7 +155,7 @@
 
 .bm .btn:hover {
   background: var(--hover-bg);
-  border-color: var(--hover-border);
+  border-color: var(--control-hover-border);
 }
 
 .bm .btn:active {
@@ -181,7 +184,7 @@
   display: inline-grid;
   place-items: center;
   border-radius: 50%;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -473,7 +476,7 @@
   font-size: 1rem;
   color: var(--text);
   background: var(--bg);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 10px;
 }
 
@@ -1148,6 +1151,8 @@
   --surface: #ffffff;
   --surface-2: #eaf0e8;
   --border: #cfdacb;
+  --control-border: var(--border);
+  --control-hover-border: var(--hover-border);
   --text: #142018;
   --muted: #56665a;
   --accent: #2b8238;
@@ -1175,6 +1180,8 @@
   --surface: #0a0d0b;
   --surface-2: #151b17;
   --border: #9fb3a5;
+  --control-border: var(--border);
+  --control-hover-border: var(--hover-border);
   --text: #ffffff;
   --muted: #dbe5dd;
   --accent: #7ee08a;
@@ -1194,6 +1201,8 @@
   --surface: #ffffff;
   --surface-2: #eef2ed;
   --border: #2f3a32;
+  --control-border: var(--border);
+  --control-hover-border: var(--hover-border);
   --text: #000000;
   --muted: #1f2a22;
   --accent: #1d6b2a;
@@ -1217,6 +1226,8 @@
   --surface: #121212;
   --surface-2: #1c1c1c;
   --border: #333333;
+  --control-border: #6b6b6b;
+  --control-hover-border: #808080;
   --text: #f2f2f2;
   --muted: #a8a8a8;
   --accent: var(--hard-accent, #fa647f);
@@ -1245,6 +1256,8 @@
   --surface: #000000;
   --surface-2: #141414;
   --border: #bdbdbd;
+  --control-border: var(--border);
+  --control-hover-border: var(--hover-border);
   --text: #ffffff;
   --muted: #e6e6e6;
   --hot: color-mix(in oklab, var(--accent) 40%, white);
@@ -1260,6 +1273,8 @@
   --surface: #f7f7f7;
   --surface-2: #ebebeb;
   --border: #d4d4d4;
+  --control-border: var(--border);
+  --control-hover-border: var(--hover-border);
   --text: #111111;
   --muted: #555555;
   --accent: var(--hard-accent-light, #ad4558);
@@ -1286,6 +1301,8 @@
   --surface: #ffffff;
   --surface-2: #f2f2f2;
   --border: #4d4d4d;
+  --control-border: var(--border);
+  --control-hover-border: var(--hover-border);
   --text: #000000;
   --muted: #262626;
   --accent: color-mix(in oklab, var(--hard-accent-light, #ad4558) 80%, black);
@@ -1308,7 +1325,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 2px solid var(--border);
+  border: 2px solid var(--control-border);
   padding: 0;
   cursor: pointer;
 }
@@ -1322,7 +1339,7 @@
   height: 30px;
   padding: 0 12px;
   border-radius: 999px;
-  border: 2px solid var(--border);
+  border: 2px solid var(--control-border);
   background: var(--surface-2);
   color: var(--text);
   font: inherit;
@@ -1378,7 +1395,7 @@
   padding: 3px;
   border-radius: 999px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
 }
 
 .segmented__opt {
@@ -1404,7 +1421,7 @@
   height: 26px;
   padding: 0;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   background: var(--surface-2);
   cursor: pointer;
   transition: background 0.15s;

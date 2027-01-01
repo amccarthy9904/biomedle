@@ -470,6 +470,16 @@ export const SCENARIOS = [
     },
   },
   {
+    id: 'control-outlines',
+    group: 'Appearance',
+    label: 'Clearer outlines in the dark theme',
+    about: 'Puzzle won. Buttons, the main biome link and, in Settings, the switches and Dark/Light picker have a brighter outline; cards keep their faint one. Turn on Hard mode in Settings to see the guess box and the black theme. The light theme is unchanged.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, game(c.today, c.answer, [...c.wrong.slice(0, 2), c.answer], 'won'));
+    },
+  },
+  {
     id: 'high-contrast',
     group: 'Appearance',
     label: 'High contrast',
