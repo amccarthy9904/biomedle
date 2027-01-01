@@ -48,6 +48,20 @@ describe('bundled countryData.json', () => {
   });
 });
 
+describe('border data of 2027-01-01 (LSIB, with published areas for scattered islands)', () => {
+  const km2 = (k) => COUNTRY_DATA[k].total_area / 1e6;
+  test('Kosovo is separate from Serbia, and Tuvalu has its published area', () => {
+    expect(km2('kosovo')).toBeCloseTo(10886, -2);
+    expect(km2('serbia')).toBeCloseTo(77301, -2);
+    expect(km2('tuvalu')).toBe(26);
+  });
+  test('mangroves the source map gets wrong stay out of the small Caribbean countries', () => {
+    for (const k of ['grenada', 'saint kitts and nevis', 'saint vincent and the grenadines']) {
+      expect([k, COUNTRY_DATA[k].eco_data.Mangroves]).toEqual([k, undefined]);
+    }
+  });
+});
+
 describe('fetchCountryImage', () => {
   class FakeImage {
     set src(url) {

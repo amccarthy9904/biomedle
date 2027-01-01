@@ -25,8 +25,14 @@ const About = () => (
         it and redraw it as maps, with the corrections described below.
       </li>
       <li>
-        <strong>Country boundaries:</strong> FAO Global Administrative Unit Layers (GAUL) 2015 and the US Department
-        of State Large Scale International Boundaries (LSIB) 2017.
+        <strong>Country boundaries:</strong> US Department of State Large Scale International Boundaries (LSIB) 2017,
+        public domain.
+      </li>
+      <li>
+        <strong>Land areas of nine scattered island countries</strong> (such as Tuvalu and Maldives):{' '}
+        <a href="https://data.worldbank.org/indicator/AG.LND.TOTL.K2">World Bank</a>, 2024, from FAO data, licensed
+        under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Other areas are measured from the
+        boundaries.
       </li>
       <li>
         <strong>Land cover, used to correct mangroves and to draw scattered islands:</strong>{' '}

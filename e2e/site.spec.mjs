@@ -30,6 +30,6 @@ test('About credits RESOLVE and ESA WorldCover with their licence', async ({ pag
   await openScenario(page, 'page-about');
   const about = page.locator('.page');
   await expect(about).toContainText('ESA WorldCover project');
-  await expect(about.locator('a[href="https://creativecommons.org/licenses/by/4.0/"]')).toHaveCount(2);
+  await expect(about.locator('a[href="https://creativecommons.org/licenses/by/4.0/"]')).toHaveCount(3);
   await expect(about).not.toContainText('We made one correction');
 });

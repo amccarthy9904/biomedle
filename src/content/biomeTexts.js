@@ -429,6 +429,6 @@ export const BIOME_TEXTS = {
         ],
       },
     ],
-    tip: 'Only five countries have more than a sliver of rock and ice, and even the largest share is only about a tenth of the land. A visible rock-and-ice slice means very high mountains or a northern ice cap.',
+    tip: 'Only six countries have more than a sliver of rock and ice, and even the largest share is only about a tenth of the land. A visible rock-and-ice slice means very high mountains or a northern ice cap.',
   },
 };
