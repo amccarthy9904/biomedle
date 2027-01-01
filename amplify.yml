@@ -1,0 +1,20 @@
+# Amplify's build steps. This file replaces the ones in the Amplify console.
+# A failing command stops the build, and the version already live stays up.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install # the version in .nvmrc
+        - npm ci
+    build:
+      commands:
+        - npm test
+        - npm run build
+  artifacts:
+    baseDirectory: build
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*

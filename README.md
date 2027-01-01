@@ -51,6 +51,10 @@ npm run preview   # serve the production build locally
 
 The output goes to `build/` (Vite `build.outDir`, kept so the Amplify artifact path is unchanged). The Amplify app `biomedle.orig` (us-west-2) builds and deploys `main` automatically to https://www.9904.io/biomedle.
 
+Amplify's build steps are in `amplify.yml`. It runs `npm test` before the build, so a failing unit test stops the deploy and the version already live stays up. GitHub Actions (`.github/workflows/tests.yml`) runs the unit tests, the build and the browser tests on every push; it reports problems but doesn't stop a deploy. Its browser tests load map images from the live site, so upload new maps before pushing tests that need them.
+
+`hosting/github-ruleset.json` is the GitHub rule that blocks force-pushes to `main`. GitHub doesn't read the file; to rewrite history on purpose, turn the rule off in the repo's Settings → Rules, then on again.
+
 `npm run build` also pre-renders every page in `src/routes.js`. It builds `src/prerender.jsx` for Node, and `scripts/prerender.mjs` writes `build/<page>/index.html` with that page's title, description, canonical link and static markup (the game and archive pages get a short introduction instead of a puzzle). It also writes `build/sitemap.xml`. In the browser the app replaces the static markup. Any other page address shows `build/404.html`, which is marked `noindex`. Its status is 200, because Amplify can't send a custom page with status 404: a `404` rule redirects (302) to the page, and with no rule the 404 has an empty body. Missing files (`.js`, `.json` and so on) do get that empty 404.
 
 Amplify's rewrite rules are in `hosting/amplify-rules.json`: a 200 rewrite per page (`/about` → `/about/index.html`, with and without a trailing slash), the old `/game` addresses, then the “Page not found” page for everything that isn't a file. Add a page's rules there when you add it to `src/routes.js` (a test checks). Amplify doesn't read that file: after the deploy, apply it with `aws amplify update-app --app-id <id> --custom-rules file://hosting/amplify-rules.json`. `npm run preview` follows the same rules.

@@ -9,6 +9,9 @@ export default defineConfig({
   testDir: 'e2e',
   timeout: 30000,
   fullyParallel: true,
+  // GitHub's machines are slower: one retry there, and a test.only left in by mistake fails the run.
+  retries: process.env.CI ? 1 : 0,
+  forbidOnly: !!process.env.CI,
   reporter: [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
