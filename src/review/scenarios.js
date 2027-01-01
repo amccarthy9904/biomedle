@@ -541,6 +541,16 @@ export const SCENARIOS = [
     },
   },
   {
+    id: 'hard-buttons',
+    group: 'Hard mode',
+    label: 'Hard mode, button text',
+    about: 'Mangroves pink, which had the hardest button text to read. Guess, Share result and the selected setting use the full colour; hovering makes the button lighter. Try the other colours in Settings.',
+    setup: (s, c) => {
+      reset(s, { settings: { hardMode: true, hardAccent: 'mangroves' } });
+      put(s, K.hardGame, game(c.today, c.hardAnswer, c.wrong.slice(0, 2), 'playing', true));
+    },
+  },
+  {
     id: 'hard-light',
     group: 'Hard mode',
     label: 'Hard mode, light theme',

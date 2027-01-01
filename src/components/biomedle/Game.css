@@ -10,6 +10,7 @@
   --accent: #5cc46a;
   --brand: #2fa32b; /* the logo's green */
   --accent-strong: #3fa64e;
+  --accent-hover: var(--accent); /* primary button, hovered */
   --hot: #a8f07c;
   --cold: #4a5a4e;
   --correct: #3fa64e;
@@ -170,8 +171,8 @@
 }
 
 .bm .btn--primary:hover {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .bm .icon-btn {
@@ -1220,7 +1221,9 @@
   --muted: #a8a8a8;
   --accent: var(--hard-accent, #fa647f);
   --brand: var(--accent);
-  --accent-strong: color-mix(in oklab, var(--accent) 85%, black);
+  /* Not darkened: the near-black button text needs the full accent to reach 4.5:1. Hover goes lighter instead. */
+  --accent-strong: var(--accent);
+  --accent-hover: color-mix(in oklab, var(--accent) 85%, white);
   --hot: color-mix(in oklab, var(--accent) 60%, white);
   --cold: #474747;
   --correct: var(--accent);
@@ -1261,6 +1264,7 @@
   --muted: #555555;
   --accent: var(--hard-accent-light, #ad4558);
   --accent-strong: color-mix(in oklab, var(--accent) 85%, black);
+  --accent-hover: var(--accent);
   --hot: var(--accent);
   --cold: #c2c2c2;
   --correct: var(--accent);
