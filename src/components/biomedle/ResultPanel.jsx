@@ -4,17 +4,18 @@ import { msUntilNextPuzzle } from '../../game/logic';
 import { formatCountdown } from '../../game/archive';
 import { recoloredMapUrl } from '../../game/recolor';
 import { biomePath, biomeShort, mainBiome } from '../../game/biomeInfo';
-import { mapColor } from '../../game/biomes';
+import { needsRepaint } from '../../game/biomes';
 import { ISLAND_MAPS } from '../../game/islandMaps';
+import BiomeSwatch from './BiomeSwatch';
+import { useSettings } from './SettingsContext';
 
 // Link to the guide page of the answer's largest biome, shown under the map once the game is over.
 const MainBiomeLink = ({ biomes }) => {
   const name = mainBiome(biomes);
   if (!name || !biomePath(name)) return null;
-  const swatch = <span className="biome-page__swatch" style={{ background: mapColor(name) }} aria-hidden="true" />;
   return (
     <p className="result__biome result__biome--chip" data-testid="main-biome">
-      <Link to={biomePath(name)}>{swatch}<span>Main biome: <strong>{biomeShort(name)}</strong> →</span></Link>
+      <Link to={biomePath(name)}><BiomeSwatch name={name} /><span>Main biome: <strong>{biomeShort(name)}</strong> →</span></Link>
     </p>
   );
 };
@@ -40,25 +41,29 @@ const Countdown = ({ onElapsed }) => {
   return <span className="countdown" data-testid="countdown">{formatCountdown(ms)}</span>;
 };
 
-// In colourblind mode, the map is repainted in the colourblind palette; until that's ready, or if it
-// fails, the original map shows.
+// The map's address, repainted where the palette differs from the map file (dark theme, colourblind mode).
+// Hidden until the repainted one is ready, so the colours don't jump; if repainting fails, the original shows.
 const useMapSrc = (image, biomes, colorblind) => {
+  const { theme } = useSettings().settings;
   const [recolored, setRecolored] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const repaint = Boolean(image && biomes && needsRepaint(biomes));
   useEffect(() => {
     setRecolored(null);
-    if (!image || !biomes || !colorblind) return undefined;
+    setFailed(false);
+    if (!repaint) return undefined;
     let live = true;
     let url = null;
     recoloredMapUrl(image, biomes)
       .then((u) => { url = u; if (live) setRecolored(u); else URL.revokeObjectURL(u); })
-      .catch(() => {});
+      .catch(() => { if (live) setFailed(true); });
     return () => { live = false; if (url) URL.revokeObjectURL(url); };
-  }, [image, biomes, colorblind]);
-  return colorblind && recolored ? recolored : image;
+  }, [image, biomes, repaint, colorblind, theme]);
+  return { src: (repaint && recolored) || image, pending: repaint && !recolored && !failed };
 };
 
 const ResultPanel = ({ status, answerKey, answerName, guessCount, limit, hard, image, imageError, answerBiomes, colorblind, onShare, onStats, archive, carried, onRandomPast, onNextPuzzle, onPlayToday }) => {
-  const mapSrc = useMapSrc(image, answerBiomes, colorblind);
+  const map = useMapSrc(image, answerBiomes, colorblind);
   const [copied, setCopied] = useState('');
   const won = status === 'won';
   const islands = ISLAND_MAPS[answerKey];
@@ -78,7 +83,7 @@ const ResultPanel = ({ status, answerKey, answerName, guessCount, limit, hard, i
       <figure className="result__map">
         {image ? (
           <div className="result__map-frame">
-            <img src={mapSrc} alt={`Biome map of ${answerName}`} />
+            <img src={map.src} alt={`Biome map of ${answerName}`} style={map.pending ? { visibility: 'hidden' } : undefined} />
             {islands?.labels.map(([name, left, top]) => (
               <span key={name} className="result__map-label" style={{ left: `${left}%`, top: `${top}%` }}>{name}</span>
             ))}

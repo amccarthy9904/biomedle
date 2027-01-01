@@ -8,6 +8,7 @@
   --text: #e9f0ea;
   --muted: #9aab9e;
   --accent: #5cc46a;
+  --brand: #2fa32b; /* the logo's green */
   --accent-strong: #3fa64e;
   --hot: #a8f07c;
   --cold: #4a5a4e;
@@ -79,7 +80,7 @@
 }
 
 .bm-title__word span {
-  color: var(--accent);
+  color: var(--brand);
 }
 
 .bm-title__link {
@@ -1149,6 +1150,7 @@
   --text: #142018;
   --muted: #56665a;
   --accent: #2b8238;
+  --brand: var(--accent);
   --accent-strong: #2b8238;
   --hot: #1f8a35;
   --cold: #b9c6b6;
@@ -1175,6 +1177,7 @@
   --text: #ffffff;
   --muted: #dbe5dd;
   --accent: #7ee08a;
+  --brand: var(--accent);
   --hot: #b8ff8a;
   --cold: #6f8475;
   --hover-bg: #1f2a22;
@@ -1216,6 +1219,7 @@
   --text: #f2f2f2;
   --muted: #a8a8a8;
   --accent: var(--hard-accent, #fa647f);
+  --brand: var(--accent);
   --accent-strong: color-mix(in oklab, var(--accent) 85%, black);
   --hot: color-mix(in oklab, var(--accent) 60%, white);
   --cold: #474747;
@@ -1593,6 +1597,53 @@
 }
 
 /* ---- review lab (development server only) ---- */
+
+.game.review {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.review-category.card {
+  padding: 0;
+}
+
+.review-category__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.review-category__toggle:hover {
+  background: var(--hover-bg);
+}
+
+.review-category__toggle .muted {
+  margin-left: auto;
+}
+
+.review-category__arrow {
+  color: var(--muted);
+}
+
+.review-category__toggle[aria-expanded='true'] .review-category__arrow {
+  transform: rotate(90deg);
+}
+
+.review-category__body {
+  padding: 4px 18px 18px;
+}
 
 .review-list {
   list-style: none;

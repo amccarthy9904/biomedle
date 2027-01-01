@@ -85,6 +85,7 @@ test('the game shows short biome names', async ({ page }) => {
 
 test('review lab lists every short biome name', async ({ page }) => {
   await page.goto('/biomedle/demo');
+  await page.getByRole('button', { name: 'Biome names' }).click();
   await expect(page.getByTestId('review-biome-names').locator('li')).toHaveCount(15);
 });
 

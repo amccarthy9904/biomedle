@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Modal from './Modal';
 import { themeColor } from './SettingsContext';
 import { countryImageUrl } from '../../game/api';
-import { formatShare, isColorblindPalette } from '../../game/biomes';
+import { formatShare, needsRepaint } from '../../game/biomes';
 import { biomeShort } from '../../game/biomeInfo';
 import { recolorImageToCanvas } from '../../game/recolor';
 import { sizeDiff, sizeDiffText } from '../../game/logic';
@@ -158,8 +158,8 @@ function runSand(canvas, { guessKey, guessName, guessBiomes, answerBiomes }, onD
       clearTimeout(timeout);
       const box = fitMap(img);
       const { blocks, rows } = sampleBlocks(readPixels(img, box), box.w, box.h, BLOCK, paletteFor(guessBiomes));
-      // In colourblind mode the map itself is repainted to match the colourblind donut colours.
-      const pic = isColorblindPalette()
+      // Where the palette differs from the map file (dark theme, colourblind mode), repaint the map to match the donut.
+      const pic = needsRepaint(guessBiomes)
         ? recolorImageToCanvas(img, Math.round(box.w * dpr), Math.round(box.h * dpr), guessBiomes)
         : img;
       const interval = rowInterval(rows, { total: ROWS_MS, min: 18, max: 60 });

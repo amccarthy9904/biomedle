@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { DEFAULT_SETTINGS, applySettingsToElement, loadSettings, saveSettings } from '../../game/settings';
 import { store } from '../../game/storage';
-import { setColorblindPalette } from '../../game/biomes';
+import { setPalette } from '../../game/biomes';
 
 const SettingsContext = createContext({ settings: DEFAULT_SETTINGS, update: () => {}, panelOpen: false, setPanelOpen: () => {} });
 
@@ -10,7 +10,7 @@ const hasDom = typeof window !== 'undefined' && typeof document !== 'undefined';
 export const SettingsProvider = ({ children }) => {
   const [settings, setSettings] = useState(() => {
     const s = hasDom ? loadSettings(store) : { ...DEFAULT_SETTINGS };
-    setColorblindPalette(s.colorblind);
+    setPalette(s);
     if (hasDom) applySettingsToElement(document.documentElement, s);
     return s;
   });
@@ -20,7 +20,7 @@ export const SettingsProvider = ({ children }) => {
   const update = useCallback((patch) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
-      setColorblindPalette(next.colorblind);
+      setPalette(next);
       if (hasDom) {
         applySettingsToElement(document.documentElement, next);
         saveSettings(store, next);

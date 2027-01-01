@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import PageLayout from './PageLayout';
 import { BIOME_INFO, biomeImage, biomeImageSet, biomePath } from '../../game/biomeInfo';
 import { biomeStats } from '../../game/biomeStats';
-import { mapColor } from '../../game/biomes';
+import BiomeSwatch from '../biomedle/BiomeSwatch';
 
 const pct = (x) => (x >= 0.01 ? `${Math.round(x * 100) || '<1'}%` : '<1%');
 
@@ -27,7 +27,7 @@ const BiomesIndex = () => (
               loading="lazy"
             />
             <span className="biome-card__name">
-              <span className="biome-page__swatch" style={{ background: mapColor(name) }} aria-hidden="true" />
+              <BiomeSwatch name={name} />
               {info.short}
             </span>
             <span className="biome-card__meta small muted">{pct(biomeStats(name).worldShare)} of all land</span>

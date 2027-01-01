@@ -426,6 +426,29 @@ export const SCENARIOS = [
 
   // Appearance
   {
+    id: 'dark-greens',
+    group: 'Appearance',
+    label: 'Lighter greens in the dark theme',
+    about: 'Brazil, Honduras and Hungary guessed: rainforest, tropical pine and temperate broadleaf are lighter in the bars. Guess again to see the repainted map in the animation. Switch to the light theme in Settings: the original greens come back.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, game(c.today, c.answer, ['brazil', 'honduras', 'hungary'].filter((k) => k !== c.answer), 'playing'));
+    },
+  },
+  {
+    id: 'dark-greens-map',
+    group: 'Appearance',
+    label: 'Lighter greens on the map',
+    about: 'A past puzzle, Honduras, solved: the map is repainted to match the chart. The light theme shows the map file as it is.',
+    setup: (s, c) => {
+      reset(s);
+      let date = c.yesterday;
+      while (answerFor(date, ANSWER_POOL) !== 'honduras') date = shift(date, -1);
+      put(s, K.archive, { [date]: game(date, 'honduras', ['honduras'], 'won') });
+      return `/biomedle?date=${date}`;
+    },
+  },
+  {
     id: 'light',
     group: 'Appearance',
     label: 'Light theme',
