@@ -28,7 +28,8 @@ const BiomeRoute = () => {
 
 const App = () => (
   <SettingsProvider>
-  <BrowserRouter>
+  {/* Page changes render at once, not as a React transition: Back must restore the page before the browser restores its scroll. */}
+  <BrowserRouter useTransitions={false}>
     <ScrollToTop />
     <Routes>
       <Route path="/" element={<Navigate to={GAME_PATH} replace />} />

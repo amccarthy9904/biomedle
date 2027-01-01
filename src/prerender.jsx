@@ -3,8 +3,7 @@
 // index.jsx replaces this markup with the live app, so it only shows until the JS loads.
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { StaticRouter } from 'react-router-dom/server';
-import { Link, Routes, Route } from 'react-router-dom';
+import { Link, Routes, Route, StaticRouter } from 'react-router-dom';
 import GameTemplate from './components/biomedle/GameTemplate';
 import HowToPlay from './components/pages/HowToPlay';
 import About from './components/pages/About';
