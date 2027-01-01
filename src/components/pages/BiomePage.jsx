@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import GameTemplate from '../biomedle/GameTemplate';
+import BiomeSwatch from '../biomedle/BiomeSwatch';
 import NotFound from './NotFound';
 import AdSlot from '../../ads/AdSlot';
 import { BIOME_INFO, biomeBySlug, biomeImage, biomeImageSet, biomePath, biomeShort } from '../../game/biomeInfo';
-import { biomeLabel, mapColor } from '../../game/biomes';
+import { biomeLabel } from '../../game/biomes';
 import { biomeStats } from '../../game/biomeStats';
 import { BIOME_TEXTS } from '../../content/biomeTexts';
 import '../biomedle/Game.css';
@@ -42,7 +43,7 @@ export const BiomeArticle = ({ name }) => {
         <Link to="/biomes">← All biomes</Link>
       </p>
       <h2 className="biome-page__title">
-        <span className="biome-page__swatch" style={{ background: mapColor(name) }} aria-hidden="true" />
+        <BiomeSwatch name={name} />
         {info.short}
       </h2>
       {info.short !== biomeLabel(name) && <p className="muted small biome-page__full">Full name in the data: {biomeLabel(name)}</p>}

@@ -6,11 +6,11 @@ os.makedirs(OUT, exist_ok=True)
 
 BG = '#0f1412'
 INK = '#e9f0ea'
-ACCENT = '#5cc46a'
+ACCENT = '#2FA32B'  # temperate broadleaf forest in the dark theme (BIOME_COLORS_DARK in src/game/biomes.js)
 # Ring 1: desert pink, grassland yellow, forest green, tundra blue. Clockwise from 12 o'clock.
-SEGS = [(37, '#FA647F'), (22, '#F6FC38'), (21, '#5cc46a'), (20, '#4C82B6')]
+SEGS = [(37, '#FA647F'), (22, '#F6FC38'), (21, ACCENT), (20, '#4C82B6')]
 # On white or light backgrounds only: the yellow slice turns gold so it doesn't vanish. No tile.
-SEGS_LIGHT = [(37, '#FA647F'), (22, '#E2C200'), (21, '#5cc46a'), (20, '#4C82B6')]
+SEGS_LIGHT = [(37, '#FA647F'), (22, '#E2C200'), (21, ACCENT), (20, '#4C82B6')]
 
 
 def pt(cx, cy, r, frac):

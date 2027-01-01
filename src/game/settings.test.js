@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { DEFAULT_SETTINGS, HARD_ACCENTS, SETTINGS_KEY, applySettingsToElement, loadSettings, saveSettings } from './settings';
-import { BIOME_COLORS, BIOME_COLORS_CB, biomeColor, mapColor, setColorblindPalette } from './biomes';
+import { BIOME_COLORS, BIOME_COLORS_CB, biomeColor, mapColor, setPalette } from './biomes';
 import { paletteFor, recolorPixels } from './sand';
 
 const memory = (init = {}) => {
@@ -66,10 +66,10 @@ describe('settings storage', () => {
 });
 
 describe('colourblind palette', () => {
-  afterEach(() => setColorblindPalette(false));
+  afterEach(() => setPalette({}));
   test('switches chart colours but map matching keeps the RESOLVE colours', () => {
     expect(biomeColor('Tundra')).toBe(BIOME_COLORS.Tundra);
-    setColorblindPalette(true);
+    setPalette({ colorblind: true });
     expect(biomeColor('Tundra')).toBe(BIOME_COLORS_CB.Tundra);
     expect(mapColor('Tundra')).toBe(BIOME_COLORS.Tundra);
   });
@@ -78,7 +78,7 @@ describe('colourblind palette', () => {
     expect(new Set(Object.values(BIOME_COLORS_CB)).size).toBe(Object.keys(BIOME_COLORS_CB).length);
   });
   test('recolorPixels repaints map pixels in the colourblind colours and keeps alpha', () => {
-    setColorblindPalette(true);
+    setPalette({ colorblind: true });
     const palette = paletteFor({ Tundra: 0.5, 'Deserts & Xeric Shrublands': 0.5 });
     // a lossy tundra-blue pixel (half transparent) and a fully transparent one
     const px = new Uint8ClampedArray([80, 128, 180, 128, 0, 0, 0, 0]);
