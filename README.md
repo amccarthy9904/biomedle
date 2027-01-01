@@ -34,7 +34,7 @@ npm run test:e2e     # Playwright, phone and desktop
 
 The review lab is a page on the development server that lists scenarios from `src/review/scenarios.js`: a first visit, a game in progress, won and lost games, the archive, every appearance setting, hard mode, achievements, and the info pages. **Open** replaces the browser's saved Biomedle data with the scenario's and loads its page, so any state can be checked without playing to it. It also shows today's answers. `/biomedle/demo?scenario=<id>` opens a scenario directly.
 
-`npm run test:e2e` runs the Playwright tests in `e2e/` against the review lab; each test opens a scenario. It starts the review server, or reuses one already running on port 5173. Run `npx playwright install chromium` once on a new machine.
+`npm run test:e2e` runs the Playwright tests in `e2e/` against the review lab; each test opens a scenario. It starts the review server, or reuses one already running on port 5173 (set `REVIEW_PORT` to use another port, for example for a second copy of the repo). Run `npx playwright install chromium` once on a new machine.
 
 The review server loads map images through a same-origin proxy (`/__img` in `vite.config.js`, set by `.env.review`), so the guess animation works locally.
 
@@ -51,7 +51,9 @@ npm run preview   # serve the production build locally
 
 The output goes to `build/` (Vite `build.outDir`, kept so the Amplify artifact path is unchanged). The Amplify app `biomedle.orig` (us-west-2) builds and deploys `main` automatically to https://www.9904.io/biomedle.
 
-`npm run build` also pre-renders every page in `src/routes.js`. It builds `src/prerender.jsx` for Node, and `scripts/prerender.mjs` writes `build/<page>/index.html` with that page's title, description, canonical link and static markup (the game and archive pages get a short introduction instead of a puzzle). It also writes `build/sitemap.xml`. In the browser the app replaces the static markup. Amplify has a 200 rewrite per page (`/about` → `/about/index.html`, and so on) placed before the single-page-app catch-all rule; add one when you add a page to `src/routes.js`. `npm run preview` doesn't apply those rewrites, so it serves the generic `index.html` for page paths.
+`npm run build` also pre-renders every page in `src/routes.js`. It builds `src/prerender.jsx` for Node, and `scripts/prerender.mjs` writes `build/<page>/index.html` with that page's title, description, canonical link and static markup (the game and archive pages get a short introduction instead of a puzzle). It also writes `build/sitemap.xml`. In the browser the app replaces the static markup. Any other address gets `build/404.html` with status 404.
+
+Amplify's rewrite rules are in `hosting/amplify-rules.json`: a 200 rewrite per page (`/about` → `/about/index.html`, with and without a trailing slash), the old `/game` addresses, then the 404 page for everything else. Add a page's rules there when you add it to `src/routes.js` (a test checks). Amplify doesn't read that file: after the deploy, apply it with `aws amplify update-app --app-id <id> --custom-rules file://hosting/amplify-rules.json`. `npm run preview` follows the same rules.
 
 The build also writes `build/version.json` with an id that is compiled into the bundle (`vite.config.js`). `src/update.js` compares the two when a player returns to the tab, when a new day's puzzle starts, and when a map fails to load twice, and reloads the page if a newer version is live.
 

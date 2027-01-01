@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams, Navigate } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import GameTemplate from '../biomedle/GameTemplate';
+import NotFound from './NotFound';
 import AdSlot from '../../ads/AdSlot';
 import { BIOME_INFO, biomeBySlug, biomeImage, biomeImageSet, biomePath, biomeShort } from '../../game/biomeInfo';
 import { biomeLabel, mapColor } from '../../game/biomes';
@@ -105,7 +106,7 @@ const BiomePage = () => {
   const { slug } = useParams();
   const name = biomeBySlug(slug);
   const wide = useWide();
-  if (!name) return <Navigate to="/biomes" replace />;
+  if (!name) return <NotFound />;
   return (
     <GameTemplate>
       <div className={`biome-layout${wide ? ' biome-layout--rail' : ''}`}>

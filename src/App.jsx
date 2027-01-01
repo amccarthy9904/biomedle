@@ -9,6 +9,7 @@ import Privacy from './components/pages/Privacy';
 import Contact from './components/pages/Contact';
 import BiomesIndex from './components/pages/BiomesIndex';
 import BiomePage from './components/pages/BiomePage';
+import NotFound from './components/pages/NotFound';
 import ScrollToTop from './components/pages/ScrollToTop';
 import LegacyRedirect from './components/pages/LegacyRedirect';
 import { SettingsProvider } from './components/biomedle/SettingsContext';
@@ -22,12 +23,13 @@ const page = (path, el) => <Route path={path} element={<Titled title={pageFor(pa
 const BiomeRoute = () => {
   const { pathname } = useLocation();
   const p = pageFor(pathname.replace(/\/$/, ''));
-  return <Titled title={p ? p.title : 'Biomes | Biomedle'}><BiomePage /></Titled>;
+  return p ? <Titled title={p.title}><BiomePage /></Titled> : <NotFound />;
 };
 
 const App = () => (
   <SettingsProvider>
-  <BrowserRouter>
+  {/* Page changes render at once, not as a React transition: Back must restore the page before the browser restores its scroll. */}
+  <BrowserRouter useTransitions={false}>
     <ScrollToTop />
     <Routes>
       <Route path="/" element={<Navigate to={GAME_PATH} replace />} />
@@ -43,7 +45,7 @@ const App = () => (
       <Route path="/game" element={<LegacyRedirect to={GAME_PATH} />} />
       <Route path="/game/archive" element={<LegacyRedirect to={ARCHIVE_PATH} />} />
       <Route path="/gamestart" element={<LegacyRedirect to={GAME_PATH} />} />
-      <Route path="*" element={<Navigate to={GAME_PATH} replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   </BrowserRouter>
   </SettingsProvider>

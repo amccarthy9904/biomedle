@@ -3,8 +3,7 @@
 // index.jsx replaces this markup with the live app, so it only shows until the JS loads.
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { StaticRouter } from 'react-router-dom/server';
-import { Link, Routes, Route } from 'react-router-dom';
+import { Link, Routes, Route, StaticRouter } from 'react-router-dom';
 import GameTemplate from './components/biomedle/GameTemplate';
 import HowToPlay from './components/pages/HowToPlay';
 import About from './components/pages/About';
@@ -12,6 +11,7 @@ import Privacy from './components/pages/Privacy';
 import Contact from './components/pages/Contact';
 import BiomesIndex from './components/pages/BiomesIndex';
 import BiomePage from './components/pages/BiomePage';
+import NotFound, { NOT_FOUND_TITLE } from './components/pages/NotFound';
 import { GUESS_LIMIT } from './game/logic';
 import { ARCHIVE_PATH, GAME_PATH, PAGES } from './routes';
 
@@ -62,4 +62,10 @@ export function renderPages() {
     const html = renderToStaticMarkup(<StaticRouter location={page.path}>{element}</StaticRouter>);
     return { ...page, html };
   });
+}
+
+/** build/404.html, for addresses that aren't pages. Not in routes.js, so it stays out of the sitemap. */
+export function renderNotFound() {
+  const html = renderToStaticMarkup(<StaticRouter location="/404"><NotFound /></StaticRouter>);
+  return { path: '/404', title: NOT_FOUND_TITLE, description: 'There is no page at this address.', html };
 }

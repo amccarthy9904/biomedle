@@ -6,6 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import GameTemplate from '../components/biomedle/GameTemplate';
 import AchievementToast from '../components/biomedle/AchievementToast';
+import CspDemo from './CspDemo';
 import { SCENARIOS, countryName, reviewContext, runScenario } from './scenarios';
 import { CONTINENTS } from '../game/continents';
 import { LADDERS } from '../game/achievements';
@@ -36,6 +37,8 @@ const ReviewLab = () => {
   }, [auto]);
 
   if (auto) return <p data-testid="review-redirecting">Opening {auto}…</p>;
+
+  if (params.has('csp')) return <CspDemo />;
 
   const groups = [...new Set(SCENARIOS.map((s) => s.group))];
   const samples = ['wins:10', 'streak:7', 'guesses:100', 'oneGuess:1', 'hardWins:1', 'continents:all', `continent:${CONTINENTS[0]}`];

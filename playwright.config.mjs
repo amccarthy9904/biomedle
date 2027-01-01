@@ -2,13 +2,16 @@
 // one already running (npm run review). Each test opens a scenario from src/review/scenarios.js.
 import { defineConfig, devices } from '@playwright/test';
 
+// REVIEW_PORT runs them against another copy of the repo while 5173 is in use.
+const PORT = process.env.REVIEW_PORT || '5173';
+
 export default defineConfig({
   testDir: 'e2e',
   timeout: 30000,
   fullyParallel: true,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
     // Second lock, after vite.config.js: no test can reach Google's ad servers with the live publisher ID.
     launchOptions: {
@@ -16,8 +19,8 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: 'npm run review',
-    url: 'http://localhost:5173/biomedle/demo',
+    command: `npx vite --mode review --port ${PORT} --strictPort`,
+    url: `http://localhost:${PORT}/biomedle/demo`,
     reuseExistingServer: true,
     timeout: 60000,
   },

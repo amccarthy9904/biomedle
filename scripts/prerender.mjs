@@ -31,6 +31,11 @@ export function pageHtml(template, page) {
   return html;
 }
 
+/** The 404 page has no address of its own: no canonical link, and search engines must not list it. */
+export function notFoundHtml(template, page) {
+  return replaceOnce(pageHtml(template, page), /<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />', 'canonical');
+}
+
 export function sitemap(pages, date) {
   const urls = pages
     .map((p) => `  <url>\n    <loc>${ORIGIN}${p.path}</loc>\n    <lastmod>${date}</lastmod>\n  </url>`)
@@ -39,7 +44,7 @@ export function sitemap(pages, date) {
 }
 
 async function main() {
-  const { renderPages } = await import(pathToFileURL(join(SSR, 'prerender.mjs')).href);
+  const { renderPages, renderNotFound } = await import(pathToFileURL(join(SSR, 'prerender.mjs')).href);
   const template = readFileSync(join(BUILD, 'index.html'), 'utf8');
   const pages = renderPages();
   for (const page of pages) {
@@ -48,6 +53,7 @@ async function main() {
     writeFileSync(file, pageHtml(template, page));
     console.log(`prerender: ${page.path} -> ${file.slice(ROOT.length + 1)}`);
   }
+  writeFileSync(join(BUILD, '404.html'), notFoundHtml(template, renderNotFound()));
   writeFileSync(join(BUILD, 'sitemap.xml'), sitemap(pages, new Date().toISOString().slice(0, 10)));
   console.log(`prerender: build/sitemap.xml (${pages.length} pages)`);
   rmSync(SSR, { recursive: true, force: true });
