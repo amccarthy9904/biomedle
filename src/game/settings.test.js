@@ -55,6 +55,8 @@ describe('settings storage', () => {
     };
     const surface2 = lum('#1c1c1c');
     HARD_ACCENTS.forEach((a) => expect((lum(a.accent) + 0.05) / (surface2 + 0.05)).toBeGreaterThanOrEqual(4.5));
+    const onAccent = lum('#0b0b0b'); // --on-accent: button text on the accent itself
+    HARD_ACCENTS.forEach((a) => expect((lum(a.accent) + 0.05) / (onAccent + 0.05)).toBeGreaterThanOrEqual(4.5));
     const lightSurface2 = lum('#ebebeb');
     HARD_ACCENTS.forEach((a) => expect((lightSurface2 + 0.05) / (lum(a.light) + 0.05)).toBeGreaterThanOrEqual(4.5));
     const init = readFileSync(resolve(__dirname, '../../public/theme-init.js'), 'utf8');

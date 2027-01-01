@@ -106,3 +106,49 @@ test('hard mode: Dark/Light switch changes the theme', async ({ page }) => {
   await page.reload();
   expect(await bg()).toBe('rgb(255, 255, 255)');
 });
+
+/** Contrast between an element's text and its own background, as the browser paints them. */
+const textContrast = (locator) => locator.evaluate((el) => {
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const lum = (colour) => {
+    ctx.fillStyle = colour;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3), (v) => v / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const style = getComputedStyle(el);
+  const [hi, lo] = [lum(style.color), lum(style.backgroundColor)].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05);
+});
+
+test('hard mode: button text reads at 4.5:1 in every colour, dark and light', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openScenario(page, 'hard-buttons');
+  await page.addStyleTag({ content: '* { transition: none !important; }' });
+  const guessButton = page.locator('.guess-input__row .btn--primary');
+  const low = [];
+  for (const theme of ['Dark', 'Light']) {
+    await openSettings(page);
+    await page.getByRole('radio', { name: theme, exact: true }).click();
+    const swatches = page.locator('.accent-swatch');
+    await expect(swatches).toHaveCount(14);
+    for (let i = 0; i < 14; i += 1) {
+      await swatches.nth(i).click();
+      const name = `${theme} ${await swatches.nth(i).getAttribute('aria-label')}`;
+      for (const [what, el] of [['Guess', guessButton], ['setting', page.locator('.segmented__opt.is-on').first()]]) {
+        const ratio = await textContrast(el);
+        if (ratio < 4.5) low.push(`${name}, ${what}: ${ratio.toFixed(2)}`);
+      }
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.modal--settings')).toHaveCount(0);
+    const rest = await guessButton.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await guessButton.hover();
+    expect(await guessButton.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(rest);
+    const hovered = await textContrast(guessButton);
+    if (hovered < 4.5) low.push(`${theme} hover: ${hovered.toFixed(2)}`);
+    await page.mouse.move(0, 0);
+  }
+  expect(low).toEqual([]);
+});
