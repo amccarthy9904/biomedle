@@ -67,8 +67,12 @@ test('Amplify has rules for every page and old address, then the 404 page', () =
     expect(target(`${path}/`)).toBe(`${path}/index.html`);
   }
   for (const path of ['/game', '/game/archive', '/gamestart']) expect(target(path)).toBe('/index.html');
-  expect(rules.at(-1)).toEqual({ source: '/<*>', target: '/404.html', status: '404' });
+  const last = rules.at(-1);
+  expect(last).toMatchObject({ target: '/404.html', status: '200' });
   expect(rules.filter((r) => r.source.includes('<'))).toHaveLength(1);
+  const unknown = new RegExp(last.source.slice(2, -2));
+  for (const path of ['/does-not-exist', '/biomes/foo', '/.env', '/x/']) expect(path).toMatch(unknown);
+  for (const path of ['/assets/index-abc.js', '/version.json', '/sitemap.xml', '/biomes/tundra-1600.webp', '/ads.txt']) expect(path).not.toMatch(unknown);
 });
 
 test('About names the licences of the data it uses', () => {

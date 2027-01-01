@@ -291,7 +291,7 @@ export const SCENARIOS = [
     id: 'not-found',
     group: 'Problems',
     label: 'Unknown address',
-    about: '/does-not-exist: “Page not found” with links, instead of silently opening the game. The live site also answers with status 404; npm run preview shows that.',
+    about: '/does-not-exist: “Page not found” with links, instead of silently opening the game. The page tells search engines not to list it.',
     setup: (s) => { reset(s); return '/does-not-exist'; },
   },
   {

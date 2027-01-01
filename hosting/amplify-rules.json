@@ -51,5 +51,5 @@
   {"source": "/game/archive/", "target": "/index.html", "status": "200"},
   {"source": "/gamestart", "target": "/index.html", "status": "200"},
   {"source": "/gamestart/", "target": "/index.html", "status": "200"},
-  {"source": "/<*>", "target": "/404.html", "status": "404"}
+  {"source": "</^[^.]+$|\\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|ttf|map|json|xml|webp)$)([^.]+$)/>", "target": "/404.html", "status": "200"}
 ]
