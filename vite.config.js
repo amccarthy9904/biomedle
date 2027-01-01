@@ -31,7 +31,7 @@ const enforcedCsp = () => {
   return csp;
 };
 
-// npm run preview answers page addresses the way Amplify does (hosting/amplify-rules.json), real 404s included.
+// npm run preview answers page addresses the way Amplify does (hosting/amplify-rules.json), the page for unknown addresses included.
 const amplifyRules = () => ({
   name: 'biomedle-amplify-rules',
   configurePreviewServer(server) {
@@ -39,7 +39,7 @@ const amplifyRules = () => ({
     const isFile = (path) => existsSync(join('build', path)) && statSync(join('build', path)).isFile();
     server.middlewares.use((req, res, next) => {
       const [path, query] = req.url.split('?');
-      const rule = rules.find((r) => r.source === path);
+      const rule = rules.find((r) => (r.source.startsWith('</') ? new RegExp(r.source.slice(2, -2)).test(path) : r.source === path));
       const search = query ? `?${query}` : '';
       if (rule?.status === '301') {
         res.writeHead(301, { Location: rule.target + search });
@@ -49,8 +49,8 @@ const amplifyRules = () => ({
         next();
       } else if (isFile(decodeURI(path))) next();
       else {
-        res.writeHead(404, { 'Content-Type': 'text/html' });
-        res.end(readFileSync(join('build', rules.at(-1).target)));
+        res.writeHead(404);
+        res.end();
       }
     });
   },

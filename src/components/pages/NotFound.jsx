@@ -5,7 +5,7 @@ import usePageTitle from './usePageTitle';
 
 export const NOT_FOUND_TITLE = 'Page not found | Biomedle';
 
-/** Any address that isn't a page. Amplify serves it with status 404 (build/404.html, hosting/amplify-rules.json). */
+/** Any address that isn't a page. Amplify serves build/404.html (noindex) for it: see README. */
 const NotFound = () => {
   usePageTitle(NOT_FOUND_TITLE);
   return (
