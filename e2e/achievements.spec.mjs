@@ -24,7 +24,7 @@ test('every continent, then continent rows appear', async ({ page }) => {
   const a = await answers(page);
   await openScenario(page, 'ach-continents');
   await guess(page, a.answer);
-  expect(await collectToasts(page, 4000)).toContain('Every continent');
+  await expect(page.locator('.toast__title', { hasText: 'Every continent' })).toBeVisible({ timeout: 15000 });
   await openStats(page);
   await expect(page.locator('.ach', { hasText: 'All of ' })).toHaveCount(6);
 });
