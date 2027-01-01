@@ -1,4 +1,4 @@
-// Archive mode and countdown helpers: pure, no React. Rollover is UTC midnight, same as logic.js.
+// Archive mode and countdown helpers: pure, no React. The day changes at midnight Eastern (todayKey in logic.js).
 import { EPOCH, dateKey, isSavedGame, isValidDateKey, newGame, newerGame } from './logic';
 
 export { isValidDateKey };
@@ -8,7 +8,7 @@ const ARCHIVE_KEY = 'biomedle:v2:archive';
 const HARD_ARCHIVE_KEY = 'biomedle:v2:hard:archive';
 const archiveKey = (hard) => (hard ? HARD_ARCHIVE_KEY : ARCHIVE_KEY);
 
-/** Latest archive date: yesterday (UTC). Today's puzzle is the live game; future ones would leak answers. */
+/** Latest archive date: the day before today. Today's puzzle is the live game; future ones would leak answers. */
 export function lastArchiveDate(today) {
   return dateKey(new Date(Date.parse(`${today}T00:00:00Z`) - DAY_MS));
 }

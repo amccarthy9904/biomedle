@@ -18,7 +18,7 @@ const MainBiomeLink = ({ biomes }) => {
   );
 };
 
-// Ticks once a second; when the UTC day turns over it calls onElapsed so the new puzzle loads.
+// Ticks once a second; when the puzzle day turns over it calls onElapsed so the new puzzle loads.
 const Countdown = ({ onElapsed }) => {
   const [ms, setMs] = useState(msUntilNextPuzzle());
   const [due, setDue] = useState(false);

@@ -21,7 +21,6 @@ import {
   answerFor,
   applyGuess,
   areaHint,
-  dateKey,
   displayStreak,
   limitFor,
   loadStats,
@@ -33,6 +32,7 @@ import {
   saveStats,
   shareText,
   similarity,
+  todayKey,
 } from '../../game/logic';
 import {
   archiveGames,
@@ -58,7 +58,7 @@ const initialProgress = () => {
     stats: loadStats(store),
     archiveGames: archiveGames(store),
     liveGame: savedLiveGame(store),
-    today: dateKey(),
+    today: todayKey(),
   });
   saveProgress(store, p);
   return p;
@@ -71,7 +71,7 @@ const Game = () => {
   const { settings } = useSettings();
   const hard = settings.hardMode;
   const param = params.get('date');
-  const { date, archive, message } = resolvePuzzleParam(param, dateKey());
+  const { date, archive, message } = resolvePuzzleParam(param, todayKey());
   return (
     <Puzzle
       key={`${hard ? 'hard' : 'normal'}:${archive ? date : 'live'}`}
@@ -83,7 +83,7 @@ const Game = () => {
 };
 
 const Puzzle = ({ archiveDate, notice, hard }) => {
-  const [today, setToday] = useState(() => dateKey());
+  const [today, setToday] = useState(() => todayKey());
   const isArchive = Boolean(archiveDate);
   const mode = useMemo(() => ({ hard }), [hard]);
   const [game, setGame] = useState(() => (isArchive
@@ -111,7 +111,7 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
 
   // Show a game; if it is a different day's puzzle, drop everything loaded for the old one.
   const openGame = useCallback((next) => {
-    setToday(dateKey());
+    setToday(todayKey());
     setGame(next);
     if (next.date === puzzleDate) return;
     setAnswer(null);
@@ -125,14 +125,14 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
   // The game as last saved by any tab: another one may have guessed, finished or moved on to today's puzzle.
   const latest = useCallback(() => (isArchive
     ? newerGame(game, loadArchiveGame(store, game.date, game.answer, mode))
-    : latestLiveGame(store, game, dateKey(), mode)), [game, isArchive, mode]);
+    : latestLiveGame(store, game, todayKey(), mode)), [game, isArchive, mode]);
 
-  const playToday = useCallback(() => openGame(startToday(store, latest(), dateKey(), mode)), [openGame, latest, mode]);
+  const playToday = useCallback(() => openGame(startToday(store, latest(), todayKey(), mode)), [openGame, latest, mode]);
 
-  // Roll over to the new puzzle at UTC midnight if the tab stays open (live puzzle only). A game with guesses
+  // Roll over to the new puzzle at midnight Eastern if the tab stays open (live puzzle only). A game with guesses
   // stays until it is finished or the player skips it.
   const rollover = useCallback(() => {
-    const now = dateKey();
+    const now = todayKey();
     if (now === today) return;
     const current = latest();
     if (carriesOver(current, now)) openGame(current);
@@ -204,7 +204,7 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
     const counted = recordGame(savedProgress, game, { archive: isArchive });
     // Streak achievements go by the best streak in either mode.
     const otherBest = loadStats(store, { hard: !hard }).maxStreak;
-    const { progress: unlocked, fresh } = unlockNew(counted, Math.max(s.maxStreak, otherBest), dateKey());
+    const { progress: unlocked, fresh } = unlockNew(counted, Math.max(s.maxStreak, otherBest), todayKey());
     if (unlocked !== savedProgress) saveProgress(store, unlocked);
     setProgress(unlocked);
     if (fresh.length) setToasts((t) => [...t, ...fresh.filter((id) => !t.includes(id))]);
@@ -292,7 +292,7 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
   const done = game.status !== 'playing';
   const navigate = useNavigate();
   const randomPast = () => {
-    const d = randomArchiveDate(dateKey(), Math.random, archiveDate);
+    const d = randomArchiveDate(todayKey(), Math.random, archiveDate);
     if (d) navigate(`/biomedle?date=${d}`);
   };
   const remaining = limit - game.guesses.length;

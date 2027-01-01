@@ -19,7 +19,7 @@ describe('isValidDateKey', () => {
 });
 
 describe('archive range', () => {
-  test('last archive date is yesterday UTC', () => {
+  test('last archive date is the day before today', () => {
     expect(lastArchiveDate('2026-12-28')).toBe('2026-12-27');
     expect(lastArchiveDate('2025-01-01')).toBe('2024-12-31');
   });
@@ -69,9 +69,9 @@ describe('countdown', () => {
     expect(formatCountdown(3661000)).toBe('01:01:01');
     expect(formatCountdown(86399000)).toBe('23:59:59');
   });
-  test('matches next UTC midnight', () => {
-    expect(formatCountdown(msUntilNextPuzzle(new Date('2026-12-28T23:59:30Z')))).toBe('00:00:30');
-    expect(formatCountdown(msUntilNextPuzzle(new Date('2026-12-28T00:00:00Z')))).toBe('24:00:00');
+  test('matches the next midnight Eastern', () => {
+    expect(formatCountdown(msUntilNextPuzzle(new Date('2026-12-29T04:59:30Z')))).toBe('00:00:30');
+    expect(formatCountdown(msUntilNextPuzzle(new Date('2026-12-28T05:00:00Z')))).toBe('24:00:00');
   });
 });
 

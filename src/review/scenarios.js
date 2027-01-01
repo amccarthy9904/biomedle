@@ -7,7 +7,7 @@
 import { ANSWER_POOL } from '../game/answerPool';
 import { COUNTRY_BY_KEY } from '../game/countries';
 import { CONTINENTS, CONTINENT_COUNTRIES, CONTINENT_OF } from '../game/continents';
-import { answerFor, dateKey, emptyStats } from '../game/logic';
+import { answerFor, dateKey, emptyStats, todayKey } from '../game/logic';
 import { lastArchiveDate } from '../game/archive';
 import { ACHIEVEMENTS_KEY, earnedIds, emptyProgress } from '../game/achievements';
 import { DEFAULT_SETTINGS, SETTINGS_KEY } from '../game/settings';
@@ -30,7 +30,7 @@ const shift = (key, days) => dateKey(new Date(Date.parse(`${key}T00:00:00Z`) + d
 export const countryName = (k) => COUNTRY_BY_KEY.get(k)?.name || k;
 
 /** Dates and answers the scenarios and the lab page use. */
-export function reviewContext(today = dateKey()) {
+export function reviewContext(today = todayKey()) {
   const yesterday = lastArchiveDate(today);
   const ctx = {
     today,
@@ -208,6 +208,17 @@ export const SCENARIOS = [
       const before = shift(c.yesterday, -1);
       put(s, K.game, game(c.yesterday, c.yesterdayAnswer, c.wrong.slice(0, 3), 'playing'));
       put(s, K.stats, statsWith({ played: 4, wins: 4, currentStreak: 4, maxStreak: 4, lastCompleted: before, lastWon: before, distribution: { 3: 4 } }));
+    },
+  },
+  {
+    id: 'day-change',
+    group: 'Basics',
+    label: 'Countdown to midnight Eastern',
+    about: 'Won today. “Next country in” counts down to midnight US Eastern time (9 PM Pacific), when the new puzzle opens by itself.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, game(c.today, c.answer, [c.answer], 'won'));
+      put(s, K.stats, statsWith({ played: 1, wins: 1, currentStreak: 1, maxStreak: 1, lastCompleted: c.today, lastWon: c.today, distribution: { 1: 1 } }));
     },
   },
   {

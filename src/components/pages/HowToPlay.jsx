@@ -26,7 +26,7 @@ const HowToPlay = () => (
     </ul>
     <h2>Winning</h2>
     <p>
-      Guess right and you’ll see the country’s biome map. A new country appears every day at midnight UTC, the same
+      Guess right and you’ll see the country’s biome map. A new country appears every day at midnight US Eastern time, the same
       for everyone, and you can share your result without spoiling the answer.
     </p>
     <h2>Which countries can be the answer?</h2>

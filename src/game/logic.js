@@ -7,16 +7,30 @@ export const GUESS_LIMIT = 10;
 export const HARD_GUESS_LIMIT = 6;
 
 export const limitFor = (hard) => (hard ? HARD_GUESS_LIMIT : GUESS_LIMIT);
-// Puzzle #1 is this UTC date.
+// Puzzle #1 is this date.
 export const EPOCH = '2024-01-01';
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
 
-/** UTC calendar date as 'YYYY-MM-DD'. */
-export function dateKey(date = new Date()) {
+/**
+ * A Date's UTC calendar date as 'YYYY-MM-DD'. For arithmetic on date keys, which are treated as UTC midnights so
+ * every day is 24 hours long. For the current puzzle day use todayKey.
+ */
+export function dateKey(date) {
   const y = date.getUTCFullYear();
   const m = String(date.getUTCMonth() + 1).padStart(2, '0');
   const d = String(date.getUTCDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+const EASTERN = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
+/** The puzzle day as 'YYYY-MM-DD'. It changes at midnight US Eastern time, for everyone. */
+export function todayKey(now = new Date()) {
+  const p = Object.fromEntries(EASTERN.formatToParts(now).map(({ type, value }) => [type, value]));
+  return `${p.year}-${p.month}-${p.day}`;
 }
 
 /** 1-based puzzle number for a 'YYYY-MM-DD' key (EPOCH is #1). */
@@ -24,9 +38,11 @@ export function puzzleNumber(key) {
   return Math.round((Date.parse(`${key}T00:00:00Z`) - Date.parse(`${EPOCH}T00:00:00Z`)) / DAY_MS) + 1;
 }
 
-/** Milliseconds until the next UTC midnight. */
+/** Milliseconds until the next midnight Eastern time: 04:00 UTC in summer (EDT), 05:00 UTC in winter (EST). */
 export function msUntilNextPuzzle(now = new Date()) {
-  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  const tomorrow = Date.parse(`${todayKey(now)}T00:00:00Z`) + DAY_MS;
+  const summer = tomorrow + 4 * HOUR_MS;
+  const next = todayKey(new Date(summer)) === dateKey(new Date(tomorrow)) ? summer : tomorrow + 5 * HOUR_MS;
   return next - now.getTime();
 }
 

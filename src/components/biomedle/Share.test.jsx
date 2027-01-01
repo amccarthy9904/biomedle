@@ -2,12 +2,12 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Game from './Game';
-import { answerForDate, dateKey, saveGame } from '../../game/logic';
+import { answerForDate, todayKey, saveGame } from '../../game/logic';
 import { ANSWER_POOL } from '../../game/answerPool';
 
 // A phone whose browser could share files: the share must still be the text alone.
 test('sharing on a phone sends only the text', async () => {
-  const today = dateKey();
+  const today = todayKey();
   const answer = answerForDate(today, ANSWER_POOL);
   localStorage.setItem('biomedle:v2:seenHelp', '1');
   saveGame(localStorage, { date: today, answer, guesses: [answer], status: 'won' });

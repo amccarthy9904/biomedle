@@ -26,7 +26,7 @@ const HelpModal = ({ onClose }) => (
       </li>
     </ul>
     <p>
-      Guess right and you’ll see the country’s biome map. A new country appears every day at midnight UTC, the same
+      Guess right and you’ll see the country’s biome map. A new country appears every day at midnight US Eastern time, the same
       for everyone. Missed one? Replay past puzzles from the <Link to="/biomedle/archive">archive</Link>; they
       don’t count toward your streak.
     </p>

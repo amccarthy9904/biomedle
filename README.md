@@ -55,7 +55,9 @@ The output goes to `build/` (Vite `build.outDir`, kept so the Amplify artifact p
 
 The build also writes `build/version.json` with an id that is compiled into the bundle (`vite.config.js`). `src/update.js` compares the two when a player returns to the tab, when a new day's puzzle starts, and when a map fails to load twice, and reloads the page if a newer version is live.
 
-Saved data goes through `store` (`src/game/storage.js`), which falls back to memory when the browser blocks or fills `localStorage`. There is one saved daily game per mode, and every open tab follows it (`src/game/live.js`). A game with guesses carries over midnight UTC for one day and counts for its own date; if it is skipped or left longer, it moves to the archive as in progress.
+The puzzle changes at midnight US Eastern time for everyone (`todayKey` in `src/game/logic.js`), daylight saving included.
+
+Saved data goes through `store` (`src/game/storage.js`), which falls back to memory when the browser blocks or fills `localStorage`. There is one saved daily game per mode, and every open tab follows it (`src/game/live.js`). A game with guesses carries over midnight for one day and counts for its own date; if it is skipped or left longer, it moves to the archive as in progress.
 
 Ads and analytics never load on localhost or a bare IP address, so test runs don't use the live publisher ID: the dev server drops the AdSense tag from the page, and `npm run preview` blocks other sites' scripts.
 

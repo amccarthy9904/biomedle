@@ -25,6 +25,21 @@ test('midnight brings the new puzzle when nothing was guessed', async ({ page })
   await expect(carried(page)).toHaveCount(0);
 });
 
+for (const [season, now, left, before, after] of [
+  ['winter', '2027-01-05T00:30:00Z', /^04:(30|29)/, '#1100', '#1101'],
+  ['summer', '2027-07-05T00:30:00Z', /^03:(30|29)/, '#1281', '#1282'],
+]) {
+  test(`the puzzle changes at midnight Eastern, not UTC (${season})`, async ({ page }) => {
+    await page.clock.install({ time: new Date(now) });
+    await openScenario(page, 'day-change');
+    await expect(page.locator('.mystery__label')).toContainText(before);
+    await expect(page.getByTestId('countdown')).toHaveText(left);
+    await page.clock.fastForward('04:31:00');
+    await expect(page.locator('.mystery__label')).toContainText(after);
+    await expect(page.locator('.guess-list__empty')).toBeVisible();
+  });
+}
+
 test('finishing yesterday’s puzzle counts for yesterday, then offers today’s', async ({ page }) => {
   const a = await answers(page);
   await openScenario(page, 'carried-over');
