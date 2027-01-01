@@ -18,7 +18,7 @@ const MainBiomeLink = ({ biomes }) => {
   );
 };
 
-// Ticks once a second; when the UTC day turns over it calls onElapsed so the new puzzle loads.
+// Ticks once a second; when the puzzle day turns over it calls onElapsed so the new puzzle loads.
 const Countdown = ({ onElapsed }) => {
   const [ms, setMs] = useState(msUntilNextPuzzle());
   const [due, setDue] = useState(false);
@@ -56,7 +56,7 @@ const useMapSrc = (image, biomes, colorblind) => {
   return colorblind && recolored ? recolored : image;
 };
 
-const ResultPanel = ({ status, answerName, guessCount, limit, hard, image, imageError, answerBiomes, colorblind, onShare, onStats, archive, onRandomPast, onNextPuzzle }) => {
+const ResultPanel = ({ status, answerName, guessCount, limit, hard, image, imageError, answerBiomes, colorblind, onShare, onStats, archive, carried, onRandomPast, onNextPuzzle, onPlayToday }) => {
   const mapSrc = useMapSrc(image, answerBiomes, colorblind);
   const [copied, setCopied] = useState('');
   const won = status === 'won';
@@ -98,9 +98,15 @@ const ResultPanel = ({ status, answerName, guessCount, limit, hard, image, image
         </p>
       ) : (
         <>
-          <p className="result__next">
-            Next country in <Countdown onElapsed={onNextPuzzle} />
-          </p>
+          {carried ? (
+            <p className="result__next">
+              <button type="button" className="btn btn--primary" onClick={onPlayToday}>Play today’s puzzle</button>
+            </p>
+          ) : (
+            <p className="result__next">
+              Next country in <Countdown onElapsed={onNextPuzzle} />
+            </p>
+          )}
           <p className="result__next result__links">
             <Link to="/biomedle/archive">Previous puzzles</Link>
           </p>

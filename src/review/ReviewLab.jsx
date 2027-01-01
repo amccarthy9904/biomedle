@@ -12,16 +12,23 @@ import { LADDERS } from '../game/achievements';
 import { BIOME_INFO, biomeShort } from '../game/biomeInfo';
 import { biomeColor, biomeLabel } from '../game/biomes';
 
-// A full page load, so settings (read once at start-up) apply too.
+// A full page load, so settings (read once at start-up) apply too. Only once: StrictMode runs effects twice, and a
+// second navigation would abort the first.
+let opening = false;
+window.addEventListener('pageshow', () => { opening = false; }); // Back can restore this page as it was left
 const open = (id) => {
+  if (opening) return;
+  opening = true;
   const path = runScenario(id, localStorage);
   if (path) window.location.assign(path);
+  else opening = false;
 };
 
 const ReviewLab = () => {
   const [params] = useSearchParams();
   const auto = params.get('scenario');
   const [toast, setToast] = useState(null);
+  if (params.has('crash')) throw new Error('Review lab: crash on purpose');
   const c = reviewContext();
 
   useEffect(() => {

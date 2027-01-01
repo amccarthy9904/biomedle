@@ -1,7 +1,7 @@
 import {
   GUESS_LIMIT, dateKey, puzzleNumber, answerForDate, normalize, resolveGuess, suggest,
   similarity, areaHint, sizeDiff, sizeDiffText, newGame, applyGuess, emptyStats, recordResult, displayStreak,
-  shareText, scoreSquare, loadGame, saveGame, loadStats, saveStats, msUntilNextPuzzle,
+  shareText, scoreSquare, loadGame, saveGame, loadStats, saveStats, msUntilNextPuzzle, todayKey,
 } from './logic';
 import { COUNTRIES } from './countries';
 
@@ -45,10 +45,28 @@ describe('puzzleNumber', () => {
   });
 });
 
-describe('msUntilNextPuzzle', () => {
-  test('counts to next UTC midnight', () => {
-    expect(msUntilNextPuzzle(new Date(Date.UTC(2024, 0, 1, 23, 0, 0)))).toBe(3600000);
-    expect(msUntilNextPuzzle(new Date(Date.UTC(2024, 0, 1, 0, 0, 0)))).toBe(86400000);
+describe('the puzzle day changes at midnight Eastern', () => {
+  const H = 3600000;
+  test.each([
+    ['winter, a second before', '2027-01-05T04:59:59Z', '2027-01-04', 1000],
+    ['winter, at midnight', '2027-01-05T05:00:00Z', '2027-01-05', 24 * H],
+    ['winter, after UTC midnight', '2027-01-05T00:30:00Z', '2027-01-04', 4.5 * H],
+    ['summer, a second before', '2027-07-05T03:59:59Z', '2027-07-04', 1000],
+    ['summer, at midnight', '2027-07-05T04:00:00Z', '2027-07-05', 24 * H],
+    ['clocks go forward: 23-hour day', '2027-03-14T05:00:00Z', '2027-03-14', 23 * H],
+    ['clocks go back: 25-hour day', '2027-11-07T04:00:00Z', '2027-11-07', 25 * H],
+    ['new year', '2027-01-01T04:00:00Z', '2026-12-31', H],
+  ])('%s', (_, now, day, left) => {
+    expect(todayKey(new Date(now))).toBe(day);
+    expect(msUntilNextPuzzle(new Date(now))).toBe(left);
+  });
+  test('every hour for two years: the countdown lands exactly on the next day', () => {
+    for (let t = Date.parse('2027-01-01T00:30:00Z'); t < Date.parse('2029-01-01T00:00:00Z'); t += H) {
+      const next = t + msUntilNextPuzzle(new Date(t));
+      const day = todayKey(new Date(t));
+      expect(todayKey(new Date(next - 1))).toBe(day);
+      expect(puzzleNumber(todayKey(new Date(next)))).toBe(puzzleNumber(day) + 1);
+    }
   });
 });
 
@@ -123,6 +141,29 @@ describe('resolveGuess', () => {
     expect(resolveGuess('Narnia', COUNTRIES)).toBeNull();
     expect(resolveGuess('', COUNTRIES)).toBeNull();
     expect(resolveGuess('   !! ', COUNTRIES)).toBeNull();
+  });
+});
+
+describe('common country names', () => {
+  const name = (text) => COUNTRIES.find((c) => c.key === resolveGuess(text, COUNTRIES))?.name;
+  test.each([
+    ['UAE', 'United Arab Emirates'], ['PNG', 'Papua New Guinea'], ['nz', 'New Zealand'], ['CAR', 'Central African Republic'],
+    ['St Lucia', 'Saint Lucia'], ['St. Kitts', 'Saint Kitts and Nevis'], ['st kitts and nevis', 'Saint Kitts and Nevis'],
+    ['St Vincent', 'Saint Vincent and the Grenadines'], ['the Gambia', 'Gambia'], ['The Bahamas', 'Bahamas'],
+    ['the netherlands', 'Netherlands'], ['The Philippines', 'Philippines'],
+    ['democratic republic of congo', 'Democratic Republic of the Congo'], ['the republic of congo', 'Republic of the Congo'],
+    ['Congo', 'Republic of the Congo'],
+  ])('%s is %s, and the first suggestion', (text, expected) => {
+    expect(name(text)).toBe(expected);
+    expect(suggest(text, COUNTRIES)[0].name).toBe(expected);
+  });
+  test('every name and alias belongs to one country', () => {
+    for (const c of COUNTRIES) for (const n of [c.key, c.name, ...c.aliases]) expect([n, resolveGuess(n, COUNTRIES)]).toEqual([n, c.key]);
+  });
+  test('partly typed names still suggest', () => {
+    expect(suggest('st l', COUNTRIES)[0].name).toBe('Saint Lucia');
+    expect(suggest('the g', COUNTRIES).map((c) => c.name)).toContain('Gambia');
+    expect(suggest('the', COUNTRIES).length).toBeGreaterThan(0);
   });
 });
 

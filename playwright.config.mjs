@@ -10,6 +10,10 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5173',
     trace: 'retain-on-failure',
+    // Second lock, after vite.config.js: no test can reach Google's ad servers with the live publisher ID.
+    launchOptions: {
+      args: ['--host-resolver-rules=MAP *.googlesyndication.com ~NOTFOUND, MAP *.doubleclick.net ~NOTFOUND, MAP fundingchoicesmessages.google.com ~NOTFOUND'],
+    },
   },
   webServer: {
     command: 'npm run review',

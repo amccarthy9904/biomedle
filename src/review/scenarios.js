@@ -7,7 +7,7 @@
 import { ANSWER_POOL } from '../game/answerPool';
 import { COUNTRY_BY_KEY } from '../game/countries';
 import { CONTINENTS, CONTINENT_COUNTRIES, CONTINENT_OF } from '../game/continents';
-import { answerFor, dateKey, emptyStats } from '../game/logic';
+import { answerFor, dateKey, emptyStats, todayKey } from '../game/logic';
 import { lastArchiveDate } from '../game/archive';
 import { ACHIEVEMENTS_KEY, earnedIds, emptyProgress } from '../game/achievements';
 import { DEFAULT_SETTINGS, SETTINGS_KEY } from '../game/settings';
@@ -30,7 +30,7 @@ const shift = (key, days) => dateKey(new Date(Date.parse(`${key}T00:00:00Z`) + d
 export const countryName = (k) => COUNTRY_BY_KEY.get(k)?.name || k;
 
 /** Dates and answers the scenarios and the lab page use. */
-export function reviewContext(today = dateKey()) {
+export function reviewContext(today = todayKey()) {
   const yesterday = lastArchiveDate(today);
   const ctx = {
     today,
@@ -50,7 +50,8 @@ export function reviewContext(today = dateKey()) {
 
 // ---- helpers ----
 
-// Faults the review server acts out (reviewFaults in vite.config.js): new-version, map-fail-once, map-fail.
+// Faults the review server acts out (reviewFaults in vite.config.js): new-version, map-fail-once, map-fail,
+// storage-blocked, storage-full.
 const setFault = (name) => {
   document.cookie = `biomedle_review=${name}; path=/; max-age=${name ? 600 : 0}`;
 };
@@ -197,6 +198,81 @@ export const SCENARIOS = [
       setFault('map-fail');
     },
   },
+  {
+    id: 'carried-over',
+    group: 'Basics',
+    label: 'Past midnight, game unfinished',
+    about: 'Yesterday’s puzzle with 3 guesses stays open, with a bar saying a new one is out. Finish it: it counts for yesterday (streak 4 → 5) and the result offers today’s puzzle. “Skip to today’s” moves it to the archive as in progress.',
+    setup: (s, c) => {
+      reset(s);
+      const before = shift(c.yesterday, -1);
+      put(s, K.game, game(c.yesterday, c.yesterdayAnswer, c.wrong.slice(0, 3), 'playing'));
+      put(s, K.stats, statsWith({ played: 4, wins: 4, currentStreak: 4, maxStreak: 4, lastCompleted: before, lastWon: before, distribution: { 3: 4 } }));
+    },
+  },
+  {
+    id: 'day-change',
+    group: 'Basics',
+    label: 'Countdown to midnight Eastern',
+    about: 'Won today. “Next country in” counts down to midnight US Eastern time (9 PM Pacific), when the new puzzle opens by itself.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, game(c.today, c.answer, [c.answer], 'won'));
+      put(s, K.stats, statsWith({ played: 1, wins: 1, currentStreak: 1, maxStreak: 1, lastCompleted: c.today, lastWon: c.today, distribution: { 1: 1 } }));
+    },
+  },
+  {
+    id: 'two-tabs',
+    group: 'Basics',
+    label: 'Two tabs',
+    about: 'One guess made. Duplicate the tab, then guess in either one: the other follows, and a win counts once.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, game(c.today, c.answer, c.wrong.slice(0, 1), 'playing'));
+    },
+  },
+  {
+    id: 'country-names',
+    group: 'Basics',
+    label: 'Short country names',
+    about: 'These all work as guesses: UAE, PNG, NZ, CAR, St Lucia, St Kitts, St Vincent, The Gambia, Democratic Republic of Congo.',
+    setup: (s) => reset(s),
+  },
+
+  // Problems
+  {
+    id: 'bad-saves',
+    group: 'Problems',
+    label: 'Damaged saved data',
+    about: 'Saved game, stats and archive hold nonsense: today’s puzzle opens as new, and Statistics shows zeros.',
+    setup: (s, c) => {
+      reset(s);
+      put(s, K.game, { date: c.today, answer: c.answer, guesses: [null, 7], status: 'playing' });
+      put(s, K.stats, { played: 'many', wins: null, maxStreak: {}, lastWon: 'yesterday', distribution: null });
+      put(s, K.archive, { [c.yesterday]: { status: 'won' }, x: null });
+    },
+  },
+  {
+    id: 'storage-blocked',
+    group: 'Problems',
+    label: 'Storage blocked',
+    about: 'The browser refuses all access to saved data. The game still plays; nothing is remembered after a reload.',
+    setup: (s) => { reset(s); setFault('storage-blocked'); },
+  },
+  {
+    id: 'storage-full',
+    group: 'Problems',
+    label: 'Storage full',
+    about: 'Saving fails but reading works. The game still plays, and a win shows in Statistics until a reload.',
+    setup: (s) => { reset(s); setFault('storage-full'); },
+  },
+  {
+    id: 'app-error',
+    group: 'Problems',
+    label: 'Page error',
+    about: 'What players see if the page itself fails: a message and Reload instead of a blank page. Here it fails again each time; go back to leave.',
+    setup: (s) => { reset(s); return '/biomedle/demo?crash=1'; },
+  },
 
   // Statistics
   {
@@ -330,14 +406,14 @@ export const SCENARIOS = [
     id: 'hard-fresh',
     group: 'Hard mode',
     label: 'Hard mode, new day',
-    about: 'Hard mode on: black and pink, 6 pips, no area, its own country.',
+    about: 'Hard mode on: black and pink, 6 pips, its own country and its area.',
     setup: (s) => reset(s, { settings: { hardMode: true } }),
   },
   {
     id: 'hard-mid-game',
     group: 'Hard mode',
     label: 'Hard mode, 3 guesses',
-    about: 'Match scores only: no bigger/smaller hints and no size line in the animation.',
+    about: 'Match scores and bigger/smaller hints, and the size line in the animation, as in the normal game.',
     setup: (s, c) => {
       reset(s, { settings: { hardMode: true } });
       put(s, K.hardGame, game(c.today, c.hardAnswer, c.wrong.slice(0, 3), 'playing', true));
@@ -358,7 +434,7 @@ export const SCENARIOS = [
     id: 'hard-keep-colours',
     group: 'Hard mode',
     label: 'Hard mode, original colours',
-    about: 'Hard mode colour set to “Original colours”: the normal theme, still 6 guesses and no size hints.',
+    about: 'Hard mode colour set to “Original colours”: the normal theme, still 6 guesses.',
     setup: (s, c) => {
       reset(s, { settings: { hardMode: true, hardAccent: 'original' } });
       put(s, K.hardGame, game(c.today, c.hardAnswer, c.wrong.slice(0, 2), 'playing', true));

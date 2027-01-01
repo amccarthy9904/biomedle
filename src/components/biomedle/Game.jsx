@@ -21,11 +21,10 @@ import {
   answerFor,
   applyGuess,
   areaHint,
-  dateKey,
   displayStreak,
   limitFor,
-  loadGame,
   loadStats,
+  newerGame,
   puzzleNumber,
   recordResult,
   saveGame,
@@ -33,6 +32,7 @@ import {
   saveStats,
   shareText,
   similarity,
+  todayKey,
 } from '../../game/logic';
 import {
   archiveGames,
@@ -41,6 +41,8 @@ import {
   resolvePuzzleParam,
   saveArchiveGame,
 } from '../../game/archive';
+import { carriesOver, latestLiveGame, loadLiveGame, startToday } from '../../game/live';
+import { store } from '../../game/storage';
 import { prefersReducedMotion } from '../../game/sand';
 import { loadProgress, migrateProgress, recordGame, saveProgress, unlockNew } from '../../game/achievements';
 import './Game.css';
@@ -50,15 +52,15 @@ const SEEN_HELP_KEY = 'biomedle:v2:seenHelp';
 // Achievement progress, started from existing stats and archive games the first time. Hard mode is new, so
 // only normal-mode history needs carrying over.
 const initialProgress = () => {
-  const saved = loadProgress(localStorage);
+  const saved = loadProgress(store);
   if (saved) return saved;
   const p = migrateProgress({
-    stats: loadStats(localStorage),
-    archiveGames: archiveGames(localStorage),
-    liveGame: savedLiveGame(localStorage),
-    today: dateKey(),
+    stats: loadStats(store),
+    archiveGames: archiveGames(store),
+    liveGame: savedLiveGame(store),
+    today: todayKey(),
   });
-  saveProgress(localStorage, p);
+  saveProgress(store, p);
   return p;
 };
 
@@ -69,7 +71,7 @@ const Game = () => {
   const { settings } = useSettings();
   const hard = settings.hardMode;
   const param = params.get('date');
-  const { date, archive, message } = resolvePuzzleParam(param, dateKey());
+  const { date, archive, message } = resolvePuzzleParam(param, todayKey());
   return (
     <Puzzle
       key={`${hard ? 'hard' : 'normal'}:${archive ? date : 'live'}`}
@@ -81,18 +83,19 @@ const Game = () => {
 };
 
 const Puzzle = ({ archiveDate, notice, hard }) => {
-  const [today, setToday] = useState(() => dateKey());
+  const [today, setToday] = useState(() => todayKey());
   const isArchive = Boolean(archiveDate);
-  const puzzleDate = archiveDate || today;
   const mode = useMemo(() => ({ hard }), [hard]);
+  const [game, setGame] = useState(() => (isArchive
+    ? loadArchiveGame(store, archiveDate, answerFor(archiveDate, ANSWER_POOL, hard), mode)
+    : loadLiveGame(store, today, mode)));
+  const puzzleDate = game.date;
+  const carried = !isArchive && puzzleDate !== today; // yesterday's puzzle, still being played after midnight
   const limit = limitFor(hard);
   const answerKey = useMemo(() => answerFor(puzzleDate, ANSWER_POOL, hard), [puzzleDate, hard]);
   const answerName = COUNTRY_BY_KEY.get(answerKey)?.name || answerKey;
 
-  const [game, setGame] = useState(() => (isArchive
-    ? loadArchiveGame(localStorage, archiveDate, answerKey, mode)
-    : loadGame(localStorage, today, answerKey, mode)));
-  const [stats, setStats] = useState(() => loadStats(localStorage, mode));
+  const [stats, setStats] = useState(() => loadStats(store, mode));
   const [progress, setProgress] = useState(initialProgress);
   const [toasts, setToasts] = useState([]); // achievement ids waiting to pop up
   const [answer, setAnswer] = useState(null); // country data for today's answer
@@ -101,23 +104,59 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
   const [busy, setBusy] = useState(false);
   const [image, setImage] = useState(null);
   const [imageError, setImageError] = useState(false);
-  const [modal, setModal] = useState(() => (localStorage.getItem(SEEN_HELP_KEY) ? null : 'intro'));
+  const [modal, setModal] = useState(() => (store.getItem(SEEN_HELP_KEY) ? null : 'intro'));
   const { settings } = useSettings(); // also re-renders the game when the palette changes
   const [sandKey, setSandKey] = useState(null); // guess whose sand animation is playing
   const [newestKey, setNewestKey] = useState(null); // guess made this visit whose score stays highlighted
 
-  // Roll over to the new puzzle at UTC midnight if the tab stays open (live puzzle only).
-  const rollover = useCallback(() => {
-    const now = dateKey();
-    if (now === today) return;
-    setToday(now);
-    setGame(loadGame(localStorage, now, answerFor(now, ANSWER_POOL, hard), mode));
+  // Show a game; if it is a different day's puzzle, drop everything loaded for the old one.
+  const openGame = useCallback((next) => {
+    setToday(todayKey());
+    setGame(next);
+    if (next.date === puzzleDate) return;
     setAnswer(null);
     setGuessData({});
     setImage(null);
     setImageError(false);
+    setSandKey(null);
+    setNewestKey(null);
+  }, [puzzleDate]);
+
+  // The game as last saved by any tab: another one may have guessed, finished or moved on to today's puzzle.
+  const latest = useCallback(() => (isArchive
+    ? newerGame(game, loadArchiveGame(store, game.date, game.answer, mode))
+    : latestLiveGame(store, game, todayKey(), mode)), [game, isArchive, mode]);
+
+  const playToday = useCallback(() => openGame(startToday(store, latest(), todayKey(), mode)), [openGame, latest, mode]);
+
+  // Roll over to the new puzzle at midnight Eastern if the tab stays open (live puzzle only). A game with guesses
+  // stays until it is finished or the player skips it.
+  const rollover = useCallback(() => {
+    const now = todayKey();
+    if (now === today) return;
+    const current = latest();
+    if (carriesOver(current, now)) openGame(current);
+    else playToday();
     checkForUpdate(); // a tab open since an earlier day may be running an old version
-  }, [today, hard, mode]);
+  }, [today, latest, openGame, playToday]);
+
+  // Follow changes made in other tabs. Background tabs can miss the event, so also look on return.
+  useEffect(() => {
+    const sync = () => {
+      setStats(loadStats(store, mode));
+      setProgress((p) => loadProgress(store) || p);
+      const next = latest();
+      if (next !== game) openGame(next);
+    };
+    const onStorage = (e) => { if (e.key?.startsWith('biomedle:')) sync(); };
+    const onVisible = () => { if (document.visibilityState === 'visible') sync(); };
+    window.addEventListener('storage', onStorage);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [game, latest, mode, openGame]);
 
   useEffect(() => {
     if (isArchive) return undefined;
@@ -145,31 +184,29 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
   }, [game.guesses]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (isArchive) saveArchiveGame(localStorage, game, mode);
-    else saveGame(localStorage, game, mode);
+    if (isArchive) saveArchiveGame(store, game, mode);
+    else saveGame(store, game, mode);
   }, [game, isArchive, mode]);
 
   // Record finished games once (stats, then achievements), and fetch the map.
   useEffect(() => {
     if (game.status === 'playing') return undefined;
+    // Start from what is saved, not from this tab's copy: another tab may have recorded games since.
     // Archive plays never touch stats or streaks, but they do count toward achievements.
-    let s = stats;
+    let s = loadStats(store, mode);
     if (!isArchive) {
-      const next = recordResult(stats, game);
-      if (next !== stats) {
-        saveStats(localStorage, next, mode);
-        setStats(next);
-        s = next;
-      }
+      const next = recordResult(s, game);
+      if (next !== s) saveStats(store, next, mode);
+      s = next;
+      setStats(s);
     }
-    const counted = recordGame(progress, game, { archive: isArchive });
+    const savedProgress = loadProgress(store) || progress;
+    const counted = recordGame(savedProgress, game, { archive: isArchive });
     // Streak achievements go by the best streak in either mode.
-    const otherBest = loadStats(localStorage, { hard: !hard }).maxStreak;
-    const { progress: unlocked, fresh } = unlockNew(counted, Math.max(s.maxStreak, otherBest), dateKey());
-    if (unlocked !== progress) {
-      saveProgress(localStorage, unlocked);
-      setProgress(unlocked);
-    }
+    const otherBest = loadStats(store, { hard: !hard }).maxStreak;
+    const { progress: unlocked, fresh } = unlockNew(counted, Math.max(s.maxStreak, otherBest), todayKey());
+    if (unlocked !== savedProgress) saveProgress(store, unlocked);
+    setProgress(unlocked);
     if (fresh.length) setToasts((t) => [...t, ...fresh.filter((id) => !t.includes(id))]);
     if (image) return undefined;
     let live = true; // false once the puzzle changes, so a late map can't land on the next one
@@ -184,6 +221,9 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
 
   const onGuess = async (key) => {
     if (game.status !== 'playing' || busy) return;
+    const current = latest();
+    if (current !== game) openGame(current);
+    if (current.date !== game.date || current.status !== 'playing') return;
     setBusy(true);
     try {
       const d = await fetchCountryData(key);
@@ -193,7 +233,7 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
     } finally {
       setBusy(false);
     }
-    setGame((g) => applyGuess(g, key, answerKey, limit));
+    setGame((g) => (g.date === puzzleDate ? applyGuess(g, key, answerKey, limit) : g));
     setNewestKey(key);
     // Show how the score is worked out, unless the guess wins (the result takes over), the player
     // turned on quick mode, or motion is off.
@@ -211,7 +251,7 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
       pending: !d,
       data,
       score: data && answer ? similarity(data.biomes, answer.biomes) : 0,
-      area: data && answer && !hard ? areaHint(data.areaKm2, answer.areaKm2) : null,
+      area: data && answer ? areaHint(data.areaKm2, answer.areaKm2) : null,
     };
   });
 
@@ -228,7 +268,7 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
   const onShare = async () => {
     const text = shareText({
       ...shareOpts,
-      ...(isArchive ? { url: `https://www.9904.io/biomedle?date=${puzzleDate}` } : {}),
+      ...(isArchive || carried ? { url: `https://www.9904.io/biomedle?date=${puzzleDate}` } : {}),
     });
     try {
       if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
@@ -245,14 +285,14 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
   };
 
   const closeModal = useCallback(() => {
-    localStorage.setItem(SEEN_HELP_KEY, '1');
+    store.setItem(SEEN_HELP_KEY, '1');
     setModal(null);
   }, []);
 
   const done = game.status !== 'playing';
   const navigate = useNavigate();
   const randomPast = () => {
-    const d = randomArchiveDate(dateKey(), Math.random, archiveDate);
+    const d = randomArchiveDate(todayKey(), Math.random, archiveDate);
     if (d) navigate(`/biomedle?date=${d}`);
   };
   const remaining = limit - game.guesses.length;
@@ -267,11 +307,17 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
             <Link to="/biomedle" className="archive-bar__link">Back to today</Link>
           </p>
         )}
+        {carried && !done && (
+          <p className="archive-bar" data-testid="carried">
+            <span className="pill">Yesterday</span> {puzzleDate} · A new puzzle is out. This one still counts if you finish it.
+            <button type="button" className="linklike archive-bar__link" onClick={playToday}>Skip to today’s</button>
+          </p>
+        )}
         <section className="mystery card">
           <div className="mystery__head">
             <span className="mystery__label">Puzzle #{puzzleNumber(puzzleDate)}{isArchive ? ' (archive)' : ''}</span>
-            {answer && !hard && <span className="mystery__area">{formatArea(answer.areaKm2)}</span>}
-            {answer && hard && !isArchive && <span className="mystery__area pill pill--hard">Hard mode</span>}
+            {hard && !isArchive && <span className="pill pill--hard">Hard mode</span>}
+            {answer && <span className="mystery__area">{formatArea(answer.areaKm2)}</span>}
           </div>
           {answer ? (
             <BiomeChart biomes={answer.biomes} centerLabel="?" />
@@ -305,6 +351,8 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
               onShare={onShare}
               onStats={() => setModal('stats')}
               archive={isArchive}
+              carried={carried}
+              onPlayToday={playToday}
               onRandomPast={randomPast}
               onNextPuzzle={rollover}
             />
@@ -341,8 +389,8 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
           guessName={sandRow.name}
           guessBiomes={sandRow.data.biomes}
           answerBiomes={answer.biomes}
-          guessArea={hard ? null : sandRow.data.areaKm2}
-          answerArea={hard ? null : answer.areaKm2}
+          guessArea={sandRow.data.areaKm2}
+          answerArea={answer.areaKm2}
           score={sandRow.score}
           onClose={closeSand}
         />
@@ -357,7 +405,7 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
           stats={stats}
           progress={progress}
           hard={hard}
-          bestStreak={Math.max(stats.maxStreak, loadStats(localStorage, { hard: !hard }).maxStreak)}
+          bestStreak={Math.max(stats.maxStreak, loadStats(store, { hard: !hard }).maxStreak)}
           streak={displayStreak(stats, today)}
           lastGuessCount={game.status === 'won' ? game.guesses.length : null}
           onClose={closeModal}

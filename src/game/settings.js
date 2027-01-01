@@ -31,7 +31,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   colorblind: false,
   highContrast: false,
   quickMode: false, // skip the sand animation after a guess
-  hardMode: false, // play the hard daily puzzle: its own country, no size hints, 6 guesses
+  hardMode: false, // play the hard daily puzzle: its own country, 6 guesses
   hardAccent: 'desert', // hard mode theme: black with this biome's colour, or 'original' for the normal scheme
 });
 

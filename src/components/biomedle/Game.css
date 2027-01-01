@@ -246,7 +246,8 @@
 
 .mystery__head {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   align-items: baseline;
   margin-bottom: 12px;
 }
@@ -260,6 +261,7 @@
 }
 
 .mystery__area {
+  margin-left: auto;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1603,4 +1605,14 @@
 
 .setting.setting--accent {
   display: block;
+}
+
+/* Shown by ErrorBoundary instead of the whole app */
+.crash {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  width: min(420px, 100% - 32px);
+  margin: 15vh auto 0;
+  text-align: center;
 }

@@ -1,20 +1,14 @@
-// Archive mode and countdown helpers: pure, no React. Rollover is UTC midnight, same as logic.js.
-import { EPOCH, dateKey, newGame } from './logic';
+// Archive mode and countdown helpers: pure, no React. The day changes at midnight Eastern (todayKey in logic.js).
+import { EPOCH, dateKey, isSavedGame, isValidDateKey, newGame, newerGame } from './logic';
+
+export { isValidDateKey };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ARCHIVE_KEY = 'biomedle:v2:archive';
 const HARD_ARCHIVE_KEY = 'biomedle:v2:hard:archive';
 const archiveKey = (hard) => (hard ? HARD_ARCHIVE_KEY : ARCHIVE_KEY);
 
-/** True for a real calendar date written as YYYY-MM-DD (rejects 2024-02-30 etc.). */
-export function isValidDateKey(key) {
-  if (typeof key !== 'string' || !DATE_RE.test(key)) return false;
-  const t = Date.parse(`${key}T00:00:00Z`);
-  return !Number.isNaN(t) && dateKey(new Date(t)) === key;
-}
-
-/** Latest archive date: yesterday (UTC). Today's puzzle is the live game; future ones would leak answers. */
+/** Latest archive date: the day before today. Today's puzzle is the live game; future ones would leak answers. */
 export function lastArchiveDate(today) {
   return dateKey(new Date(Date.parse(`${today}T00:00:00Z`) - DAY_MS));
 }
@@ -76,23 +70,26 @@ function readAll(storage, hard = false) {
 /** Saved archive game for a date, or a new one if missing or played against a different answer. */
 export function loadArchiveGame(storage, date, answer, { hard = false } = {}) {
   const saved = readAll(storage, hard)[date];
-  if (saved && saved.date === date && Array.isArray(saved.guesses) && saved.status && saved.answer === answer) return saved;
+  if (isSavedGame(saved) && saved.date === date && saved.answer === answer) return saved;
   const game = newGame(date, answer);
   return hard ? { ...game, hard: true } : game;
 }
 
+/** Saves the game, unless the saved copy of the same puzzle is further along. */
 export function saveArchiveGame(storage, game, { hard = false } = {}) {
-  storage.setItem(archiveKey(hard), JSON.stringify({ ...readAll(storage, hard), [game.date]: game }));
+  const all = readAll(storage, hard);
+  if (isSavedGame(all[game.date]) && newerGame(game, all[game.date]) !== game) return;
+  storage.setItem(archiveKey(hard), JSON.stringify({ ...all, [game.date]: game }));
 }
 
 /** Every saved archive game, finished or not. */
 export function archiveGames(storage, { hard = false } = {}) {
-  return Object.values(readAll(storage, hard)).filter((g) => g && Array.isArray(g.guesses) && g.status);
+  return Object.values(readAll(storage, hard)).filter(isSavedGame);
 }
 
 /** { 'YYYY-MM-DD': 'won' | 'lost' | 'playing' } for the archive list. */
 export function archiveStatuses(storage, { hard = false } = {}) {
   const out = {};
-  for (const [d, g] of Object.entries(readAll(storage, hard))) if (g && g.status && (g.status !== 'playing' || g.guesses?.length)) out[d] = g.status;
+  for (const [d, g] of Object.entries(readAll(storage, hard))) if (isSavedGame(g) && (g.status !== 'playing' || g.guesses.length)) out[d] = g.status;
   return out;
 }

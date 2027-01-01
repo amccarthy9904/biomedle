@@ -2,21 +2,35 @@
 import seedrandom from 'seedrandom';
 
 export const GUESS_LIMIT = 10;
-// Hard mode is a second daily puzzle: its own country, fewer guesses, no size hints, and its own saved games
+// Hard mode is a second daily puzzle: its own country, fewer guesses, and its own saved games
 // and stats. Games played in it carry hard: true.
 export const HARD_GUESS_LIMIT = 6;
 
 export const limitFor = (hard) => (hard ? HARD_GUESS_LIMIT : GUESS_LIMIT);
-// Puzzle #1 is this UTC date.
+// Puzzle #1 is this date.
 export const EPOCH = '2024-01-01';
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
 
-/** UTC calendar date as 'YYYY-MM-DD'. */
-export function dateKey(date = new Date()) {
+/**
+ * A Date's UTC calendar date as 'YYYY-MM-DD'. For arithmetic on date keys, which are treated as UTC midnights so
+ * every day is 24 hours long. For the current puzzle day use todayKey.
+ */
+export function dateKey(date) {
   const y = date.getUTCFullYear();
   const m = String(date.getUTCMonth() + 1).padStart(2, '0');
   const d = String(date.getUTCDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+const EASTERN = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
+/** The puzzle day as 'YYYY-MM-DD'. It changes at midnight US Eastern time, for everyone. */
+export function todayKey(now = new Date()) {
+  const p = Object.fromEntries(EASTERN.formatToParts(now).map(({ type, value }) => [type, value]));
+  return `${p.year}-${p.month}-${p.day}`;
 }
 
 /** 1-based puzzle number for a 'YYYY-MM-DD' key (EPOCH is #1). */
@@ -24,9 +38,11 @@ export function puzzleNumber(key) {
   return Math.round((Date.parse(`${key}T00:00:00Z`) - Date.parse(`${EPOCH}T00:00:00Z`)) / DAY_MS) + 1;
 }
 
-/** Milliseconds until the next UTC midnight. */
+/** Milliseconds until the next midnight Eastern time: 04:00 UTC in summer (EDT), 05:00 UTC in winter (EST). */
 export function msUntilNextPuzzle(now = new Date()) {
-  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  const tomorrow = Date.parse(`${todayKey(now)}T00:00:00Z`) + DAY_MS;
+  const summer = tomorrow + 4 * HOUR_MS;
+  const next = todayKey(new Date(summer)) === dateKey(new Date(tomorrow)) ? summer : tomorrow + 5 * HOUR_MS;
   return next - now.getTime();
 }
 
@@ -73,6 +89,13 @@ export function hardAnswerForDate(key, pool) {
 /** The day's answer for a mode. */
 export const answerFor = (key, pool, hard = false) => (hard ? hardAnswerForDate(key, pool) : answerForDate(key, pool));
 
+/** True for a real calendar date written as YYYY-MM-DD (rejects 2024-02-30 etc.). */
+export function isValidDateKey(key) {
+  if (typeof key !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+  const t = Date.parse(`${key}T00:00:00Z`);
+  return !Number.isNaN(t) && dateKey(new Date(t)) === key;
+}
+
 /** Lowercase, strip accents and punctuation, collapse spaces. */
 export function normalize(text) {
   return text
@@ -84,10 +107,13 @@ export function normalize(text) {
     .trim();
 }
 
+/** normalize, minus a leading "the", with "st" written out: "The Gambia" -> "gambia", "St. Lucia" -> "saint lucia". */
+const canonical = (text) => normalize(text).replace(/^the /, '').replace(/\bst\b/g, 'saint');
+
 /** Resolve free text to a country key, matching names and aliases; null if none. */
 export function resolveGuess(text, countries) {
   // Compare without spaces so "cote d ivoire", "cote divoire" and "Côte d'Ivoire" all match.
-  const compact = (s) => normalize(s).replace(/ /g, '');
+  const compact = (s) => canonical(s).replace(/ /g, '');
   const q = compact(text);
   if (!q) return null;
   for (const c of countries) {
@@ -96,19 +122,20 @@ export function resolveGuess(text, countries) {
   return null;
 }
 
-/** Up to `limit` suggestions: prefix matches first, then substring matches. */
+/** Up to `limit` suggestions: whole-name matches first, then prefixes, then words, then substrings. */
 export function suggest(text, countries, limit = 6, exclude = []) {
-  const q = normalize(text);
+  const q = canonical(text);
   if (!q) return [];
   const skip = new Set(exclude);
   const scored = [];
   for (const c of countries) {
     if (skip.has(c.key)) continue;
-    const names = [c.name, ...c.aliases].map(normalize);
+    const names = [c.name, ...c.aliases].map(canonical);
     let score = -1;
-    if (names.some((n) => n.startsWith(q))) score = 0;
-    else if (names.some((n) => n.split(' ').some((w) => w.startsWith(q)))) score = 1;
-    else if (names.some((n) => n.includes(q))) score = 2;
+    if (names.includes(q)) score = 0;
+    else if (names.some((n) => n.startsWith(q))) score = 1;
+    else if (names.some((n) => n.split(' ').some((w) => w.startsWith(q)))) score = 2;
+    else if (names.some((n) => n.includes(q))) score = 3;
     if (score >= 0) scored.push([score, c]);
   }
   scored.sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name));
@@ -181,7 +208,7 @@ export function emptyStats() {
   return { played: 0, wins: 0, currentStreak: 0, maxStreak: 0, lastCompleted: null, lastWon: null, distribution: {} };
 }
 
-function previousDay(key) {
+export function previousDay(key) {
   return dateKey(new Date(Date.parse(`${key}T00:00:00Z`) - DAY_MS));
 }
 
@@ -245,7 +272,6 @@ function read(storage, key) {
   }
 }
 
-/** Today's saved game, or a fresh one if the saved game is from another day or unreadable. */
 /**
  * Today's saved game, or a new one. With `answer`, a saved game is kept only if it was played
  * against that answer (saves made before the answer was stored, or before the answer pool
@@ -253,25 +279,54 @@ function read(storage, key) {
  */
 export function loadGame(storage, today, answer, { hard = false } = {}) {
   storage.removeItem(LEGACY_KEY);
-  const saved = read(storage, gameKey(hard));
-  if (saved && saved.date === today && Array.isArray(saved.guesses) && saved.status
-      && (!answer || saved.answer === answer)) return saved;
+  const saved = savedLiveGame(storage, { hard });
+  if (saved && saved.date === today && (!answer || saved.answer === answer)) return saved;
   const game = newGame(today, answer);
   return hard ? { ...game, hard: true } : game;
+}
+
+const STATUSES = ['playing', 'won', 'lost'];
+
+/** Whether a stored value can be used as a saved game. */
+export function isSavedGame(g) {
+  return Boolean(g) && isValidDateKey(g.date) && STATUSES.includes(g.status)
+    && Array.isArray(g.guesses) && g.guesses.every((k) => typeof k === 'string');
 }
 
 /** The saved daily game as stored, or null (no clean-up, no new game). */
 export function savedLiveGame(storage, { hard = false } = {}) {
   const g = read(storage, gameKey(hard));
-  return g && Array.isArray(g.guesses) && g.status ? g : null;
+  return isSavedGame(g) ? g : null;
 }
 
+/** `game`, or `saved` if that is the same puzzle further along (another tab played it). */
+export function newerGame(game, saved) {
+  if (!saved || saved.date !== game.date || saved.answer !== game.answer || game.status !== 'playing') return game;
+  return saved.status !== 'playing' || saved.guesses.length > game.guesses.length ? saved : game;
+}
+
+/** Saves the game, unless the saved copy of the same puzzle is further along. */
 export function saveGame(storage, game, { hard = false } = {}) {
+  if (newerGame(game, savedLiveGame(storage, { hard })) !== game) return;
   storage.setItem(gameKey(hard), JSON.stringify(game));
 }
 
+/** Saved stats, with anything missing or malformed replaced by its empty value. */
 export function loadStats(storage, { hard = false } = {}) {
-  return { ...emptyStats(), ...(read(storage, statsKey(hard)) || {}) };
+  const raw = read(storage, statsKey(hard));
+  if (!raw || typeof raw !== 'object') return emptyStats();
+  const count = (v) => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
+  const date = (v) => (isValidDateKey(v) ? v : null);
+  const dist = raw.distribution && typeof raw.distribution === 'object' ? raw.distribution : {};
+  return {
+    played: count(raw.played),
+    wins: count(raw.wins),
+    currentStreak: count(raw.currentStreak),
+    maxStreak: count(raw.maxStreak),
+    lastCompleted: date(raw.lastCompleted),
+    lastWon: date(raw.lastWon),
+    distribution: Object.fromEntries(Object.entries(dist).filter(([k, v]) => /^\d+$/.test(k) && count(v) > 0)),
+  };
 }
 
 export function saveStats(storage, stats, { hard = false } = {}) {

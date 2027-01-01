@@ -32,7 +32,7 @@ const Intro = ({ archive }) => (
       <p>
         {archive
           ? 'Missed a day? Replay any past puzzle, or pick a random one. Archive games don’t count toward your stats or streak.'
-          : 'Everyone gets the same country, and a new puzzle starts at midnight UTC. Share your result without spoiling the answer, and keep your streak going.'}
+          : 'Everyone gets the same country, and a new puzzle starts at midnight US Eastern time. Share your result without spoiling the answer, and keep your streak going.'}
       </p>
       <p className="small">
         <Link to="/how-to-play">How to play</Link> · <Link to={archive ? GAME_PATH : ARCHIVE_PATH}>{archive ? 'Today’s puzzle' : 'Previous puzzles'}</Link> · <Link to="/about">About</Link>
