@@ -1,6 +1,7 @@
-import { renderPages } from './prerender';
+import { readFileSync } from 'node:fs';
+import { renderNotFound, renderPages } from './prerender';
 import { PAGES } from './routes';
-import { pageHtml, sitemap } from '../scripts/prerender.mjs';
+import { notFoundHtml, pageHtml, sitemap } from '../scripts/prerender.mjs';
 
 const TEMPLATE = `<!DOCTYPE html><html><head>
     <meta
@@ -48,4 +49,30 @@ test('sitemap lists every page with its full URL', () => {
   expect(xml).toContain('<loc>https://www.9904.io/biomedle</loc>');
   expect(xml).toContain('<loc>https://www.9904.io/about</loc>');
   expect(xml.match(/<lastmod>2026-12-29<\/lastmod>/g)).toHaveLength(2);
+});
+
+test('the 404 page is not for search engines and has no canonical link', () => {
+  const html = notFoundHtml(TEMPLATE, renderNotFound());
+  expect(html).toContain('<title>Page not found | Biomedle</title>');
+  expect(html).toContain('<meta name="robots" content="noindex" />');
+  expect(html).not.toContain('canonical');
+  expect(html).toContain('There is no page at this address');
+});
+
+test('Amplify has rules for every page and old address, then the 404 page', () => {
+  const rules = JSON.parse(readFileSync('hosting/amplify-rules.json', 'utf8'));
+  const target = (source) => rules.find((r) => r.source === source && r.status === '200')?.target;
+  for (const { path } of PAGES) {
+    expect(target(path)).toBe(`${path}/index.html`);
+    expect(target(`${path}/`)).toBe(`${path}/index.html`);
+  }
+  for (const path of ['/game', '/game/archive', '/gamestart']) expect(target(path)).toBe('/index.html');
+  expect(rules.at(-1)).toEqual({ source: '/<*>', target: '/404.html', status: '404' });
+  expect(rules.filter((r) => r.source.includes('<'))).toHaveLength(1);
+});
+
+test('About names the licences of the data it uses', () => {
+  const { html } = renderPages().find((p) => p.path === '/about');
+  expect(html).toContain('ESA WorldCover');
+  expect(html.match(/creativecommons\.org\/licenses\/by\/4\.0/g)).toHaveLength(2);
 });

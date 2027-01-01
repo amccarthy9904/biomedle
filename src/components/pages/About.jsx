@@ -19,11 +19,20 @@ const About = () => (
     <ul>
       <li>
         <strong>Biomes:</strong> RESOLVE Ecoregions 2017 (Dinerstein et al., 2017, “An Ecoregion-Based Approach to
-        Protecting Half the Terrestrial Realm”, BioScience 67(6)). Biome shares are computed per country.
+        Protecting Half the Terrestrial Realm”, BioScience 67(6)), from{' '}
+        <a href="https://ecoregions.appspot.com/">ecoregions.appspot.com</a>, licensed under{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We compute each country’s biome shares from
+        it and redraw it as maps, with the corrections described below.
       </li>
       <li>
         <strong>Country boundaries:</strong> FAO Global Administrative Unit Layers (GAUL) 2015 and the US Department
         of State Large Scale International Boundaries (LSIB) 2017.
+      </li>
+      <li>
+        <strong>Land cover, used to check and correct mangroves:</strong>{' '}
+        <a href="https://esa-worldcover.org/">ESA WorldCover</a> 2021, licensed under{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. © ESA WorldCover project. Contains modified
+        Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium.
       </li>
       <li>
         <strong>Processing and maps:</strong> Google Earth Engine.
@@ -47,9 +56,9 @@ const About = () => (
     <p>
       The biome map shows the main natural biome of each region, so smaller or patchy habitats can be missing. For
       example, the Philippines and Australia have mangroves, and Norway and Switzerland have glaciers, but the map
-      shows none there. We made one correction: the source map covers most of Saint Kitts and Nevis, and about a third of
-      Saint Vincent and the Grenadines, with mangroves that satellite images don’t show, so those areas use the nearest
-      other biome instead.
+      shows none there. We corrected the source map for a few small countries where other evidence clearly disagrees with
+      it. For example, it covers most of Saint Kitts and Nevis with mangroves that satellite images don’t show, so those
+      areas use the nearest other biome instead.
     </p>
     <h2>Your data</h2>
     <p>

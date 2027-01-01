@@ -287,6 +287,34 @@ export const SCENARIOS = [
     about: 'What players see if the page itself fails: a message and Reload instead of a blank page. Here it fails again each time; go back to leave.',
     setup: (s) => { reset(s); return '/biomedle/demo?crash=1'; },
   },
+  {
+    id: 'not-found',
+    group: 'Problems',
+    label: 'Unknown address',
+    about: '/does-not-exist: “Page not found” with links, instead of silently opening the game. The live site also answers with status 404; npm run preview shows that.',
+    setup: (s) => { reset(s); return '/does-not-exist'; },
+  },
+  {
+    id: 'not-found-biome',
+    group: 'Problems',
+    label: 'Unknown biome',
+    about: '/biomes/foo: the same page.',
+    setup: (s) => { reset(s); return '/biomes/foo'; },
+  },
+  {
+    id: 'old-address',
+    group: 'Problems',
+    label: 'Amplify’s own address',
+    about: 'Opens yesterday’s puzzle at main.d1rbj0a51lsgkl.localhost, which stands in for main.d1rbj0a51lsgkl.amplifyapp.com. It moves to the main address and keeps the page and date.',
+    setup: (s, c) => { reset(s); return `http://main.d1rbj0a51lsgkl.localhost:${window.location.port}/biomedle?date=${c.yesterday}`; },
+  },
+  {
+    id: 'csp',
+    group: 'Problems',
+    label: 'Content security policy',
+    about: 'Tries to add a plugin and a <base> tag pointing at another site, as injected code might: both are blocked.',
+    setup: (s) => { reset(s); return '/biomedle/demo?csp=1'; },
+  },
 
   // Statistics
   {
@@ -593,7 +621,7 @@ export const SCENARIOS = [
     },
   },
   { id: 'page-how-to-play', group: 'Pages', label: 'How to play', about: '', setup: (s) => { reset(s); return '/how-to-play'; } },
-  { id: 'page-about', group: 'Pages', label: 'About', about: '', setup: (s) => { reset(s); return '/about'; } },
+  { id: 'page-about', group: 'Pages', label: 'About', about: 'Data credits: RESOLVE and ESA WorldCover with their CC BY 4.0 licences, and the note on corrections.', setup: (s) => { reset(s); return '/about'; } },
   { id: 'page-privacy', group: 'Pages', label: 'Privacy', about: 'Includes Google’s required sentence on third-party ad cookies and prior visits (Advertising section).', setup: (s) => { reset(s); return '/privacy'; } },
   { id: 'page-contact', group: 'Pages', label: 'Contact', about: '', setup: (s) => { reset(s); return '/contact'; } },
 ];

@@ -1,3 +1,5 @@
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -22,6 +24,38 @@ const storageFaults = () => {
   if (fault === 'storage-blocked') Object.defineProperty(window, 'localStorage', { get: refuse('SecurityError') });
   if (fault === 'storage-full') Storage.prototype.setItem = refuse('QuotaExceededError');
 };
+// The enforced Content-Security-Policy from customHttp.yml, so local pages run under the same one as the live site.
+const enforcedCsp = () => {
+  const csp = /key: 'Content-Security-Policy'\s+value: "([^"]+)"/.exec(readFileSync('customHttp.yml', 'utf8'))?.[1];
+  if (!csp) throw new Error('customHttp.yml: no enforced Content-Security-Policy');
+  return csp;
+};
+
+// npm run preview answers page addresses the way Amplify does (hosting/amplify-rules.json), real 404s included.
+const amplifyRules = () => ({
+  name: 'biomedle-amplify-rules',
+  configurePreviewServer(server) {
+    const rules = JSON.parse(readFileSync('hosting/amplify-rules.json', 'utf8'));
+    const isFile = (path) => existsSync(join('build', path)) && statSync(join('build', path)).isFile();
+    server.middlewares.use((req, res, next) => {
+      const [path, query] = req.url.split('?');
+      const rule = rules.find((r) => r.source === path);
+      const search = query ? `?${query}` : '';
+      if (rule?.status === '301') {
+        res.writeHead(301, { Location: rule.target + search });
+        res.end();
+      } else if (rule) {
+        req.url = rule.target + search;
+        next();
+      } else if (isFile(decodeURI(path))) next();
+      else {
+        res.writeHead(404, { 'Content-Type': 'text/html' });
+        res.end(readFileSync(join('build', rules.at(-1).target)));
+      }
+    });
+  },
+});
+
 const reviewFaults = () => ({
   name: 'biomedle-review-faults',
   apply: 'serve',
@@ -33,7 +67,16 @@ const reviewFaults = () => ({
     },
   },
   configureServer(server) {
+    const csp = enforcedCsp();
     server.middlewares.use((req, res, next) => {
+      res.setHeader('Content-Security-Policy', csp);
+      if (req.url === '/host-redirect.js') { // main.d1rbj0a51lsgkl.localhost stands in for Amplify's own address
+        res.setHeader('Content-Type', 'text/javascript');
+        res.end(readFileSync('public/host-redirect.js', 'utf8')
+          .replace('.amplifyapp.com', '.localhost')
+          .replace('https://www.9904.io', `http://localhost:${server.config.server.port}`));
+        return;
+      }
       const fault = /(?:^|;\s*)biomedle_review=([\w-]+)/.exec(req.headers.cookie || '')?.[1];
       if (req.url.split('?')[0] === '/version.json') {
         res.setHeader('Content-Type', 'application/json');
@@ -51,7 +94,7 @@ const reviewFaults = () => ({
 const BUILD_ID = Date.now().toString(36);
 
 export default defineConfig(({ command, isSsrBuild }) => ({
-  plugins: [react(), reviewFaults(), !isSsrBuild && versionFile(BUILD_ID)],
+  plugins: [react(), reviewFaults(), amplifyRules(), !isSsrBuild && versionFile(BUILD_ID)],
   define: { __BUILD_ID__: JSON.stringify(command === 'build' ? BUILD_ID : 'dev') },
   server: {
     port: 3000,
@@ -60,7 +103,7 @@ export default defineConfig(({ command, isSsrBuild }) => ({
     proxy: { '/__img': { target: 'https://d1ff8d0pbal9ws.cloudfront.net', changeOrigin: true, rewrite: (p) => p.replace(/^\/__img/, '') } },
   },
   // npm run preview serves the real index.html, ad tag included: let only our own scripts run.
-  preview: { headers: { 'Content-Security-Policy': "script-src 'self'" } },
+  preview: { headers: { 'Content-Security-Policy': `script-src 'self'; ${enforcedCsp()}` } },
   // The SSR build of src/prerender.jsx only needs its module, not a second copy of public/.
   build: { outDir: 'build', copyPublicDir: !isSsrBuild },
   test: {
