@@ -251,7 +251,7 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
       pending: !d,
       data,
       score: data && answer ? similarity(data.biomes, answer.biomes) : 0,
-      area: data && answer && !hard ? areaHint(data.areaKm2, answer.areaKm2) : null,
+      area: data && answer ? areaHint(data.areaKm2, answer.areaKm2) : null,
     };
   });
 
@@ -316,8 +316,8 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
         <section className="mystery card">
           <div className="mystery__head">
             <span className="mystery__label">Puzzle #{puzzleNumber(puzzleDate)}{isArchive ? ' (archive)' : ''}</span>
-            {answer && !hard && <span className="mystery__area">{formatArea(answer.areaKm2)}</span>}
-            {answer && hard && !isArchive && <span className="mystery__area pill pill--hard">Hard mode</span>}
+            {hard && !isArchive && <span className="pill pill--hard">Hard mode</span>}
+            {answer && <span className="mystery__area">{formatArea(answer.areaKm2)}</span>}
           </div>
           {answer ? (
             <BiomeChart biomes={answer.biomes} centerLabel="?" />
@@ -389,8 +389,8 @@ const Puzzle = ({ archiveDate, notice, hard }) => {
           guessName={sandRow.name}
           guessBiomes={sandRow.data.biomes}
           answerBiomes={answer.biomes}
-          guessArea={hard ? null : sandRow.data.areaKm2}
-          answerArea={hard ? null : answer.areaKm2}
+          guessArea={sandRow.data.areaKm2}
+          answerArea={answer.areaKm2}
           score={sandRow.score}
           onClose={closeSand}
         />

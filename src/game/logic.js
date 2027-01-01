@@ -2,7 +2,7 @@
 import seedrandom from 'seedrandom';
 
 export const GUESS_LIMIT = 10;
-// Hard mode is a second daily puzzle: its own country, fewer guesses, no size hints, and its own saved games
+// Hard mode is a second daily puzzle: its own country, fewer guesses, and its own saved games
 // and stats. Games played in it carry hard: true.
 export const HARD_GUESS_LIMIT = 6;
 

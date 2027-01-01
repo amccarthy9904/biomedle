@@ -406,14 +406,14 @@ export const SCENARIOS = [
     id: 'hard-fresh',
     group: 'Hard mode',
     label: 'Hard mode, new day',
-    about: 'Hard mode on: black and pink, 6 pips, no area, its own country.',
+    about: 'Hard mode on: black and pink, 6 pips, its own country and its area.',
     setup: (s) => reset(s, { settings: { hardMode: true } }),
   },
   {
     id: 'hard-mid-game',
     group: 'Hard mode',
     label: 'Hard mode, 3 guesses',
-    about: 'Match scores only: no bigger/smaller hints and no size line in the animation.',
+    about: 'Match scores and bigger/smaller hints, and the size line in the animation, as in the normal game.',
     setup: (s, c) => {
       reset(s, { settings: { hardMode: true } });
       put(s, K.hardGame, game(c.today, c.hardAnswer, c.wrong.slice(0, 3), 'playing', true));
@@ -434,7 +434,7 @@ export const SCENARIOS = [
     id: 'hard-keep-colours',
     group: 'Hard mode',
     label: 'Hard mode, original colours',
-    about: 'Hard mode colour set to “Original colours”: the normal theme, still 6 guesses and no size hints.',
+    about: 'Hard mode colour set to “Original colours”: the normal theme, still 6 guesses.',
     setup: (s, c) => {
       reset(s, { settings: { hardMode: true, hardAccent: 'original' } });
       put(s, K.hardGame, game(c.today, c.hardAnswer, c.wrong.slice(0, 2), 'playing', true));

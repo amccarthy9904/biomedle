@@ -4,7 +4,7 @@ import { answers, closeSand, guess, openScenario, openSettings, openStats } from
 const accent = (page) => page.evaluate(() => getComputedStyle(document.querySelector('.bm')).getPropertyValue('--hard-accent').trim());
 const hardAttr = (page) => page.evaluate(() => document.documentElement.dataset.hard);
 
-test('hard mode: own country, black and pink, 6 guesses, no area', async ({ page }) => {
+test('hard mode: own country, black and pink, 6 guesses, area shown', async ({ page }) => {
   const a = await answers(page);
   expect(a.hardAnswer).not.toBe(a.answer);
   await openScenario(page, 'hard-fresh');
@@ -12,19 +12,19 @@ test('hard mode: own country, black and pink, 6 guesses, no area', async ({ page
   expect(await accent(page)).toBe('#fa647f');
   await expect(page.locator('.pips span')).toHaveCount(6);
   await expect(page.locator('.pill--hard')).toBeVisible();
-  await expect(page.locator('.mystery__area:not(.pill--hard)')).toHaveCount(0);
+  await expect(page.locator('.mystery__area')).toHaveText(/km²/);
   const bg = await page.evaluate(() => getComputedStyle(document.querySelector('.bm')).backgroundColor);
   expect(bg).toBe('rgb(0, 0, 0)');
 });
 
-test('hard mode: no size hints on rows or in the animation', async ({ page }) => {
+test('hard mode: size hints on rows and in the animation', async ({ page }) => {
   await openScenario(page, 'hard-mid-game');
   await expect(page.locator('.guess-row')).toHaveCount(3);
-  await expect(page.locator('.guess-row .pill--icon')).toHaveCount(0);
+  await expect(page.locator('.guess-row .pill--icon')).toHaveCount(3);
   await guess(page, 'Mongolia');
   await page.keyboard.press('Space');
   await expect(page.locator('.sand__score')).toBeVisible();
-  await expect(page.locator('.sand__size')).toHaveCount(0);
+  await expect(page.locator('.sand__size')).toBeVisible();
   await closeSand(page);
 });
 

@@ -62,7 +62,7 @@ const SettingsModal = ({ onClose }) => {
       <Toggle
         id="setting-hard"
         label="Hard mode"
-        hint="A different country each day, no size hints, and 6 guesses instead of 10"
+        hint="A different country each day, and 6 guesses instead of 10"
         checked={settings.hardMode}
         onChange={(v) => update({ hardMode: v })}
       />

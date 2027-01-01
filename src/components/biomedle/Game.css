@@ -246,7 +246,8 @@
 
 .mystery__head {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   align-items: baseline;
   margin-bottom: 12px;
 }
@@ -260,6 +261,7 @@
 }
 
 .mystery__area {
+  margin-left: auto;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
