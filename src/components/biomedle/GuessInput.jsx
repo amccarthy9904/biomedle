@@ -7,6 +7,7 @@ const GuessInput = ({ onGuess, guessed, disabled, busy, waitingText = 'Loading t
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [picked, setPicked] = useState(false); // moved to a suggestion with the arrow keys
   const [error, setError] = useState('');
   const inputRef = useRef(null);
 
@@ -34,28 +35,38 @@ const GuessInput = ({ onGuess, guessed, disabled, busy, waitingText = 'Loading t
     }
     setText('');
     setOpen(false);
+    setPicked(false);
     setError('');
     onGuess(key);
     inputRef.current?.focus();
+  };
+
+  // Enter and the Guess button do the same: an exact name, else the highlighted suggestion. One picked with the
+  // arrow keys still counts after the list closes (Tab to the button).
+  const submitTyped = () => {
+    const exact = resolveGuess(text, COUNTRIES);
+    const highlighted = (open || picked) && suggestions[active];
+    if (exact) submit(exact);
+    else if (highlighted) submit(highlighted.key);
+    else submit(suggestions.length === 1 ? suggestions[0].key : null);
   };
 
   const onKeyDown = (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setOpen(true);
-      setActive((i) => Math.min(i + 1, suggestions.length - 1));
+      setPicked(true);
+      setActive((i) => Math.max(0, Math.min(i + 1, suggestions.length - 1)));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
+      setPicked(true);
       setActive((i) => Math.max(i - 1, 0));
     } else if (e.key === 'Escape') {
       setOpen(false);
+      setPicked(false);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (busy) return;
-      const exact = resolveGuess(text, COUNTRIES);
-      if (exact) submit(exact);
-      else if (open && suggestions[active]) submit(suggestions[active].key);
-      else submit(null);
+      if (!busy) submitTyped();
     }
   };
 
@@ -83,6 +94,7 @@ const GuessInput = ({ onGuess, guessed, disabled, busy, waitingText = 'Loading t
               setText(e.target.value);
               setOpen(true);
               setActive(0);
+              setPicked(false);
               setError('');
             }}
             onFocus={() => setOpen(true)}
@@ -115,10 +127,8 @@ const GuessInput = ({ onGuess, guessed, disabled, busy, waitingText = 'Loading t
           type="button"
           className="btn btn--primary"
           disabled={disabled || busy}
-          onClick={() => {
-            const exact = resolveGuess(text, COUNTRIES);
-            submit(exact || (suggestions.length === 1 ? suggestions[0].key : null));
-          }}
+          onMouseDown={(e) => e.preventDefault()} // keep focus in the field, so the list stays open until the click
+          onClick={submitTyped}
         >
           {busy ? 'Checking…' : 'Guess'}
         </button>

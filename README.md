@@ -34,7 +34,7 @@ npm run test:e2e     # Playwright, phone and desktop
 
 The review lab is a page on the development server that lists scenarios from `src/review/scenarios.js`: a first visit, a game in progress, won and lost games, the archive, every appearance setting, hard mode, achievements, and the info pages. **Open** replaces the browser's saved Biomedle data with the scenario's and loads its page, so any state can be checked without playing to it. It also shows today's answers. `/biomedle/demo?scenario=<id>` opens a scenario directly.
 
-`npm run test:e2e` runs the Playwright tests in `e2e/` against the review lab; each test opens a scenario. It starts the review server, or reuses one already running on port 5173. Run `npx playwright install chromium` once on a new machine.
+`npm run test:e2e` runs the Playwright tests in `e2e/` against the review lab; each test opens a scenario. It starts the review server, or reuses one already running on port 5173 (set `REVIEW_PORT` to use another port, for example for a second copy of the repo). Run `npx playwright install chromium` once on a new machine.
 
 The review server loads map images through a same-origin proxy (`/__img` in `vite.config.js`, set by `.env.review`), so the guess animation works locally.
 

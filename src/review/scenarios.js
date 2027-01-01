@@ -238,6 +238,20 @@ export const SCENARIOS = [
     about: 'These all work as guesses: UAE, PNG, NZ, CAR, St Lucia, St Kitts, St Vincent, The Gambia, Democratic Republic of Congo.',
     setup: (s) => reset(s),
   },
+  {
+    id: 'guess-button',
+    group: 'Basics',
+    label: 'Guess button takes the highlighted country',
+    about: 'Type “united”, press the down arrow to another country, then click Guess: the highlighted country is guessed, the same as Enter.',
+    setup: (s) => reset(s, { settings: { quickMode: true } }),
+  },
+  {
+    id: 'dialog-focus',
+    group: 'Basics',
+    label: 'Keyboard stays in dialogs',
+    about: 'Open Settings and keep pressing Tab, or Shift+Tab: focus goes round inside the dialog and never reaches the page behind. Escape closes it and returns to the Settings button.',
+    setup: (s) => reset(s),
+  },
 
   // Problems
   {
