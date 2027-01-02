@@ -40,7 +40,7 @@ const Privacy = () => (
     <p>
       Biomedle may show ads served by Google AdSense. Google and its partners may use cookies and similar
       technologies, and may collect information such as your IP address, browser and device details, and the pages
-      you view, to deliver and measure ads, to prevent fraud, and, where you allow it, to personalise ads based on
+      you view, to deliver and measure ads, to prevent fraud, and, where you allow it, to personalize ads based on
       your interests. Ads are shown only when the site has been enabled for AdSense.
     </p>
     <p>
@@ -59,23 +59,23 @@ const Privacy = () => (
     <h2>Visitors in the EEA, UK and Switzerland</h2>
     <p>
       If you are in the European Economic Area, the United Kingdom or Switzerland, ad-related storage and
-      personalisation are off by default (Google Consent Mode). A consent message, provided through Google’s
+      personalization are off by default (Google Consent Mode). A consent message, provided through Google’s
       certified consent management platform, asks for your choice, and you can change it later using the privacy
-      settings option that Google provides on the site, where available. Without your consent, only non-personalised
+      settings option that Google provides on the site, where available. Without your consent, only non-personalized
       ads may be shown.
     </p>
 
     <h2>Your choices and how to opt out</h2>
     <ul>
       <li>
-        Manage personalised advertising from Google at{' '}
+        Manage personalized advertising from Google at{' '}
         <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">
           adssettings.google.com
         </a>
         .
       </li>
       <li>
-        Opt out of personalised ads from many other providers at{' '}
+        Opt out of personalized ads from many other providers at{' '}
         <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">
           aboutads.info/choices
         </a>{' '}

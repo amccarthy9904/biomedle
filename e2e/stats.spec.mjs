@@ -19,8 +19,8 @@ test('a missed day resets the streak but keeps the best', async ({ page }) => {
 /** Contrast of the statistics bars, as the browser paints them. */
 const barContrast = (page) => page.evaluate(() => {
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  const lum = (colour) => {
-    ctx.fillStyle = colour;
+  const lum = (color) => {
+    ctx.fillStyle = color;
     ctx.fillRect(0, 0, 1, 1);
     const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3), (v) => v / 255)
       .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));

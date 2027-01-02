@@ -1,5 +1,5 @@
 // Photo and short description for each RESOLVE biome, shown when a donut slice is hovered or tapped.
-// Photos are public domain or CC0 from Wikimedia Commons (licence checked per file on 2026-12-29),
+// Photos are public domain or CC0 from Wikimedia Commons (license checked per file on 2026-12-29),
 // cropped to 16:9 and stored in photos/biomes in four sizes: <img>.webp (640x360) and <img>-960, -1280 and -1600.webp.
 // The site loads them from S3 (README "Biome photos"). Credits are listed on the About page.
 import { IMAGE_BASE } from './api';

@@ -1,8 +1,8 @@
-// Repaint a biome map image in the current (colourblind) palette. Needs the image loaded with
+// Repaint a biome map image in the current (colorblind) palette. Needs the image loaded with
 // crossOrigin="anonymous" from a host that sends a CORS header, or getImageData throws.
 import { paletteFor, recolorPixels } from './sand';
 
-/** A canvas w×h holding the image recoloured to the biomes' current-palette colours. */
+/** A canvas w×h holding the image recolored to the biomes' current-palette colors. */
 export function recolorImageToCanvas(img, w, h, biomes) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -25,7 +25,7 @@ export const loadCorsImage = (url) => new Promise((resolve, reject) => {
 });
 
 /**
- * Object URL of the map at `url` recoloured for `biomes`, at most maxSide pixels on its long side.
+ * Object URL of the map at `url` recolored for `biomes`, at most maxSide pixels on its long side.
  * Rejects if the image can't be loaded or read.
  */
 export async function recoloredMapUrl(url, biomes, maxSide = 1200) {
@@ -33,6 +33,6 @@ export async function recoloredMapUrl(url, biomes, maxSide = 1200) {
   const s = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
   const canvas = recolorImageToCanvas(img, Math.round(img.naturalWidth * s), Math.round(img.naturalHeight * s), biomes);
   const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
-  if (!blob) throw new Error('could not encode recoloured map');
+  if (!blob) throw new Error('could not encode recolored map');
   return URL.createObjectURL(blob);
 }

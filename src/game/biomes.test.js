@@ -32,8 +32,8 @@ describe('theme palettes', () => {
 
   test.each([
     ['dark theme', BIOME_COLORS_DARK],
-    ['colourblind', BIOME_COLORS_CB],
-  ])('%s colours have a contrast of at least 3 on every dark background', (_, palette) => {
+    ['colorblind', BIOME_COLORS_CB],
+  ])('%s colors have a contrast of at least 3 on every dark background', (_, palette) => {
     const lum = (hex) => {
       const [r, g, b] = [1, 3, 5].map((i) => {
         const v = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -50,7 +50,7 @@ describe('theme palettes', () => {
     }
   });
 
-  test('dark theme draws lighter greens, light theme the map colour', () => {
+  test('dark theme draws lighter greens, light theme the map color', () => {
     setPalette({ theme: 'dark' });
     expect(biomeColor(RAINFOREST)).toBe('#6E8120');
     expect(mapColor(RAINFOREST)).toBe(BIOME_COLORS[RAINFOREST]);
@@ -58,7 +58,7 @@ describe('theme palettes', () => {
     expect(biomeColor(RAINFOREST)).toBe(BIOME_COLORS[RAINFOREST]);
   });
 
-  test('colourblind mode uses one palette in both themes', () => {
+  test('colorblind mode uses one palette in both themes', () => {
     const CONIFER = 'Temperate Conifer Forests';
     for (const theme of ['dark', 'light']) {
       setPalette({ theme, colorblind: true });
@@ -68,9 +68,9 @@ describe('theme palettes', () => {
 
   // Smallest OKLab distance allowed between two biomes that each cover 1% or more of the same country.
   test.each([
-    ['colourblind colours, in every kind of vision', BIOME_COLORS_CB, 0.085, 4],
-    ['dark theme colours', BIOME_COLORS_DARK, 0.09, 1],
-    ['light theme colours', BIOME_COLORS_LIGHT, 0.09, 1],
+    ['colorblind colors, in every kind of vision', BIOME_COLORS_CB, 0.085, 4],
+    ['dark theme colors', BIOME_COLORS_DARK, 0.09, 1],
+    ['light theme colors', BIOME_COLORS_LIGHT, 0.09, 1],
   ])('biomes that share a country stay apart: %s', (_, palette, apart, visions) => {
     const mul = (m, c) => m.map((r) => r[0] * c[0] + r[1] * c[1] + r[2] * c[2]);
     // Linear RGB. Protan and deutan: Machado et al. 2009, severity 1. Tritan: Brettel et al. 1997, two half-planes.
@@ -108,7 +108,7 @@ describe('theme palettes', () => {
     expect(close).toEqual([]);
   });
 
-  test('only maps whose colours change are repainted', () => {
+  test('only maps whose colors change are repainted', () => {
     setPalette({ theme: 'dark' });
     expect(needsRepaint({ [RAINFOREST]: 0.4, Tundra: 0.6 })).toBe(true);
     expect(needsRepaint({ Tundra: 1 })).toBe(false);

@@ -6,7 +6,7 @@ import SettingsModal from './SettingsModal';
 import { useSettings } from './SettingsContext';
 import { GAME_PATH } from '../../routes';
 
-// Symmetric 8-tooth gear centred on (12, 12): teeth r 7.5–10, hole r 3.1.
+// Symmetric 8-tooth gear centered on (12, 12): teeth r 7.5–10, hole r 3.1.
 const GearIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
     <path

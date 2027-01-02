@@ -16,23 +16,22 @@ const HelpModal = ({ onClose }) => (
         the mystery country’s. 100% means an identical mix.
       </li>
       <li>
-        <span className="pill pill--icon">↑</span> <strong>Size.</strong> The mystery country is bigger (↑), smaller
-        (↓) or about the same size (≈) as your guess.
-      </li>
-      <li>
         <span className="small muted">0%</span>
         <span className="legend-scale" aria-hidden="true" />
         <span className="small muted">100%</span> The closer the match, the brighter the green.
       </li>
+      <li>
+        <span className="pill pill--icon">↑</span> <strong>Size.</strong> The mystery country is bigger (↑), smaller
+        (↓) or about the same size (≈) as your guess.
+      </li>
     </ul>
     <p>
-      Guess right and you’ll see the country’s biome map. A new country appears every day at midnight US Eastern time, the same
-      for everyone. Missed one? Replay past puzzles from the <Link to="/biomedle/archive">archive</Link>; they
-      don’t count toward your streak.
+      Guess right and you’ll see the country’s biome map. Missed one? Replay past puzzles from the{' '}
+      <Link to="/biomedle/archive">archive</Link>; they don’t count toward your streak.
     </p>
     <p className="muted small">
       Any of the {ANSWER_POOL.length} countries can be the answer: the UN members plus Vatican City, Taiwan,
-      Palestine and Kosovo. Territories aren’t included.
+      Palestine and Kosovo.
     </p>
     <p className="muted small">
       Biome data: RESOLVE Ecoregions 2017, processed with Google Earth Engine. Areas are approximate.

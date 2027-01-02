@@ -41,8 +41,8 @@ const Countdown = ({ onElapsed }) => {
   return <span className="countdown" data-testid="countdown">{formatCountdown(ms)}</span>;
 };
 
-// The map's address, repainted where the palette differs from the map file (dark theme, colourblind mode).
-// Hidden until the repainted one is ready, so the colours don't jump; if repainting fails, the original shows.
+// The map's address, repainted where the palette differs from the map file (dark theme, colorblind mode).
+// Hidden until the repainted one is ready, so the colors don't jump; if repainting fails, the original shows.
 const useMapSrc = (image, biomes, colorblind) => {
   const { theme } = useSettings().settings;
   const [recolored, setRecolored] = useState(null);

@@ -14,6 +14,19 @@ for (const [id, title] of [
   });
 }
 
+test('How to play explains the biome match in full, then size', async ({ page }) => {
+  await openScenario(page, 'page-how-to-play');
+  const hints = page.locator('.page ul').first().locator('li');
+  await expect(hints).toHaveText([/^Biome match.*the brighter the green\.$/, /^Size/]);
+  await expect(page.locator('.page')).not.toContainText(/yellow|orange/i); // colors the game doesn't use
+});
+
+test('the help window keeps the match scale next to Biome match, then size', async ({ page }) => {
+  await openScenario(page, 'help-window');
+  await page.getByRole('button', { name: 'How to play' }).click();
+  await expect(page.locator('.help-list li')).toHaveText([/Biome match\./, /the brighter the green\.$/, /Size\./]);
+});
+
 test('review lab shows only categories until one is clicked, and lists every scenario', async ({ page }) => {
   await page.goto('/biomedle/demo');
   const toggles = page.locator('.review-category__toggle');

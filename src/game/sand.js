@@ -5,7 +5,7 @@ import { biomeColor, mapColor, sortedBiomes } from './biomes';
 export const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 /**
- * [{ name, color, rgb }] for the biomes a country has, largest share first. rgb is the biome's colour
+ * [{ name, color, rgb }] for the biomes a country has, largest share first. rgb is the biome's color
  * in the map images (to match pixels against); color is how to draw it in the current palette.
  */
 export const paletteFor = (biomes) => sortedBiomes(biomes).map(([name]) => ({
@@ -15,8 +15,8 @@ export const paletteFor = (biomes) => sortedBiomes(biomes).map(([name]) => ({
 }));
 
 /**
- * Repaint RGBA pixels in place: each opaque pixel takes the current-palette colour of the nearest
- * biome in the palette (matched on the map colours); alpha is kept, so edges stay smooth.
+ * Repaint RGBA pixels in place: each opaque pixel takes the current-palette color of the nearest
+ * biome in the palette (matched on the map colors); alpha is kept, so edges stay smooth.
  */
 export function recolorPixels(pixels, palette) {
   if (!palette.length) return pixels;
@@ -35,7 +35,7 @@ export function recolorPixels(pixels, palette) {
   return pixels;
 }
 
-/** The palette entry closest to an [r, g, b] colour (squared RGB distance). */
+/** The palette entry closest to an [r, g, b] color (squared RGB distance). */
 export function nearestBiome(rgb, palette) {
   let best = null;
   let bestD = Infinity;
@@ -51,7 +51,7 @@ export function nearestBiome(rgb, palette) {
 
 /**
  * Donut slices laid out as Chart.js draws them: largest share first, clockwise from 12 o'clock.
- * Angles in radians. Shares are normalised, so they need not sum to 1.
+ * Angles in radians. Shares are normalized, so they need not sum to 1.
  */
 export function sliceAngles(biomes, start = -Math.PI / 2) {
   const entries = sortedBiomes(biomes);
@@ -66,7 +66,7 @@ export function sliceAngles(biomes, start = -Math.PI / 2) {
 
 /**
  * Cut RGBA pixels (as from getImageData) into size×size blocks. A block is kept when at least
- * minCover of its pixels are opaque; its colour is the average of those pixels, snapped to the
+ * minCover of its pixels are opaque; its color is the average of those pixels, snapped to the
  * nearest biome in the palette. Returns [{ col, row, name, color }], plus the grid size.
  */
 export function sampleBlocks(pixels, width, height, size, palette, minCover = 0.2) {

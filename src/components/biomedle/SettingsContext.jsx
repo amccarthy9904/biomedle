@@ -15,7 +15,7 @@ export const SettingsProvider = ({ children }) => {
     return s;
   });
 
-  // Apply before the re-render, so components that read theme colours or the palette while rendering
+  // Apply before the re-render, so components that read theme colors or the palette while rendering
   // already see the new values.
   const update = useCallback((patch) => {
     setSettings((prev) => {

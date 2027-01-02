@@ -26,7 +26,7 @@ test('the content security policy blocks plugins and a foreign base address', as
   await expect(page.getByTestId('csp-base')).toContainText(baseURL);
 });
 
-test('About credits RESOLVE and ESA WorldCover with their licence', async ({ page }) => {
+test('About credits RESOLVE and ESA WorldCover with their license', async ({ page }) => {
   await openScenario(page, 'page-about');
   const about = page.locator('.page');
   await expect(about).toContainText('ESA WorldCover project');

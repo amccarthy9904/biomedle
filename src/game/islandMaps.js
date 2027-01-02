@@ -1,6 +1,6 @@
 // Scattered island countries whose map shows enlarged islands instead of true positions: the names to put on the map
-// ([name, left %, top %], the label's centre) and the note for the caption. The image itself may hold only biome-coloured
-// pixels, because the guess animation and the colourblind palette read every coloured pixel.
+// ([name, left %, top %], the label's center) and the note for the caption. The image itself may hold only biome-colored
+// pixels, because the guess animation and the colorblind palette read every colored pixel.
 // Written from labels.json of the map scripts in biomedle_data; the positions must match the uploaded images.
 
 export const ISLAND_MAPS = {
@@ -22,7 +22,7 @@ export const ISLAND_MAPS = {
     note: 'The island chain from north to south, in three parts.',
     labels: [
       ['North', 16.7, 97.7],
-      ['Centre', 50.0, 97.7],
+      ['Center', 50.0, 97.7],
       ['South', 83.3, 97.7],
     ],
   },

@@ -14,25 +14,22 @@ const HowToPlay = () => (
     <ul>
       <li>
         <strong>Biome match (for example 62%).</strong> How much of your guess’s biome mix overlaps the mystery
-        country’s. 100% means an identical mix.
+        country’s. 100% means an identical mix. The closer the match, the brighter the green.
       </li>
       <li>
         <strong>Size (↑ ↓ ≈).</strong> The mystery country is bigger (↑), smaller (↓) or about the same size (≈) as
         your guess.
       </li>
-      <li>
-        <strong>Colours.</strong> Yellow is 75% or more, orange is 40–74%, grey is under 40%.
-      </li>
     </ul>
     <h2>Winning</h2>
     <p>
-      Guess right and you’ll see the country’s biome map. A new country appears every day at midnight US Eastern time, the same
-      for everyone, and you can share your result without spoiling the answer.
+      Guess right and you’ll see the country’s biome map. You can share your result without spoiling the
+      answer.
     </p>
     <h2>Which countries can be the answer?</h2>
     <p>
       Any of the {ANSWER_POOL.length} countries can be the answer: the 193 UN member states plus Vatican City, Taiwan,
-      Palestine and Kosovo. Territories aren’t included.
+      Palestine and Kosovo.
     </p>
     <p className="muted small">
       Biome data: RESOLVE Ecoregions 2017, processed with Google Earth Engine. Areas are approximate. See the About

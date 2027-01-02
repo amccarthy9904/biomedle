@@ -7,7 +7,7 @@ import { biomeInfo, biomeImage, biomeShort } from '../../game/biomeInfo';
 
 ChartJS.register(ArcElement, Tooltip);
 
-// Card for the hovered or tapped slice: photo, name, share and a short description. It sits centred on the
+// Card for the hovered or tapped slice: photo, name, share and a short description. It sits centered on the
 // donut, below the pointer in the top half of the ring and above it in the bottom half, so the pointer stays clear.
 const BiomeTip = ({ tip }) => {
   const info = biomeInfo(tip.name);

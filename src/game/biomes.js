@@ -1,4 +1,4 @@
-// RESOLVE Ecoregions 2017 biome colours, matching the map images.
+// RESOLVE Ecoregions 2017 biome colors, matching the map images.
 export const BIOME_COLORS = {
   'Tropical & Subtropical Moist Broadleaf Forests': '#304A00',
   'Tropical & Subtropical Dry Broadleaf Forests': '#99C726',
@@ -27,7 +27,7 @@ export const BIOME_COLORS_LIGHT = {
   'Mediterranean Forests, Woodlands & Scrub': MEDITERRANEAN,
 };
 
-// The dark theme draws the three darkest biomes in lighter greens: on its cards the map colours had a contrast of
+// The dark theme draws the three darkest biomes in lighter greens: on its cards the map colors had a contrast of
 // only 1.7 to 2.8, these have at least 3 on every dark background (biomes.test.js checks).
 export const BIOME_COLORS_DARK = {
   ...BIOME_COLORS,
@@ -37,8 +37,8 @@ export const BIOME_COLORS_DARK = {
   'Mediterranean Forests, Woodlands & Scrub': MEDITERRANEAN,
 };
 
-// Colourblind palette, for both themes. Every colour has a contrast of at least 3 on every dark background (the light
-// theme outlines its pale colours instead, --biome-edge in Game.css), and biomes that each cover 1% or more of the same
+// Colorblind palette, for both themes. Every color has a contrast of at least 3 on every dark background (the light
+// theme outlines its pale colors instead, --biome-edge in Game.css), and biomes that each cover 1% or more of the same
 // country stay at least 0.085 apart in OKLab in normal, protan, deutan and tritan vision (biomes.test.js checks both).
 export const BIOME_COLORS_CB = {
   'Tropical & Subtropical Moist Broadleaf Forests': '#66CCEE',
@@ -67,9 +67,9 @@ export const setPalette = (settings) => {
 };
 const themePalette = () => (light ? BIOME_COLORS_LIGHT : BIOME_COLORS_DARK);
 
-/** The colour a biome is drawn in, in the current palette. */
+/** The color a biome is drawn in, in the current palette. */
 export const biomeColor = (name) => (colorblind ? BIOME_COLORS_CB : themePalette())[name] || '#9AA39C';
-/** The RESOLVE colour, as it appears in the map images (for matching map pixels). */
+/** The RESOLVE color, as it appears in the map images (for matching map pixels). */
 export const mapColor = (name) => BIOME_COLORS[name] || '#9AA39C';
 /** Whether a map of these biomes must be repainted to match the charts in the current palette. */
 export const needsRepaint = (biomes) => Object.keys(biomes).some((name) => biomeColor(name) !== mapColor(name));
