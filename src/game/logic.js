@@ -59,48 +59,94 @@ export function seededShuffle(items, seed) {
 
 /**
  * Countries added after launch, with the first day each can be the answer. The day must start a new cycle of the pool
- * as it was before, so every earlier answer (archive, saved games) stays the same and nothing repeats early.
- * If a country ships after its day here, move the day to the next cycle start.
+ * as it was before, so every earlier answer (archive, saved games) stays the same. The weighted schedule below starts
+ * on the same day. Once that day has passed, don't change SMALL_ISLANDS, the numbers below it or this list without
+ * keeping the old rules for the days already played: any change moves every answer from that day on.
  */
 export const JOINS = { kosovo: '2027-03-22' };
 
-/** The pool, cycle number and position in it for a day. */
-function slotFor(key, pool) {
-  const n = puzzleNumber(key) - 1;
+/** Countries that are the answer a quarter as often as the others: each is in one of every four cycles. */
+export const SMALL_ISLANDS = [
+  'antigua and barbuda', 'barbados', 'comoros', 'dominica', 'grenada', 'kiribati', 'marshall islands', 'mauritius',
+  'micronesia, federated states of', 'nauru', 'palau', 'saint kitts and nevis', 'saint lucia',
+  'saint vincent and the grenadines', 'seychelles', 'solomon islands', 'trinidad and tobago', 'tuvalu', 'vanuatu',
+];
+const ISLAND_EVERY = 4; // cycles
+/** A country can't be a mode's answer again within this many days. */
+export const NO_REPEAT_DAYS = 30;
+
+const seedFor = (hard, cycle) => `biomedle-${hard ? 'hard-' : ''}cycle-${cycle}`;
+
+/** Before the weighted schedule: the whole pool is shuffled and walked one a day, then shuffled again. */
+function evenAnswer(day, sorted, hard) {
+  const len = sorted.length;
+  const cycle = Math.floor(day / len);
+  const i = ((day % len) + len) % len;
+  const order = seededShuffle(sorted, seedFor(hard, cycle));
+  // Hard mode never has the same country as that day's normal answer: on a clash it takes the next one.
+  if (hard && len > 1 && order[i] === evenAnswer(day, sorted, false)) return order[(i + 1) % len];
+  return order[i];
+}
+
+/**
+ * The schedule from the JOINS day on, one list of answers per mode, grown a cycle at a time. A cycle has every country
+ * once, but only a quarter of SMALL_ISLANDS. It is shuffled with a fixed seed; then a country that was the answer in
+ * the last NO_REPEAT_DAYS, or is that day's normal answer (hard mode), swaps places with another in the cycle.
+ */
+function weightedSchedule(pool) {
   const all = [...pool].sort();
   const before = all.filter((k) => !Object.hasOwn(JOINS, k));
-  const at = (sorted, day, firstCycle) => ({
-    sorted,
-    cycle: firstCycle + Math.floor(day / sorted.length),
-    i: ((day % sorted.length) + sorted.length) % sorted.length,
-  });
-  if (before.length === all.length || !before.length) return at(all, n, 0);
-  const start = puzzleNumber(JOINS[all.find((k) => Object.hasOwn(JOINS, k))]) - 1;
-  return n < start ? at(before, n, 0) : at(all, n - start, Math.ceil(start / before.length));
+  const joined = all.find((k) => Object.hasOwn(JOINS, k));
+  if (!joined || !before.length) return { at: (day, hard) => evenAnswer(day, all, hard) };
+
+  const start = puzzleNumber(JOINS[joined]) - 1;
+  const firstCycle = Math.ceil(start / before.length);
+  const islands = seededShuffle(all.filter((k) => SMALL_ISLANDS.includes(k)), 'biomedle-small-islands');
+  const others = all.filter((k) => !SMALL_ISLANDS.includes(k));
+  const modes = { normal: { days: [], cycles: 0 }, hard: { days: [], cycles: 0 } };
+
+  const at = (day, hard) => {
+    if (day < start) return evenAnswer(day, before, hard);
+    const mode = hard ? modes.hard : modes.normal;
+    while (mode.days.length <= day - start) addCycle(mode, hard);
+    return mode.days[day - start];
+  };
+
+  function addCycle(mode, hard) {
+    // Hard mode is two cycles out of step, so an island isn't in both modes in the same few months.
+    const turn = (mode.cycles + (hard ? 2 : 0)) % ISLAND_EVERY;
+    const names = [...others, ...islands.filter((_, i) => i % ISLAND_EVERY === turn)].sort();
+    const order = seededShuffle(names, seedFor(hard, firstCycle + mode.cycles));
+    const len = order.length;
+    const first = start + mode.days.length;
+    const lastDay = new Map();
+    for (let d = first - NO_REPEAT_DAYS; d < first; d += 1) lastDay.set(at(d, hard), d);
+    const fits = (k, i) => !(first + i - lastDay.get(k) <= NO_REPEAT_DAYS) && !(hard && at(first + i, false) === k);
+    for (let i = 0; i < len; i += 1) {
+      for (let step = 1; step < len && !fits(order[i], i); step += 1) {
+        const j = (i + NO_REPEAT_DAYS + step) % len;
+        if (fits(order[i], j) && fits(order[j], i)) [order[i], order[j]] = [order[j], order[i]];
+      }
+    }
+    mode.days.push(...order);
+    mode.cycles += 1;
+  }
+  return { at };
 }
 
-/**
- * Answer for a day. The pool is shuffled once with a fixed seed and walked one per day,
- * so no country repeats until the whole pool has been used; each later cycle reshuffles.
- */
-export function answerForDate(key, pool) {
+const schedules = new WeakMap(); // pool -> its schedule, so the cycles are worked out once
+
+function scheduledAnswer(key, pool, hard) {
   if (!pool.length) throw new Error('empty answer pool');
-  const { sorted, cycle, i } = slotFor(key, pool);
-  return seededShuffle(sorted, `biomedle-cycle-${cycle}`)[i];
+  if (!schedules.has(pool)) schedules.set(pool, weightedSchedule(pool));
+  return schedules.get(pool).at(puzzleNumber(key) - 1, hard);
 }
 
-/**
- * Hard mode answer for a day: a separate seeded walk through the pool, never the same country as that day's
- * normal answer (on a clash it takes the next country in the hard order).
- */
-export function hardAnswerForDate(key, pool) {
-  if (!pool.length) throw new Error('empty answer pool');
-  const { sorted, cycle, i } = slotFor(key, pool);
-  const order = seededShuffle(sorted, `biomedle-hard-cycle-${cycle}`);
-  const pick = order[i];
-  if (sorted.length < 2 || pick !== answerForDate(key, pool)) return pick;
-  return order[(i + 1) % sorted.length];
-}
+/** Normal mode answer for a day. */
+export const answerForDate = (key, pool) => scheduledAnswer(key, pool, false);
+
+/** Hard mode answer for a day: a separate schedule, never the same country as that day's normal answer. */
+export const hardAnswerForDate = (key, pool) => scheduledAnswer(key, pool, true);
 
 /** The day's answer for a mode. */
 export const answerFor = (key, pool, hard = false) => (hard ? hardAnswerForDate(key, pool) : answerForDate(key, pool));

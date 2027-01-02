@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router-dom';
 import GameTemplate from '../components/biomedle/GameTemplate';
 import AchievementToast from '../components/biomedle/AchievementToast';
 import CspDemo from './CspDemo';
+import ScheduleDemo from './ScheduleDemo';
 import { SCENARIOS, countryName, reviewContext, runScenario } from './scenarios';
 import { CONTINENTS } from '../game/continents';
 import { LADDERS } from '../game/achievements';
@@ -54,6 +55,7 @@ const ReviewLab = () => {
   if (auto) return <p data-testid="review-redirecting">Opening {auto}…</p>;
 
   if (params.has('csp')) return <CspDemo />;
+  if (params.has('schedule')) return <ScheduleDemo />;
 
   const groups = [...new Set(SCENARIOS.map((s) => s.group))];
   // Expanded categories live in the address (?open=Archive), so Back from a scenario shows them as they were.

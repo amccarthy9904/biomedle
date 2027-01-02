@@ -1,5 +1,5 @@
 import {
-  GUESS_LIMIT, JOINS, hardAnswerForDate, dateKey, puzzleNumber, answerForDate, normalize, resolveGuess, suggest,
+  GUESS_LIMIT, JOINS, NO_REPEAT_DAYS, SMALL_ISLANDS, hardAnswerForDate, dateKey, puzzleNumber, answerForDate, normalize, resolveGuess, suggest,
   similarity, areaHint, sizeDiff, sizeDiffText, newGame, applyGuess, emptyStats, recordResult, displayStreak,
   shareText, scoreSquare, loadGame, saveGame, loadStats, saveStats, msUntilNextPuzzle, todayKey,
 } from './logic';
@@ -139,11 +139,72 @@ describe('a country that joins later (Kosovo)', () => {
       expect([day(n), hardAnswerForDate(day(n), ANSWER_POOL)]).toEqual([day(n), hard === normal ? next : hard]);
     }
   });
-  test('from that day, each 197 days use every country once', () => {
-    for (const cycle of [0, 1]) {
-      const seen = ANSWER_POOL.map((_, i) => answerForDate(day(start + cycle * 197 + i), ANSWER_POOL));
-      expect([...seen].sort()).toEqual([...ANSWER_POOL].sort());
+});
+
+describe('weighted schedule from 2027-03-22', () => {
+  const day = (n) => dateKey(new Date(Date.UTC(2024, 0, 1 + n)));
+  const start = puzzleNumber('2027-03-22') - 1;
+  const GROUP = 178 * 4 + 19; // four cycles: the 178 other countries four times, each small island once
+  const modes = [['normal', answerForDate], ['hard', hardAnswerForDate]];
+
+  test('the small islands are 19 countries of the pool', () => {
+    expect(new Set(SMALL_ISLANDS).size).toBe(19);
+    expect(SMALL_ISLANDS.filter((k) => !ANSWER_POOL.includes(k))).toEqual([]);
+  });
+  test.each(modes)('%s: small islands come up exactly a quarter as often as every other country', (_, answer) => {
+    for (const group of [0, 1, 2]) {
+      const count = Object.fromEntries(ANSWER_POOL.map((k) => [k, 0]));
+      for (let i = 0; i < GROUP; i += 1) count[answer(day(start + group * GROUP + i), ANSWER_POOL)] += 1;
+      expect(count).toEqual(Object.fromEntries(ANSWER_POOL.map((k) => [k, SMALL_ISLANDS.includes(k) ? 1 : 4])));
     }
+  });
+  test.each(modes)('%s: no country again within 30 days, up to 2045', (_, answer) => {
+    expect(NO_REPEAT_DAYS).toBe(30);
+    const last = new Map();
+    const repeats = [];
+    for (let n = start - 30; n < puzzleNumber('2046-01-01') - 1; n += 1) {
+      const k = answer(day(n), ANSWER_POOL);
+      if (n >= start && n - last.get(k) <= 30) repeats.push([day(n), k]);
+      last.set(k, n);
+    }
+    expect(repeats).toEqual([]);
+  });
+  test('the two modes never have the same country on the same day', () => {
+    for (let n = start; n < puzzleNumber('2046-01-01') - 1; n += 1) {
+      expect(answerForDate(day(n), ANSWER_POOL)).not.toBe(hardAnswerForDate(day(n), ANSWER_POOL));
+    }
+  });
+  test('the same answers whatever the pool order and whichever day is asked first', () => {
+    const late = day(start + 2000);
+    const fresh = [...ANSWER_POOL].reverse();
+    expect(hardAnswerForDate(late, fresh)).toBe(hardAnswerForDate(late, ANSWER_POOL));
+    for (let n = start + 400; n >= start; n -= 7) {
+      expect(answerForDate(day(n), fresh)).toBe(answerForDate(day(n), ANSWER_POOL));
+    }
+  });
+  // Fails if an edit moves the published schedule: people's saved games and the archive depend on it.
+  test('fixed answers', () => {
+    const list = (answer) => [0, 1, 2, 183, 731, 2000].map((i) => answer(day(start + i), ANSWER_POOL));
+    expect(list(answerForDate)).toMatchInlineSnapshot(`
+      [
+        "andorra",
+        "guatemala",
+        "taiwan, province of china",
+        "sudan",
+        "new zealand",
+        "estonia",
+      ]
+    `);
+    expect(list(hardAnswerForDate)).toMatchInlineSnapshot(`
+      [
+        "slovenia",
+        "czechia",
+        "colombia",
+        "belarus",
+        "niger",
+        "thailand",
+      ]
+    `);
   });
 });
 

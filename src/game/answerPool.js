@@ -3,7 +3,8 @@ import COUNTRY_DATA from './countryData.json';
 // Countries that can be the daily answer: all 197 countries in countries.js (193 UN members, Vatican City,
 // Taiwan, Palestine and Kosovo). Set 2026-12-28; it replaced a 188-key pool that included territories.
 // Edit with care: the daily schedule is a seeded shuffle of this list, so any change reshuffles every answer, past and
-// future. To add a country, also give it a start date in JOINS (logic.js), as Kosovo has.
+// future. To add a country, also give it a start date in JOINS (logic.js), as Kosovo has. How often each comes up is
+// set there too (SMALL_ISLANDS).
 export const ANSWER_POOL = [
   'afghanistan',
   'albania',
