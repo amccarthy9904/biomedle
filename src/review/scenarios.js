@@ -256,6 +256,13 @@ export const SCENARIOS = [
       if (c.answer !== 'serbia') put(s, K.game, game(c.today, c.answer, ['serbia'], 'playing'));
     },
   },
+  {
+    id: 'small-islands',
+    group: 'Basics',
+    label: 'Small islands come up less often',
+    about: 'The answers for two years from 2027-03-22. 19 small islands (bold) come up a quarter as often as other countries, and nothing repeats within 30 days.',
+    setup: (s) => { reset(s); return '/biomedle/demo?schedule=1'; },
+  },
   ...Object.keys(ISLAND_MAPS).map((key) => ({
     id: `island-map-${key.split(/[ ,]/)[0]}`,
     group: 'Island maps',

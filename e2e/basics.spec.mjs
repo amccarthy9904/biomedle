@@ -97,3 +97,22 @@ test('Kosovo can be guessed by either name, and the pages count it', async ({ pa
   await page.goto('/about');
   await expect(page.locator('body')).toContainText('list of 197 answerable countries');
 });
+
+test('small islands come up a quarter as often from 2027-03-22', async ({ page }) => {
+  await page.goto('/biomedle/demo?scenario=small-islands');
+  const rows = page.getByTestId('schedule').locator('tbody tr');
+  await expect(rows).toHaveCount(731);
+  await expect(page.getByTestId('islands-normal')).toHaveText('19');
+  await expect(page.getByTestId('islands-hard')).toHaveText('19');
+  await expect(rows.first()).toContainText('2027-03-22');
+});
+
+test('the game uses the new schedule once it starts', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-03-22T16:00:00Z') });
+  const { answer } = await answers(page);
+  expect(answer).toBe('Andorra');
+  await openScenario(page, 'fresh-day');
+  await guess(page, answer);
+  await closeSand(page);
+  await expect(page.locator('.result__map img')).toBeVisible();
+});
