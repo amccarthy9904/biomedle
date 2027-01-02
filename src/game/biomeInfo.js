@@ -1,7 +1,9 @@
 // Photo and short description for each RESOLVE biome, shown when a donut slice is hovered or tapped.
 // Photos are public domain or CC0 from Wikimedia Commons (licence checked per file on 2026-12-29),
-// cropped to 16:9 and stored in public/biomes in two sizes: <img>.webp (640x360, cards) and <img>-1600.webp
-// (1600x900, guide pages and high-density screens). Credits are listed on the About page.
+// cropped to 16:9 and stored in photos/biomes in four sizes: <img>.webp (640x360) and <img>-960, -1280 and -1600.webp.
+// The site loads them from S3 (README "Biome photos"). Credits are listed on the About page.
+import { IMAGE_BASE } from './api';
+
 const C = 'https://commons.wikimedia.org/wiki/File:';
 
 export const BIOME_INFO = {
@@ -153,7 +155,10 @@ export const biomeBySlug = (slug) => Object.keys(BIOME_INFO).find((k) => BIOME_I
 /** The biome with the largest share in a { biome: share } map. */
 export const mainBiome = (biomes) =>
   Object.entries(biomes || {}).reduce((best, e) => (!best || e[1] > best[1] ? e : best), null)?.[0];
-export const biomeImage = (name) => (BIOME_INFO[name] ? `/biomes/${BIOME_INFO[name].img}.webp` : null);
-/** srcset with both photo sizes, so the browser picks one sharp enough for the space and screen. */
+// Photos are served like the map images: from S3 through CloudFront, not from Amplify.
+const photoUrl = (img, width) => `${IMAGE_BASE}/biomes/${img}${width === 640 ? '' : `-${width}`}.webp`;
+export const PHOTO_WIDTHS = [640, 960, 1280, 1600];
+export const biomeImage = (name) => (BIOME_INFO[name] ? photoUrl(BIOME_INFO[name].img, 640) : null);
+/** srcset with every photo size, so the browser picks the smallest one that is sharp for the space and screen. */
 export const biomeImageSet = (name) =>
-  (BIOME_INFO[name] ? `/biomes/${BIOME_INFO[name].img}.webp 640w, /biomes/${BIOME_INFO[name].img}-1600.webp 1600w` : undefined);
+  (BIOME_INFO[name] ? PHOTO_WIDTHS.map((w) => `${photoUrl(BIOME_INFO[name].img, w)} ${w}w`).join(', ') : undefined);

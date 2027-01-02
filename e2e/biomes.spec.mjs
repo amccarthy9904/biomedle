@@ -77,10 +77,21 @@ test('guide tip sits inside the article and never over the ads', async ({ page }
   expect(await page.locator('.biome-guide-tip').evaluate((e) => getComputedStyle(e).position)).toBe('static');
 });
 
+test('index photos: from the image server, sharp, never the largest file', async ({ page }) => {
+  await openScenario(page, 'biome-photo-sizes');
+  const imgs = page.locator('.biome-card img');
+  await expect(imgs).toHaveCount(15);
+  for (const img of await imgs.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((e) => e.complete && e.currentSrc)).toMatch(isDesktop(page) ? /\/__img\/biomes\/[a-z-]+\.webp$/ : /\/__img\/biomes\/[a-z-]+-960\.webp$/);
+    expect(await img.evaluate((e) => e.naturalWidth)).toBeGreaterThan(0);
+  }
+});
+
 test('biome page photo has at least as many pixels as the space it fills', async ({ page }) => {
   await openScenario(page, 'biome-photo-hd');
   const img = page.locator('.biome-page__photo img');
-  await expect.poll(() => img.evaluate((e) => e.complete && e.currentSrc)).toContain('-1600.webp');
+  await expect.poll(() => img.evaluate((e) => e.complete && e.currentSrc)).toContain(isDesktop(page) ? '-960.webp' : '-1280.webp');
   const natural = await img.evaluate(async (e) => {
     const file = new Image();
     file.src = e.currentSrc;
