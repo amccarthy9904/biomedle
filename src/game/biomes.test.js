@@ -1,6 +1,7 @@
 import {
-  BIOME_COLORS, BIOME_COLORS_DARK, biomeColor, biomeLabel, formatArea, mapColor, needsRepaint, pageColor, setPalette,
+  BIOME_COLORS, BIOME_COLORS_CB, BIOME_COLORS_CB_DARK, BIOME_COLORS_DARK, biomeColor, biomeLabel, formatArea, mapColor, needsRepaint, pageColor, setPalette,
 } from './biomes';
+import countryData from './countryData.json';
 
 describe('formatArea', () => {
   test('rounds to 3 significant figures', () => {
@@ -29,7 +30,10 @@ describe('theme palettes', () => {
   const RAINFOREST = 'Tropical & Subtropical Moist Broadleaf Forests';
   afterEach(() => setPalette({}));
 
-  test('dark theme colours have a contrast of at least 3 on every dark background', () => {
+  test.each([
+    ['dark theme', BIOME_COLORS_DARK],
+    ['dark colourblind', BIOME_COLORS_CB_DARK],
+  ])('%s colours have a contrast of at least 3 on every dark background', (_, palette) => {
     const lum = (hex) => {
       const [r, g, b] = [1, 3, 5].map((i) => {
         const v = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -39,7 +43,7 @@ describe('theme palettes', () => {
     };
     // Card, guess bar, correct row, won card; hard mode card and guess bar (Game.css).
     for (const bg of ['#172019', '#1f2a22', '#19301e', '#1a3320', '#121212', '#1c1c1c']) {
-      for (const [name, color] of Object.entries(BIOME_COLORS_DARK)) {
+      for (const [name, color] of Object.entries(palette)) {
         const ratio = (lum(color) + 0.05) / (lum(bg) + 0.05);
         expect(ratio, `${name} on ${bg}`).toBeGreaterThanOrEqual(3);
       }
@@ -52,6 +56,51 @@ describe('theme palettes', () => {
     expect(mapColor(RAINFOREST)).toBe(BIOME_COLORS[RAINFOREST]);
     setPalette({ theme: 'light' });
     expect(biomeColor(RAINFOREST)).toBe(BIOME_COLORS[RAINFOREST]);
+  });
+
+  test('colourblind mode has its own colours in the dark theme', () => {
+    const CONIFER = 'Temperate Conifer Forests';
+    setPalette({ theme: 'dark', colorblind: true });
+    expect(biomeColor(CONIFER)).toBe(BIOME_COLORS_CB_DARK[CONIFER]);
+    setPalette({ theme: 'light', colorblind: true });
+    expect(biomeColor(CONIFER)).toBe(BIOME_COLORS_CB[CONIFER]);
+  });
+
+  test('dark colourblind colours that share a country stay apart in every kind of vision', () => {
+    const mul = (m, c) => m.map((r) => r[0] * c[0] + r[1] * c[1] + r[2] * c[2]);
+    // Linear RGB. Protan and deutan: Machado et al. 2009, severity 1. Tritan: Brettel et al. 1997, two half-planes.
+    const views = [
+      (c) => c,
+      (c) => mul([[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]], c),
+      (c) => mul([[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]], c),
+      (c) => mul(0.03901 * c[0] - 0.02788 * c[1] - 0.01113 * c[2] >= 0
+        ? [[1.01277, 0.13548, -0.14826], [-0.01243, 0.86812, 0.14431], [0.07589, 0.805, 0.11911]]
+        : [[0.93678, 0.18979, -0.12657], [0.06154, 0.81526, 0.1232], [-0.37562, 1.12767, 0.24796]], c),
+    ];
+    const oklab = (c) => {
+      const lms = mul([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566],
+        [0.0883024619, 0.2817188376, 0.6299787005]], c.map((v) => Math.min(1, Math.max(0, v)))).map(Math.cbrt);
+      return mul([[0.2104542553, 0.793617785, -0.0040720468], [1.9779984951, -2.428592205, 0.4505937099],
+        [0.0259040371, 0.7827717662, -0.808675766]], lms);
+    };
+    const seen = (name) => {
+      const c = [1, 3, 5].map((i) => {
+        const v = parseInt(BIOME_COLORS_CB_DARK[name].slice(i, i + 2), 16) / 255;
+        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      });
+      return views.map((view) => oklab(view(c)));
+    };
+    const pairs = new Set();
+    for (const { eco_data: eco } of Object.values(countryData)) {
+      const names = Object.keys(eco).filter((n) => eco[n] >= 0.01).sort();
+      names.forEach((a, i) => names.slice(i + 1).forEach((b) => pairs.add(`${a}|${b}`)));
+    }
+    expect(pairs.size).toBeGreaterThan(50);
+    const close = [...pairs].filter((pair) => {
+      const [a, b] = pair.split('|').map(seen);
+      return Math.min(...a.map((p, i) => Math.hypot(...p.map((v, k) => v - b[i][k])))) < 0.085;
+    });
+    expect(close).toEqual([]);
   });
 
   test('page swatches follow the theme but not the colourblind palette', () => {

@@ -18,8 +18,8 @@ export const BIOME_COLORS = {
 };
 
 // Colourblind palette (Paul Tol and Okabe-Ito colours). Chosen by simulating protan, deutan and
-// tritan vision: every pair of biomes that share a country stays at least 0.09 apart in OKLab
-// (the RESOLVE colours drop to 0.015). Forests stay cool, dry biomes warm, cold biomes pale.
+// tritan vision. Forests stay cool, dry biomes warm, cold biomes pale. Used in the light theme. Weakest pair:
+// tropical dry and temperate broadleaf forests, 0.028 apart in OKLab.
 export const BIOME_COLORS_CB = {
   'Tropical & Subtropical Moist Broadleaf Forests': '#66CCEE',
   'Tropical & Subtropical Dry Broadleaf Forests': '#4477AA',
@@ -47,6 +47,27 @@ export const BIOME_COLORS_DARK = {
   'Tropical & Subtropical Coniferous Forests': '#00A083',
 };
 
+// Colourblind palette for the dark theme, where six of the colours above are too dark (contrast 1.1 to 2.9). These have
+// at least 3 on every dark background, and biomes that each cover 1% or more of the same country stay at least 0.085
+// apart in OKLab in normal, protan, deutan and tritan vision (biomes.test.js checks both).
+export const BIOME_COLORS_CB_DARK = {
+  'Tropical & Subtropical Moist Broadleaf Forests': '#66CCEE',
+  'Tropical & Subtropical Dry Broadleaf Forests': '#8089A4',
+  'Tropical & Subtropical Coniferous Forests': '#B59F61',
+  'Temperate Broadleaf & Mixed Forests': '#2D79CA',
+  'Temperate Conifer Forests': '#737593',
+  'Boreal Forests/Taiga': '#99DFFF',
+  'Tropical & Subtropical Grasslands, Savannas & Shrublands': '#BBCC33',
+  'Temperate Grasslands, Savannas & Shrublands': '#E96E0A',
+  'Flooded Grasslands & Savannas': '#0090FF',
+  'Montane Grasslands & Shrublands': '#C8530A',
+  Tundra: '#78ADEA',
+  'Mediterranean Forests, Woodlands & Scrub': '#FFA2A5',
+  'Deserts & Xeric Shrublands': '#F1DF89',
+  Mangroves: '#A06963',
+  'N/A': '#6D99CE',
+};
+
 let colorblind = false;
 let light = false;
 /** Choose the palette for every chart, bar and repainted map from the player's settings. */
@@ -55,9 +76,10 @@ export const setPalette = (settings) => {
   light = settings.theme === 'light';
 };
 const themePalette = () => (light ? BIOME_COLORS : BIOME_COLORS_DARK);
+const colorblindPalette = () => (light ? BIOME_COLORS_CB : BIOME_COLORS_CB_DARK);
 
 /** The colour a biome is drawn in, in the current palette. */
-export const biomeColor = (name) => (colorblind ? BIOME_COLORS_CB : themePalette())[name] || '#9AA39C';
+export const biomeColor = (name) => (colorblind ? colorblindPalette() : themePalette())[name] || '#9AA39C';
 /** The theme's colour for a biome, without the colourblind palette: swatches on the biome pages. */
 export const pageColor = (name) => themePalette()[name] || '#9AA39C';
 /** The RESOLVE colour, as it appears in the map images (for matching map pixels). */

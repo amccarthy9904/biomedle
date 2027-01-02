@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { DEFAULT_SETTINGS, HARD_ACCENTS, SETTINGS_KEY, applySettingsToElement, loadSettings, saveSettings } from './settings';
-import { BIOME_COLORS, BIOME_COLORS_CB, biomeColor, mapColor, setPalette } from './biomes';
+import { BIOME_COLORS, BIOME_COLORS_CB, BIOME_COLORS_CB_DARK, biomeColor, mapColor, setPalette } from './biomes';
 import { paletteFor, recolorPixels } from './sand';
 
 const memory = (init = {}) => {
@@ -72,12 +72,14 @@ describe('colourblind palette', () => {
   test('switches chart colours but map matching keeps the RESOLVE colours', () => {
     expect(biomeColor('Tundra')).toBe(BIOME_COLORS.Tundra);
     setPalette({ colorblind: true });
-    expect(biomeColor('Tundra')).toBe(BIOME_COLORS_CB.Tundra);
+    expect(biomeColor('Tundra')).toBe(BIOME_COLORS_CB_DARK.Tundra);
     expect(mapColor('Tundra')).toBe(BIOME_COLORS.Tundra);
   });
   test('covers every biome with a distinct colour', () => {
-    expect(Object.keys(BIOME_COLORS_CB).sort()).toEqual(Object.keys(BIOME_COLORS).sort());
-    expect(new Set(Object.values(BIOME_COLORS_CB)).size).toBe(Object.keys(BIOME_COLORS_CB).length);
+    for (const palette of [BIOME_COLORS_CB, BIOME_COLORS_CB_DARK]) {
+      expect(Object.keys(palette).sort()).toEqual(Object.keys(BIOME_COLORS).sort());
+      expect(new Set(Object.values(palette)).size).toBe(Object.keys(palette).length);
+    }
   });
   test('recolorPixels repaints map pixels in the colourblind colours and keeps alpha', () => {
     setPalette({ colorblind: true });
@@ -85,6 +87,6 @@ describe('colourblind palette', () => {
     // a lossy tundra-blue pixel (half transparent) and a fully transparent one
     const px = new Uint8ClampedArray([80, 128, 180, 128, 0, 0, 0, 0]);
     recolorPixels(px, palette);
-    expect(Array.from(px)).toEqual([0x77, 0xaa, 0xdd, 128, 0, 0, 0, 0]);
+    expect(Array.from(px)).toEqual([0x78, 0xad, 0xea, 128, 0, 0, 0, 0]);
   });
 });
