@@ -44,8 +44,10 @@ const barContrast = (page) => page.evaluate(() => {
 
 for (const [name, settings] of Object.entries({
   dark: {},
+  light: { theme: 'light' },
   'hard mode': { hardMode: true },
   'hard mode, darkest accent': { hardMode: true, hardAccent: 'temperateBroadleaf' },
+  'hard mode, light': { hardMode: true, theme: 'light' },
   'high contrast': { highContrast: true },
   'high contrast, light': { highContrast: true, theme: 'light' },
   'high contrast, hard mode': { highContrast: true, hardMode: true },

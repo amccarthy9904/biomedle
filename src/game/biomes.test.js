@@ -1,5 +1,5 @@
 import {
-  BIOME_COLORS, BIOME_COLORS_CB, BIOME_COLORS_CB_DARK, BIOME_COLORS_DARK, biomeColor, biomeLabel, formatArea, mapColor, needsRepaint, pageColor, setPalette,
+  BIOME_COLORS, BIOME_COLORS_CB, BIOME_COLORS_DARK, BIOME_COLORS_LIGHT, biomeColor, biomeLabel, formatArea, mapColor, needsRepaint, setPalette,
 } from './biomes';
 import countryData from './countryData.json';
 
@@ -32,7 +32,7 @@ describe('theme palettes', () => {
 
   test.each([
     ['dark theme', BIOME_COLORS_DARK],
-    ['dark colourblind', BIOME_COLORS_CB_DARK],
+    ['colourblind', BIOME_COLORS_CB],
   ])('%s colours have a contrast of at least 3 on every dark background', (_, palette) => {
     const lum = (hex) => {
       const [r, g, b] = [1, 3, 5].map((i) => {
@@ -50,7 +50,7 @@ describe('theme palettes', () => {
     }
   });
 
-  test('dark theme draws lighter greens, light theme the map colours', () => {
+  test('dark theme draws lighter greens, light theme the map colour', () => {
     setPalette({ theme: 'dark' });
     expect(biomeColor(RAINFOREST)).toBe('#6E8120');
     expect(mapColor(RAINFOREST)).toBe(BIOME_COLORS[RAINFOREST]);
@@ -58,15 +58,20 @@ describe('theme palettes', () => {
     expect(biomeColor(RAINFOREST)).toBe(BIOME_COLORS[RAINFOREST]);
   });
 
-  test('colourblind mode has its own colours in the dark theme', () => {
+  test('colourblind mode uses one palette in both themes', () => {
     const CONIFER = 'Temperate Conifer Forests';
-    setPalette({ theme: 'dark', colorblind: true });
-    expect(biomeColor(CONIFER)).toBe(BIOME_COLORS_CB_DARK[CONIFER]);
-    setPalette({ theme: 'light', colorblind: true });
-    expect(biomeColor(CONIFER)).toBe(BIOME_COLORS_CB[CONIFER]);
+    for (const theme of ['dark', 'light']) {
+      setPalette({ theme, colorblind: true });
+      expect(biomeColor(CONIFER)).toBe(BIOME_COLORS_CB[CONIFER]);
+    }
   });
 
-  test('dark colourblind colours that share a country stay apart in every kind of vision', () => {
+  // Smallest OKLab distance allowed between two biomes that each cover 1% or more of the same country.
+  test.each([
+    ['colourblind colours, in every kind of vision', BIOME_COLORS_CB, 0.085, 4],
+    ['dark theme colours', BIOME_COLORS_DARK, 0.09, 1],
+    ['light theme colours', BIOME_COLORS_LIGHT, 0.09, 1],
+  ])('biomes that share a country stay apart: %s', (_, palette, apart, visions) => {
     const mul = (m, c) => m.map((r) => r[0] * c[0] + r[1] * c[1] + r[2] * c[2]);
     // Linear RGB. Protan and deutan: Machado et al. 2009, severity 1. Tritan: Brettel et al. 1997, two half-planes.
     const views = [
@@ -85,10 +90,10 @@ describe('theme palettes', () => {
     };
     const seen = (name) => {
       const c = [1, 3, 5].map((i) => {
-        const v = parseInt(BIOME_COLORS_CB_DARK[name].slice(i, i + 2), 16) / 255;
+        const v = parseInt(palette[name].slice(i, i + 2), 16) / 255;
         return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
       });
-      return views.map((view) => oklab(view(c)));
+      return views.slice(0, visions).map((view) => oklab(view(c)));
     };
     const pairs = new Set();
     for (const { eco_data: eco } of Object.values(countryData)) {
@@ -98,14 +103,9 @@ describe('theme palettes', () => {
     expect(pairs.size).toBeGreaterThan(50);
     const close = [...pairs].filter((pair) => {
       const [a, b] = pair.split('|').map(seen);
-      return Math.min(...a.map((p, i) => Math.hypot(...p.map((v, k) => v - b[i][k])))) < 0.085;
+      return Math.min(...a.map((p, i) => Math.hypot(...p.map((v, k) => v - b[i][k])))) < apart;
     });
     expect(close).toEqual([]);
-  });
-
-  test('page swatches follow the theme but not the colourblind palette', () => {
-    setPalette({ theme: 'dark', colorblind: true });
-    expect(pageColor(RAINFOREST)).toBe(BIOME_COLORS_DARK[RAINFOREST]);
   });
 
   test('only maps whose colours change are repainted', () => {
@@ -114,5 +114,6 @@ describe('theme palettes', () => {
     expect(needsRepaint({ Tundra: 1 })).toBe(false);
     setPalette({ theme: 'light' });
     expect(needsRepaint({ [RAINFOREST]: 1 })).toBe(false);
+    expect(needsRepaint({ 'Tropical & Subtropical Coniferous Forests': 1 })).toBe(true);
   });
 });

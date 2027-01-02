@@ -72,7 +72,7 @@ const BiomeChart = ({ biomes, size = 'large', centerLabel }) => {
       {
         data: entries.map(([, share]) => Math.round(share * 1000) / 10),
         backgroundColor: entries.map(([name]) => biomeColor(name)),
-        borderColor: themeColor('--surface', '#172019'),
+        borderColor: themeColor('--chart-line', '#172019'),
         borderWidth: 2,
         hoverOffset: 6,
       },

@@ -30,7 +30,8 @@ const DONE_HOLD_MS = 3500;
 // Canvas colours come from the theme (CSS custom properties), read when the animation starts.
 const sceneColors = () => ({
   ring: themeColor('--surface-2', '#1f2a22'),
-  border: themeColor('--surface', '#172019'),
+  border: themeColor('--chart-line', '#172019'),
+  edge: themeColor('--biome-edge', 'transparent'), // outline of pale biomes, light themes only
   text: themeColor('--text', '#e9f0ea'),
   muted: themeColor('--muted', '#9aab9e'),
 });
@@ -95,6 +96,30 @@ const drawDonut = (ctx, cx, slices, fill) => {
       ctx.stroke();
     });
   }
+  ctx.strokeStyle = C.edge;
+  ctx.lineWidth = 1;
+  [R, R_IN].forEach((r) => {
+    ctx.beginPath();
+    ctx.arc(cx, CY, r, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+};
+
+/** The picture with a 1px outline round its shape in the edge colour (canvas filters don't work in Safari). */
+const outlined = (pic, w, h, dpr) => {
+  if (C.edge === 'transparent') return pic;
+  const layer = () => Object.assign(document.createElement('canvas'), { width: Math.round(w * dpr), height: Math.round(h * dpr) });
+  const shape = layer();
+  const sctx = shape.getContext('2d');
+  sctx.drawImage(pic, 0, 0, shape.width, shape.height);
+  sctx.globalCompositeOperation = 'source-in';
+  sctx.fillStyle = C.edge;
+  sctx.fillRect(0, 0, shape.width, shape.height);
+  const out = layer();
+  const octx = out.getContext('2d');
+  [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([x, y]) => octx.drawImage(shape, x * dpr, y * dpr));
+  octx.drawImage(pic, 0, 0, out.width, out.height);
+  return out;
 };
 
 const fitText = (ctx, text, maxW) => {
@@ -159,9 +184,9 @@ function runSand(canvas, { guessKey, guessName, guessBiomes, answerBiomes }, onD
       const box = fitMap(img);
       const { blocks, rows } = sampleBlocks(readPixels(img, box), box.w, box.h, BLOCK, paletteFor(guessBiomes));
       // Where the palette differs from the map file (dark theme, colourblind mode), repaint the map to match the donut.
-      const pic = needsRepaint(guessBiomes)
+      const pic = outlined(needsRepaint(guessBiomes)
         ? recolorImageToCanvas(img, Math.round(box.w * dpr), Math.round(box.h * dpr), guessBiomes)
-        : img;
+        : img, box.w, box.h, dpr);
       const interval = rowInterval(rows, { total: ROWS_MS, min: 18, max: 60 });
       // Bottom row goes first; each block gets a little jitter so the row crumbles like sand.
       const items = thinBlocks(blocks, KEEP).map((b) => ({
