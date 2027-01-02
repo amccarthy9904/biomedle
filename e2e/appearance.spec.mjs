@@ -84,7 +84,10 @@ test('colourblind mode: the map is repainted in the colours of the theme', async
   expect((await mapColors(page)).slice(0, 2).sort()).toEqual(['115,117,147', '45,121,202']);
   await openSettings(page);
   await page.getByRole('radio', { name: 'Light' }).click();
-  await expect.poll(async () => (await mapColors(page)).slice(0, 2).sort()).toEqual(['0,114,178', '0,68,136']);
+  // The dark map's blob address is revoked just before the new one replaces it, so reading it can fail: try again.
+  await expect(async () => {
+    expect((await mapColors(page)).slice(0, 2).sort()).toEqual(['0,114,178', '0,68,136']);
+  }).toPass({ timeout: 10000 });
 });
 
 const CONTROLS = '.btn:not(.btn--primary), .icon-btn, .combobox input, .segmented, .switch:not(.is-on), .accent-original, .result__biome--chip a';
