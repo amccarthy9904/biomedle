@@ -39,8 +39,8 @@ export const BIOME_TEXTS = {
       {
         heading: 'What it is like',
         paras: [
-          'Temperatures stay around 25 to 30 °C through the year, and rain falls in most months, often more than two metres a year. The air is humid, and the forest makes much of its own rain: water taken up by the trees evaporates from their leaves and falls again nearby.',
-          'The forest grows in layers. A few giant trees stand above a closed canopy 30 to 45 metres up, which takes most of the sunlight. Below it are smaller trees, palms and shrubs, and a dim forest floor where little grows except seedlings waiting for a gap.',
+          'Temperatures stay around 25 to 30 °C through the year, and rain falls in most months, often more than two meters a year. The air is humid, and the forest makes much of its own rain: water taken up by the trees evaporates from their leaves and falls again nearby.',
+          'The forest grows in layers. A few giant trees stand above a closed canopy 30 to 45 meters up, which takes most of the sunlight. Below it are smaller trees, palms and shrubs, and a dim forest floor where little grows except seedlings waiting for a gap.',
         ],
       },
       {
@@ -188,7 +188,7 @@ export const BIOME_TEXTS = {
       {
         heading: 'Plants and animals',
         paras: [
-          'Coast redwoods grow over 110 metres tall, and giant sequoias are the largest trees by volume. Bristlecone pines in the dry mountains of the western United States live for more than 4,000 years. In Europe, spruce, fir and larch cover the slopes of the Alps and Carpathians.',
+          'Coast redwoods grow over 110 meters tall, and giant sequoias are the largest trees by volume. Bristlecone pines in the dry mountains of the western United States live for more than 4,000 years. In Europe, spruce, fir and larch cover the slopes of the Alps and Carpathians.',
           'Elk, mountain lions, bears, wolves and lynx roam these forests, and salmon returning upriver carry nutrients from the sea deep into the coastal forests. Woodpeckers, crossbills and owls depend on the old trees.',
         ],
       },
@@ -256,7 +256,7 @@ export const BIOME_TEXTS = {
         ],
       },
     ],
-    tip: 'Savanna is the largest slice in many countries, most of them in Africa. What sits beside it tells you where: rainforest points towards the equator, desert towards the dry edges of the tropics, and flooded grassland to a few big river basins.',
+    tip: 'Savanna is the largest slice in many countries, most of them in Africa. What sits beside it tells you where: rainforest points toward the equator, desert toward the dry edges of the tropics, and flooded grassland to a few big river basins.',
   },
 
   'temperate-grassland': {
@@ -281,7 +281,7 @@ export const BIOME_TEXTS = {
         heading: 'Where it is found',
         paras: [
           'The main areas are the Great Plains of North America, the steppe belt from Ukraine through Kazakhstan to Mongolia and northern China, the pampas of Argentina and Uruguay, and the Patagonian steppe.',
-          'Temperate grassland is one of the least protected biomes. Most of the original prairie and much of the steppe has been ploughed for wheat, maize and other crops.',
+          'Temperate grassland is one of the least protected biomes. Most of the original prairie and much of the steppe has been plowed for wheat, maize and other crops.',
         ],
       },
     ],
@@ -417,7 +417,7 @@ export const BIOME_TEXTS = {
       {
         heading: 'Plants and animals',
         paras: [
-          'Life is sparse but not absent. Lichens grow on bare rock, and algae can colour snow pink or red in summer. Tiny ice worms live inside some glaciers, and springtails and mites survive in the cracks.',
+          'Life is sparse but not absent. Lichens grow on bare rock, and algae can color snow pink or red in summer. Tiny ice worms live inside some glaciers, and springtails and mites survive in the cracks.',
           'Larger animals pass through rather than live there: mountain goats and snow leopards on rocky slopes, and birds that fly over high passes.',
         ],
       },

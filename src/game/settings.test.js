@@ -28,7 +28,7 @@ describe('settings storage', () => {
     applySettingsToElement(el, { theme: 'light', colorblind: true, highContrast: false, quickMode: false });
     expect(el.dataset).toMatchObject({ theme: 'light', cb: 'on', contrast: 'normal', hard: 'off' });
   });
-  test('hard mode turns on its colours unless the player keeps the original ones', () => {
+  test('hard mode turns on its colors unless the player keeps the original ones', () => {
     const el = document.createElement('html');
     applySettingsToElement(el, { ...DEFAULT_SETTINGS, hardMode: true });
     expect(el.dataset.hard).toBe('on');
@@ -41,7 +41,7 @@ describe('settings storage', () => {
     applySettingsToElement(el, { ...DEFAULT_SETTINGS, hardMode: false });
     expect(el.dataset.hard).toBe('off');
   });
-  test('unknown hard mode colour falls back to desert pink', () => {
+  test('unknown hard mode color falls back to desert pink', () => {
     expect(loadSettings(memory({ [SETTINGS_KEY]: '{"hardAccent":"plaid"}' })).hardAccent).toBe('desert');
   });
   test('hard mode accents: one per biome, readable on black and on white, copied exactly into theme-init.js', () => {
@@ -67,19 +67,19 @@ describe('settings storage', () => {
   });
 });
 
-describe('colourblind palette', () => {
+describe('colorblind palette', () => {
   afterEach(() => setPalette({}));
-  test('switches chart colours but map matching keeps the RESOLVE colours', () => {
+  test('switches chart colors but map matching keeps the RESOLVE colors', () => {
     expect(biomeColor('Tundra')).toBe(BIOME_COLORS.Tundra);
     setPalette({ colorblind: true });
     expect(biomeColor('Tundra')).toBe(BIOME_COLORS_CB.Tundra);
     expect(mapColor('Tundra')).toBe(BIOME_COLORS.Tundra);
   });
-  test('covers every biome with a distinct colour', () => {
+  test('covers every biome with a distinct color', () => {
     expect(Object.keys(BIOME_COLORS_CB).sort()).toEqual(Object.keys(BIOME_COLORS).sort());
     expect(new Set(Object.values(BIOME_COLORS_CB)).size).toBe(Object.keys(BIOME_COLORS_CB).length);
   });
-  test('recolorPixels repaints map pixels in the colourblind colours and keeps alpha', () => {
+  test('recolorPixels repaints map pixels in the colorblind colors and keeps alpha', () => {
     setPalette({ colorblind: true });
     const palette = paletteFor({ Tundra: 0.5, 'Deserts & Xeric Shrublands': 0.5 });
     // a lossy tundra-blue pixel (half transparent) and a fully transparent one

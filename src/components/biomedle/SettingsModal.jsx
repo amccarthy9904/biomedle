@@ -47,8 +47,8 @@ const SettingsModal = ({ onClose }) => {
       </fieldset>
       <Toggle
         id="setting-colorblind"
-        label="Colourblind mode"
-        hint="Biome colours that stay distinct with red-green or blue-yellow colour blindness, on charts and maps"
+        label="Colorblind mode"
+        hint="Biome colors that stay distinct with red-green or blue-yellow color blindness, on charts and maps"
         checked={settings.colorblind}
         onChange={(v) => update({ colorblind: v })}
       />
@@ -67,10 +67,10 @@ const SettingsModal = ({ onClose }) => {
         onChange={(v) => update({ hardMode: v })}
       />
       {settings.hardMode && (
-        <div className="setting setting--accent" role="group" aria-labelledby="setting-hard-colour-label">
-          <span className="setting__label" id="setting-hard-colour-label">Hard mode colour</span>
-          <p className="setting__hint">{settings.theme === 'light' ? 'White' : 'Black'}, with a biome colour of your choice</p>
-          <div className="accent-picker" role="radiogroup" aria-label="Hard mode colour">
+        <div className="setting setting--accent" role="group" aria-labelledby="setting-hard-color-label">
+          <span className="setting__label" id="setting-hard-color-label">Hard mode color</span>
+          <p className="setting__hint">{settings.theme === 'light' ? 'White' : 'Black'}, with a biome color of your choice</p>
+          <div className="accent-picker" role="radiogroup" aria-label="Hard mode color">
             {HARD_ACCENTS.map((a) => (
               <button
                 key={a.id}
@@ -91,7 +91,7 @@ const SettingsModal = ({ onClose }) => {
               className={`accent-original${settings.hardAccent === HARD_ORIGINAL ? ' is-on' : ''}`}
               onClick={() => update({ hardAccent: HARD_ORIGINAL })}
             >
-              Original colours
+              Original colors
             </button>
           </div>
         </div>

@@ -8,8 +8,8 @@ test('light theme', async ({ page }) => {
   expect(await attr(page, 'theme')).toBe('light');
 });
 
-test('colourblind mode', async ({ page }) => {
-  await openScenario(page, 'colourblind');
+test('colorblind mode', async ({ page }) => {
+  await openScenario(page, 'colorblind');
   expect(await attr(page, 'cb')).toBe('on');
   await expect(page.locator('.result__map img')).toBeVisible();
 });
@@ -26,7 +26,7 @@ test('quick mode skips the guess animation', async ({ page }) => {
   await expect(page.locator('.modal--sand')).toHaveCount(0);
 });
 
-// Opaque colours of the result map, most common first, as [r, g, b] strings.
+// Opaque colors of the result map, most common first, as [r, g, b] strings.
 const mapColors = (page) => page.locator('.result__map img').evaluate(async (el) => {
   const img = new Image();
   img.crossOrigin = 'anonymous';
@@ -70,7 +70,7 @@ test('the map is repainted to match the chart in both themes', async ({ page }) 
   }).toPass({ timeout: 10000 });
 });
 
-test('a map whose colours do not change is the plain file', async ({ page }) => {
+test('a map whose colors do not change is the plain file', async ({ page }) => {
   await openScenario(page, 'pale-map');
   const img = page.locator('.result__map img');
   await expect(img).toBeVisible();
@@ -78,20 +78,20 @@ test('a map whose colours do not change is the plain file', async ({ page }) => 
   await expect(img).toHaveCSS('filter', /drop-shadow/);
 });
 
-test('colourblind mode: the same colours in both themes, also on the main biome link', async ({ page }) => {
-  await openScenario(page, 'colourblind-dark');
+test('colorblind mode: the same colors in both themes, also on the main biome link', async ({ page }) => {
+  await openScenario(page, 'colorblind-dark');
   const conifer = page.locator('.composition span[title^="Temperate conifer forests"]').first();
   await expect(conifer).toHaveCSS('background-color', 'rgb(115, 117, 147)');
   await openSettings(page);
   await page.getByRole('radio', { name: 'Light' }).click();
   await expect(conifer).toHaveCSS('background-color', 'rgb(115, 117, 147)');
-  await openScenario(page, 'colourblind-dark-map');
+  await openScenario(page, 'colorblind-dark-map');
   await expect(page.locator('.result__biome .biome-page__swatch')).toHaveCSS('background-color',
     await page.locator('.biome-legend .swatch').first().evaluate((el) => getComputedStyle(el).backgroundColor));
 });
 
-test('colourblind mode: the map is repainted in the same colours', async ({ page }) => {
-  await openScenario(page, 'colourblind-dark-map');
+test('colorblind mode: the map is repainted in the same colors', async ({ page }) => {
+  await openScenario(page, 'colorblind-dark-map');
   await expect(page.locator('.result__map img')).toBeVisible();
   expect((await mapColors(page)).slice(0, 2).sort()).toEqual(['115,117,147', '45,121,202']);
 });
@@ -106,10 +106,10 @@ const LOOKS = {
   'hard mode, light': { hardMode: true, theme: 'light' },
   'hard mode, high contrast': { hardMode: true, highContrast: true },
   'hard mode, high contrast, light': { hardMode: true, highContrast: true, theme: 'light' },
-  'colourblind, light': { colorblind: true, theme: 'light' },
+  'colorblind, light': { colorblind: true, theme: 'light' },
 };
 for (const [name, settings] of Object.entries(LOOKS)) {
-  test(`guess markers, biome colours and text stand out: ${name}`, async ({ page }) => {
+  test(`guess markers, biome colors and text stand out: ${name}`, async ({ page }) => {
     await openScenario(page, 'guess-markers');
     await page.evaluate((s) => localStorage.setItem('biomedle:v2:settings', JSON.stringify(s)), settings);
     await page.reload();
@@ -117,21 +117,21 @@ for (const [name, settings] of Object.entries(LOOKS)) {
     await page.addStyleTag({ content: '* { transition: none !important; animation: none !important; }' });
     const found = await page.evaluate(() => {
       const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-      const px = (colour) => {
+      const px = (color) => {
         ctx.clearRect(0, 0, 1, 1);
-        ctx.fillStyle = colour;
+        ctx.fillStyle = color;
         ctx.fillRect(0, 0, 1, 1);
         return [...ctx.getImageData(0, 0, 1, 1).data];
       };
-      const lum = (colour) => {
-        const [r, g, b] = px(colour).slice(0, 3).map((v) => v / 255)
+      const lum = (color) => {
+        const [r, g, b] = px(color).slice(0, 3).map((v) => v / 255)
           .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
       };
       const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
       const css = (el) => getComputedStyle(el);
       const back = (el) => (px(css(el).backgroundColor)[3] === 255 ? css(el).backgroundColor : back(el.parentElement));
-      // The colour or its outline, whichever shows better.
+      // The color or its outline, whichever shows better.
       const shown = (fill, outlined, on) => {
         const ring = css(outlined).boxShadow.match(/^(rgba?|color|oklab)\([^)]*\)/)?.[0];
         return Math.max(contrast(fill, on), ring && px(ring)[3] === 255 ? contrast(ring, on) : 0);
@@ -155,31 +155,31 @@ for (const [name, settings] of Object.entries(LOOKS)) {
 
 const CONTROLS = '.btn:not(.btn--primary), .icon-btn, .combobox input, .segmented, .switch:not(.is-on), .accent-original, .result__biome--chip a';
 
-/** Each control's outline: lowest contrast against the page, card and won-card colours, and whether it is the plain --border. */
+/** Each control's outline: lowest contrast against the page, card and won-card colors, and whether it is the plain --border. */
 const outlines = (page) => page.evaluate((controls) => {
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  const lum = (colour) => {
-    ctx.fillStyle = colour;
+  const lum = (color) => {
+    ctx.fillStyle = color;
     ctx.fillRect(0, 0, 1, 1);
     const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3), (v) => v / 255)
       .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const probe = document.querySelector('.bm').appendChild(document.createElement('i'));
-  const themeColour = (name) => {
+  const themeColor = (name) => {
     probe.style.color = `var(${name})`;
     return getComputedStyle(probe).color;
   };
-  const backs = ['--bg', '--surface', '--won-bg'].map((v) => lum(themeColour(v)));
-  const border = themeColour('--border');
+  const backs = ['--bg', '--surface', '--won-bg'].map((v) => lum(themeColor(v)));
+  const border = themeColor('--border');
   probe.remove();
   return [...document.querySelectorAll(controls)].map((el) => {
-    const colour = getComputedStyle(el).borderTopColor;
-    const l = lum(colour);
+    const color = getComputedStyle(el).borderTopColor;
+    const l = lum(color);
     return {
       name: `${el.className || el.tagName} ${el.textContent.trim().slice(0, 20)}`,
       contrast: Math.min(...backs.map((b) => (Math.max(l, b) + 0.05) / (Math.min(l, b) + 0.05))),
-      plain: colour === border,
+      plain: color === border,
     };
   });
 }, CONTROLS);
@@ -199,7 +199,7 @@ for (const theme of ['Dark', 'Light']) test(`${theme} theme: outlines of control
   expect(await low()).toEqual([]);
 });
 
-test('outlines of controls keep the theme colour in high contrast', async ({ page }) => {
+test('outlines of controls keep the theme color in high contrast', async ({ page }) => {
   await openScenario(page, 'control-outlines');
   await expect(page.locator('.result__biome--chip a')).toBeVisible();
   await page.addStyleTag({ content: '* { transition: none !important; }' });

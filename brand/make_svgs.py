@@ -51,7 +51,7 @@ files = {
     'biomedle-ring.svg': svg(ring(ro=31, ri=15.2)),
     # Ring alone for white or light backgrounds: gold slice, no tile.
     'biomedle-ring-light.svg': svg(ring(ro=31, ri=15.2, segs=SEGS_LIGHT)),
-    # One-colour versions for stamps, embroidery, single-ink print.
+    # One-color versions for stamps, embroidery, single-ink print.
     'biomedle-ring-mono-white.svg': svg(ring(ro=31, ri=15.2, mono='#ffffff')),
     'biomedle-ring-mono-black.svg': svg(ring(ro=31, ri=15.2, mono=BG)),
     # Full-bleed square for iOS (it rounds corners itself) and Android maskable (ring inside the 80% safe zone).

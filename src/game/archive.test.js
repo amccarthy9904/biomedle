@@ -36,7 +36,7 @@ describe('archive range', () => {
     expect(archiveDates(EPOCH)).toEqual([]);
     expect(archiveDates('2026-12-28')).toHaveLength(puzzleNumber('2026-12-28') - 1);
   });
-  test('randomArchiveDate stays in range and honours exclude', () => {
+  test('randomArchiveDate stays in range and honors exclude', () => {
     expect(randomArchiveDate('2024-01-04', () => 0)).toBe('2024-01-03');
     expect(randomArchiveDate('2024-01-04', () => 0.999)).toBe('2024-01-01');
     expect(randomArchiveDate('2024-01-04', () => 0, '2024-01-03')).toBe('2024-01-02');

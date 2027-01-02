@@ -9,7 +9,7 @@ import { sizeDiff, sizeDiffText } from '../../game/logic';
 import { paletteFor, rowInterval, sampleBlocks, sharedSegments, sliceAngles, thinBlocks } from '../../game/sand';
 
 // Scene, in CSS pixels; the canvas scales down with the card on narrow screens.
-// The map sits centred on top; below it the guess donut (left, starts empty) and the mystery donut (right).
+// The map sits centered on top; below it the guess donut (left, starts empty) and the mystery donut (right).
 const W = 300;
 const MAP_H = 150;
 const BLOCK = 5;
@@ -27,7 +27,7 @@ const KEEP = 0.9; // 10% fewer blocks
 const JITTER_MS = 40;
 const LOAD_TIMEOUT_MS = 4000;
 const DONE_HOLD_MS = 3500;
-// Canvas colours come from the theme (CSS custom properties), read when the animation starts.
+// Canvas colors come from the theme (CSS custom properties), read when the animation starts.
 const sceneColors = () => ({
   ring: themeColor('--surface-2', '#1f2a22'),
   border: themeColor('--chart-line', '#172019'),
@@ -45,7 +45,7 @@ const loadImage = (url) => new Promise((resolve, reject) => {
   img.src = url;
 });
 
-/** Fit the map into the W×MAP_H box, centred. */
+/** Fit the map into the W×MAP_H box, centered. */
 const fitMap = (img) => {
   const s = Math.min(W / img.naturalWidth, MAP_H / img.naturalHeight);
   const w = Math.max(1, Math.round(img.naturalWidth * s));
@@ -105,7 +105,7 @@ const drawDonut = (ctx, cx, slices, fill) => {
   });
 };
 
-/** The picture with a 1px outline round its shape in the edge colour (canvas filters don't work in Safari). */
+/** The picture with a 1px outline round its shape in the edge color (canvas filters don't work in Safari). */
 const outlined = (pic, w, h, dpr) => {
   if (C.edge === 'transparent') return pic;
   const layer = () => Object.assign(document.createElement('canvas'), { width: Math.round(w * dpr), height: Math.round(h * dpr) });
@@ -183,7 +183,7 @@ function runSand(canvas, { guessKey, guessName, guessBiomes, answerBiomes }, onD
       clearTimeout(timeout);
       const box = fitMap(img);
       const { blocks, rows } = sampleBlocks(readPixels(img, box), box.w, box.h, BLOCK, paletteFor(guessBiomes));
-      // Where the palette differs from the map file (dark theme, colourblind mode), repaint the map to match the donut.
+      // Where the palette differs from the map file (dark theme, colorblind mode), repaint the map to match the donut.
       const pic = outlined(needsRepaint(guessBiomes)
         ? recolorImageToCanvas(img, Math.round(box.w * dpr), Math.round(box.h * dpr), guessBiomes)
         : img, box.w, box.h, dpr);
@@ -318,13 +318,13 @@ const Result = ({ guessBiomes, answerBiomes, score, diff }) => {
           />
         ))}
       </div>
-      <p className="sand__note">Coloured: land the two share, biome by biome</p>
+      <p className="sand__note">Colored: land the two share, biome by biome</p>
     </div>
   );
 };
 
 /**
- * After a guess: the guessed country's map, centred above two donuts, falls into the empty left donut
+ * After a guess: the guessed country's map, centered above two donuts, falls into the empty left donut
  * (the guess); the right donut is the mystery country. Then the match score and how much bigger or smaller
  * the mystery country is count up where the map was.
  * Tap or Escape skips to the end, then closes.

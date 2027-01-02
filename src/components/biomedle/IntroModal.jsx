@@ -6,7 +6,7 @@ import { biomeColor } from '../../game/biomes';
 import { useSettings } from './SettingsContext';
 
 // Shown once, on a first visit. The ? button opens the full HelpModal instead.
-// A donut of all 14 biome colours draws itself round, with the number of tries in the middle.
+// A donut of all 14 biome colors draws itself round, with the number of tries in the middle.
 const BIOMES = HARD_ACCENTS.map((a) => a.biome);
 const R = 40;
 const WIDTH = 13;

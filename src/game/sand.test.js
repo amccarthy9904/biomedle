@@ -11,7 +11,7 @@ describe('hexToRgb', () => {
 });
 
 describe('nearestBiome', () => {
-  test("snaps a lossy colour to the closest of the country's biomes", () => {
+  test("snaps a lossy color to the closest of the country's biomes", () => {
     const palette = paletteFor({ [DESERT]: 0.7, [TUNDRA]: 0.3 });
     expect(nearestBiome([240, 110, 120], palette).name).toBe(DESERT);
     expect(nearestBiome([80, 120, 190], palette).name).toBe(TUNDRA);
@@ -26,7 +26,7 @@ describe('sliceAngles', () => {
     expect(s[0].a1).toBeCloseTo(-Math.PI / 2 + 1.5 * Math.PI);
     expect(s[1].a1).toBeCloseTo(1.5 * Math.PI);
   });
-  test('normalises shares that do not sum to 1', () => {
+  test('normalizes shares that do not sum to 1', () => {
     const s = sliceAngles({ [DESERT]: 0.2, [TUNDRA]: 0.2 });
     expect(s[0].a1 - s[0].a0).toBeCloseTo(Math.PI);
   });

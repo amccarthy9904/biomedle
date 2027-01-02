@@ -3,10 +3,10 @@
 // player doesn't see a dark flash; keep the two in step.
 export const SETTINGS_KEY = 'biomedle:v2:settings';
 
-// Hard mode accent colours: one per biome (swatch = the biome colour). The dark hard theme is black, so the darker
-// biome colours are lightened to `accent` until text in them reads at 4.5:1 or more on its cards. The light hard
-// theme is white, so the lighter biome colours are darkened to `light` until they read at 4.5:1 on its cards.
-// 'original' keeps the normal colour scheme. public/theme-init.js copies the accents; keep the two in step.
+// Hard mode accent colors: one per biome (swatch = the biome color). The dark hard theme is black, so the darker
+// biome colors are lightened to `accent` until text in them reads at 4.5:1 or more on its cards. The light hard
+// theme is white, so the lighter biome colors are darkened to `light` until they read at 4.5:1 on its cards.
+// 'original' keeps the normal color scheme. public/theme-init.js copies the accents; keep the two in step.
 export const HARD_ACCENTS = [
   { id: 'desert', biome: 'Deserts & Xeric Shrublands', swatch: '#FA647F', accent: '#fa647f', light: '#ad4558' },
   { id: 'mangroves', biome: 'Mangroves', swatch: '#E600AA', accent: '#ea2eb9', light: '#c60092' },
@@ -32,7 +32,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   highContrast: false,
   quickMode: false, // skip the sand animation after a guess
   hardMode: false, // play the hard daily puzzle: its own country, 6 guesses
-  hardAccent: 'desert', // hard mode theme: black with this biome's colour, or 'original' for the normal scheme
+  hardAccent: 'desert', // hard mode theme: black with this biome's color, or 'original' for the normal scheme
 });
 
 /** Settings from storage, falling back to the defaults for anything missing or malformed. */

@@ -38,7 +38,7 @@ test('hard mode win: result, share tag and separate stats', async ({ page }) => 
   await expect(page.locator('.dist li')).toHaveCount(6);
 });
 
-test('colour picker shows only in hard mode and changes the accent', async ({ page }) => {
+test('color picker shows only in hard mode and changes the accent', async ({ page }) => {
   await openScenario(page, 'fresh-day');
   await openSettings(page);
   await expect(page.locator('.accent-picker')).toHaveCount(0);
@@ -47,12 +47,12 @@ test('colour picker shows only in hard mode and changes the accent', async ({ pa
   await page.getByRole('radio', { name: 'Tundra' }).click();
   expect(await accent(page)).toBe('#578aba');
   expect(await hardAttr(page)).toBe('on');
-  await page.getByRole('radio', { name: 'Original colours' }).click();
+  await page.getByRole('radio', { name: 'Original colors' }).click();
   expect(await hardAttr(page)).toBe('off');
 });
 
-test('original colours: normal theme, still hard rules', async ({ page }) => {
-  await openScenario(page, 'hard-keep-colours');
+test('original colors: normal theme, still hard rules', async ({ page }) => {
+  await openScenario(page, 'hard-keep-colors');
   expect(await hardAttr(page)).toBe('off');
   await expect(page.locator('.pips span')).toHaveCount(6);
 });
@@ -97,10 +97,10 @@ test('hard mode: Dark/Light switch changes the theme', async ({ page }) => {
   expect(await hardAttr(page)).toBe('on');
   expect(await bg()).toBe('rgb(255, 255, 255)');
   await openSettings(page);
-  await expect(page.locator('.setting--accent .setting__hint')).toHaveText('White, with a biome colour of your choice');
+  await expect(page.locator('.setting--accent .setting__hint')).toHaveText('White, with a biome color of your choice');
   await page.getByRole('radio', { name: 'Dark' }).click();
   expect(await bg()).toBe('rgb(0, 0, 0)');
-  await expect(page.locator('.setting--accent .setting__hint')).toHaveText('Black, with a biome colour of your choice');
+  await expect(page.locator('.setting--accent .setting__hint')).toHaveText('Black, with a biome color of your choice');
   await page.getByRole('radio', { name: 'Light' }).click();
   expect(await bg()).toBe('rgb(255, 255, 255)');
   await page.reload();
@@ -110,8 +110,8 @@ test('hard mode: Dark/Light switch changes the theme', async ({ page }) => {
 /** Contrast between an element's text and its own background, as the browser paints them. */
 const textContrast = (locator) => locator.evaluate((el) => {
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  const lum = (colour) => {
-    ctx.fillStyle = colour;
+  const lum = (color) => {
+    ctx.fillStyle = color;
     ctx.fillRect(0, 0, 1, 1);
     const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3), (v) => v / 255)
       .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -122,7 +122,7 @@ const textContrast = (locator) => locator.evaluate((el) => {
   return (hi + 0.05) / (lo + 0.05);
 });
 
-test('hard mode: button text reads at 4.5:1 in every colour, dark and light', async ({ page }) => {
+test('hard mode: button text reads at 4.5:1 in every color, dark and light', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openScenario(page, 'hard-buttons');
   await page.addStyleTag({ content: '* { transition: none !important; }' });

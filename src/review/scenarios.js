@@ -105,6 +105,13 @@ export const SCENARIOS = [
     setup: (s) => reset(s),
   },
   {
+    id: 'help-window',
+    group: 'Basics',
+    label: 'Help window',
+    about: 'Press the ? button. The green 0–100% scale sits right under Biome match, and Size comes after it.',
+    setup: (s) => reset(s),
+  },
+  {
     id: 'mid-game',
     group: 'Basics',
     label: 'Mid-game, 3 guesses',
@@ -352,7 +359,7 @@ export const SCENARIOS = [
     id: 'stats-bars',
     group: 'Statistics',
     label: 'Clearer bars in Statistics',
-    about: 'Today’s puzzle won in 3: open Statistics. The “Guesses needed” bars stand out from the window, today’s is in the accent colour, and unfinished achievements show the whole length of their bar. Turn on Hard mode or the stronger contrast setting to compare.',
+    about: 'Today’s puzzle won in 3: open Statistics. The “Guesses needed” bars stand out from the window, today’s is in the accent color, and unfinished achievements show the whole length of their bar. Turn on Hard mode or the stronger contrast setting to compare.',
     setup: (s, c) => {
       reset(s);
       const stats = statsWith({
@@ -475,20 +482,20 @@ export const SCENARIOS = [
     },
   },
   {
-    id: 'colourblind-dark',
+    id: 'colorblind-dark',
     group: 'Appearance',
-    label: 'Colourblind palette in the guess bars',
-    about: 'China, Cuba and Nepal guessed with Colourblind mode on: temperate conifer, mountain and flooded grasslands and mangroves are no longer near-black in the bars. The light theme and Hard mode use the same colours.',
+    label: 'Colorblind palette in the guess bars',
+    about: 'China, Cuba and Nepal guessed with Colorblind mode on: temperate conifer, mountain and flooded grasslands and mangroves are no longer near-black in the bars. The light theme and Hard mode use the same colors.',
     setup: (s, c) => {
       reset(s, { settings: { colorblind: true } });
       put(s, K.game, game(c.today, c.answer, ['china', 'cuba', 'nepal'].filter((k) => k !== c.answer), 'playing'));
     },
   },
   {
-    id: 'colourblind-dark-map',
+    id: 'colorblind-dark-map',
     group: 'Appearance',
-    label: 'Lighter colourblind palette on the map',
-    about: 'A past puzzle, Austria, solved with Colourblind mode on: map and chart use the lighter colours. Before, more than half of this map was very dark blue.',
+    label: 'Lighter colorblind palette on the map',
+    about: 'A past puzzle, Austria, solved with Colorblind mode on: map and chart use the lighter colors. Before, more than half of this map was very dark blue.',
     setup: (s, c) => {
       reset(s, { settings: { colorblind: true } });
       let date = c.yesterday;
@@ -508,10 +515,10 @@ export const SCENARIOS = [
     },
   },
   {
-    id: 'colourblind',
+    id: 'colorblind',
     group: 'Appearance',
-    label: 'Colourblind mode',
-    about: 'Won game in the colourblind palette: charts, bars and the repainted map.',
+    label: 'Colorblind mode',
+    about: 'Won game in the colorblind palette: charts, bars and the repainted map.',
     setup: (s, c) => {
       reset(s, { settings: { colorblind: true } });
       put(s, K.game, game(c.today, c.answer, [...c.wrong.slice(0, 3), c.answer], 'won'));
@@ -604,10 +611,10 @@ export const SCENARIOS = [
     },
   },
   {
-    id: 'hard-keep-colours',
+    id: 'hard-keep-colors',
     group: 'Hard mode',
-    label: 'Hard mode, original colours',
-    about: 'Hard mode colour set to “Original colours”: the normal theme, still 6 guesses.',
+    label: 'Hard mode, original colors',
+    about: 'Hard mode color set to “Original colors”: the normal theme, still 6 guesses.',
     setup: (s, c) => {
       reset(s, { settings: { hardMode: true, hardAccent: 'original' } });
       put(s, K.hardGame, game(c.today, c.hardAnswer, c.wrong.slice(0, 2), 'playing', true));
@@ -617,7 +624,7 @@ export const SCENARIOS = [
     id: 'hard-accent',
     group: 'Hard mode',
     label: 'Hard mode, tundra blue',
-    about: 'Hard mode with the Tundra colour picked. Settings (gear) shows the colour picker only while hard mode is on.',
+    about: 'Hard mode with the Tundra color picked. Settings (gear) shows the color picker only while hard mode is on.',
     setup: (s, c) => {
       reset(s, { settings: { hardMode: true, hardAccent: 'tundra' } });
       put(s, K.hardGame, game(c.today, c.hardAnswer, [...c.wrong.slice(0, 2), c.hardAnswer], 'won', true));
@@ -628,7 +635,7 @@ export const SCENARIOS = [
     id: 'hard-buttons',
     group: 'Hard mode',
     label: 'Hard mode, button text',
-    about: 'Mangroves pink, which had the hardest button text to read. Guess, Share result and the selected setting use the full colour; hovering makes the button lighter. Try the other colours in Settings.',
+    about: 'Mangroves pink, which had the hardest button text to read. Guess, Share result and the selected setting use the full color; hovering makes the button lighter. Try the other colors in Settings.',
     setup: (s, c) => {
       reset(s, { settings: { hardMode: true, hardAccent: 'mangroves' } });
       put(s, K.hardGame, game(c.today, c.hardAnswer, c.wrong.slice(0, 2), 'playing', true));
@@ -740,7 +747,7 @@ export const SCENARIOS = [
   },
 
   // Pages
-  { id: 'page-biomes', group: 'Biome pages', label: 'Biomes index', about: 'All biomes as cards with photo, chart colour and share of land. Linked from the footer. Scroll down and open a biome: its page starts at the top, and Back returns to the same spot.', setup: (s) => { reset(s); return '/biomes'; } },
+  { id: 'page-biomes', group: 'Biome pages', label: 'Biomes index', about: 'All biomes as cards with photo, chart color and share of land. Linked from the footer. Scroll down and open a biome: its page starts at the top, and Back returns to the same spot.', setup: (s) => { reset(s); return '/biomes'; } },
   { id: 'biome-photo-sizes', group: 'Biome pages', label: 'Photo sizes on the index', about: 'The 15 card photos come from the image server. A phone loads the 960 px files (1.8 MB in all, was 5.3 MB with the 1600 px ones); a plain desktop screen loads the 640 px ones. They should look sharp.', setup: (s) => { reset(s); return '/biomes'; } },
   { id: 'biome-tundra', group: 'Biome pages', label: 'Tundra', about: 'Desktop (1100px+): vertical ad in a sticky rail on the right; bottom ad under the article. Phone: bottom ad only.', setup: (s) => { reset(s); return '/biomes/tundra'; } },
   { id: 'biome-photo-hd', group: 'Biome pages', label: 'High-resolution photo', about: 'Temperate grasslands: the photo is sharp on the page, from the smallest file that is sharp there (960 px on a plain desktop screen, 1280 or 1600 px on high-density ones).', setup: (s) => { reset(s); return '/biomes/temperate-grassland'; } },
@@ -762,8 +769,8 @@ export const SCENARIOS = [
       return '/biomedle';
     },
   },
-  { id: 'page-how-to-play', group: 'Pages', label: 'How to play', about: '', setup: (s) => { reset(s); return '/how-to-play'; } },
-  { id: 'page-about', group: 'Pages', label: 'About', about: 'Data credits: RESOLVE and ESA WorldCover with their CC BY 4.0 licences, and the note on corrections.', setup: (s) => { reset(s); return '/about'; } },
+  { id: 'page-how-to-play', group: 'Pages', label: 'How to play', about: 'Hints: everything about Biome match, its greens included, comes before Size.', setup: (s) => { reset(s); return '/how-to-play'; } },
+  { id: 'page-about', group: 'Pages', label: 'About', about: 'Data credits: RESOLVE and ESA WorldCover with their CC BY 4.0 licenses, and the note on corrections.', setup: (s) => { reset(s); return '/about'; } },
   { id: 'page-privacy', group: 'Pages', label: 'Privacy', about: 'Includes Google’s required sentence on third-party ad cookies and prior visits (Advertising section).', setup: (s) => { reset(s); return '/privacy'; } },
   { id: 'page-contact', group: 'Pages', label: 'Contact', about: '', setup: (s) => { reset(s); return '/contact'; } },
 ];

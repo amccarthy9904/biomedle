@@ -32,7 +32,7 @@
   --won-bg: #1a3320;
   --glow: rgba(92, 196, 106, 0.10);
   --swatch-edge: rgba(255, 255, 255, 0.12);
-  /* Outline of biome colours (bars, charts, maps, swatches): 3:1 on the backgrounds. Only the light themes need it, where
+  /* Outline of biome colors (bars, charts, maps, swatches): 3:1 on the backgrounds. Only the light themes need it, where
      yellow and the pale biomes fade into white; the dark palette is bright enough. --chart-line separates chart slices. */
   --biome-edge: transparent;
   --chart-line: var(--surface);
@@ -183,7 +183,7 @@
   border-color: var(--accent-hover);
 }
 
-/* Greyed out, not faded: the words stay readable. */
+/* Grayed out, not faded: the words stay readable. */
 .bm .btn:disabled,
 .bm .btn:disabled:hover {
   background: var(--surface-2);
@@ -1261,8 +1261,8 @@
 }
 
 /* Hard mode: black (dark theme) or white (light theme), with the accent the player picked from the biome
-   colours (--hard-accent / --hard-accent-light, set on <html> by Settings and public/theme-init.js; desert
-   pink by default). The "Original colours" option sets data-hard='off' instead. */
+   colors (--hard-accent / --hard-accent-light, set on <html> by Settings and public/theme-init.js; desert
+   pink by default). The "Original colors" option sets data-hard='off' instead. */
 :root[data-hard='on'] .bm {
   --bg: #000000;
   --surface: #121212;
@@ -1599,7 +1599,7 @@
   background: var(--accent);
 }
 
-/* Achievement popup: top centre, above modals, gone in about 3 seconds. */
+/* Achievement popup: top center, above modals, gone in about 3 seconds. */
 .toast-layer {
   position: fixed;
   top: 14px;
