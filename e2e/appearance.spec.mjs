@@ -68,6 +68,25 @@ test('dark theme: the map is repainted to match, and is the plain file in the li
   await expect(img).toBeVisible();
 });
 
+test('colourblind mode: lighter colours in the dark theme, the earlier ones in the light theme', async ({ page }) => {
+  await openScenario(page, 'colourblind-dark');
+  const conifer = page.locator('.composition span[title^="Temperate conifer forests"]').first();
+  await expect(conifer).toHaveCSS('background-color', 'rgb(115, 117, 147)');
+  await openSettings(page);
+  await page.getByRole('radio', { name: 'Light' }).click();
+  await expect(conifer).toHaveCSS('background-color', 'rgb(0, 68, 136)');
+});
+
+test('colourblind mode: the map is repainted in the colours of the theme', async ({ page }) => {
+  await openScenario(page, 'colourblind-dark-map');
+  const img = page.locator('.result__map img');
+  await expect(img).toBeVisible();
+  expect((await mapColors(page)).slice(0, 2).sort()).toEqual(['115,117,147', '45,121,202']);
+  await openSettings(page);
+  await page.getByRole('radio', { name: 'Light' }).click();
+  await expect.poll(async () => (await mapColors(page)).slice(0, 2).sort()).toEqual(['0,114,178', '0,68,136']);
+});
+
 const CONTROLS = '.btn:not(.btn--primary), .icon-btn, .combobox input, .segmented, .switch:not(.is-on), .accent-original, .result__biome--chip a';
 
 /** Each control's outline: lowest contrast against the page, card and won-card colours, and whether it is the plain --border. */

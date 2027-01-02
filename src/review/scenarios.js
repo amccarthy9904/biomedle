@@ -468,6 +468,29 @@ export const SCENARIOS = [
     },
   },
   {
+    id: 'colourblind-dark',
+    group: 'Appearance',
+    label: 'Lighter colourblind palette in the dark theme',
+    about: 'China, Cuba and Nepal guessed with Colourblind mode on: temperate conifer, mountain and flooded grasslands and mangroves are no longer near-black in the bars. Switch to the light theme in Settings: the earlier colourblind colours come back. Hard mode uses the same lighter colours.',
+    setup: (s, c) => {
+      reset(s, { settings: { colorblind: true } });
+      put(s, K.game, game(c.today, c.answer, ['china', 'cuba', 'nepal'].filter((k) => k !== c.answer), 'playing'));
+    },
+  },
+  {
+    id: 'colourblind-dark-map',
+    group: 'Appearance',
+    label: 'Lighter colourblind palette on the map',
+    about: 'A past puzzle, Austria, solved with Colourblind mode on: map and chart use the lighter colours. Before, more than half of this map was very dark blue.',
+    setup: (s, c) => {
+      reset(s, { settings: { colorblind: true } });
+      let date = c.yesterday;
+      while (answerFor(date, ANSWER_POOL) !== 'austria') date = shift(date, -1);
+      put(s, K.archive, { [date]: game(date, 'austria', ['austria'], 'won') });
+      return `/biomedle?date=${date}`;
+    },
+  },
+  {
     id: 'light',
     group: 'Appearance',
     label: 'Light theme',
