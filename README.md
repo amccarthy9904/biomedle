@@ -69,13 +69,21 @@ Ads and analytics never load on localhost or a bare IP address, so test runs don
 
 ## Environment
 
-`VITE_IMAGE_BASE` is optional. It overrides the map image base URL (default: the CloudFront distribution in front of the `biomedle-images` S3 bucket).
+`VITE_IMAGE_BASE` is optional. It overrides the base URL of the map images and biome photos (default: the CloudFront distribution in front of the `biomedle-images` S3 bucket).
 
 The after-guess sand animation reads map pixels, so the images need a CORS header. CloudFront sends one only to `https://www.9904.io`; with `npm run dev` on localhost the animation falls back to the comparison view. `npm run review` routes images through a local proxy, so the animation works there.
 
 ## Data
 
 `src/game/countryData.json` holds every country's area (m²) and biome shares. It is written by `regen_countries.py export-json` in the [biomedle_data](https://github.com/amccarthy9904/biomedle_data) repo; map images are uploaded to S3 by `regen_countries.py upload`. Commit the new JSON after regenerating data.
+
+## Biome photos
+
+`photos/biomes/` holds the biome photos in four widths: 640 (`<name>.webp`), 960, 1280 and 1600 px (`<name>-<width>.webp`). The site doesn't ship them: it loads them from the `biomedle-images` S3 bucket through CloudFront, like the maps. After adding or changing one, upload it before pushing:
+
+    aws s3 cp photos/biomes/ s3://biomedle-images/biomes/ --recursive --content-type image/webp --cache-control "public, max-age=86400"
+
+A changed photo under an old name can stay cached for a day.
 
 ## Project layout
 
