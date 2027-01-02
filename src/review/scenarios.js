@@ -342,6 +342,25 @@ export const SCENARIOS = [
 
   // Statistics
   {
+    id: 'stats-bars',
+    group: 'Statistics',
+    label: 'Clearer bars in Statistics',
+    about: 'Today’s puzzle won in 3: open Statistics. The “Guesses needed” bars stand out from the window, today’s is in the accent colour, and unfinished achievements show the whole length of their bar. Turn on Hard mode or the stronger contrast setting to compare.',
+    setup: (s, c) => {
+      reset(s);
+      const stats = statsWith({
+        played: 40, wins: 34, currentStreak: 5, maxStreak: 12, lastCompleted: c.today, lastWon: c.today,
+        distribution: { 1: 1, 2: 3, 3: 8, 4: 10, 5: 7, 6: 5 },
+      });
+      put(s, K.stats, stats);
+      put(s, K.hardStats, stats);
+      put(s, K.game, game(c.today, c.answer, [...c.wrong.slice(0, 2), c.answer], 'won'));
+      put(s, K.hardGame, game(c.today, c.hardAnswer, [...c.wrong.slice(0, 2), c.hardAnswer], 'won', true));
+      const solved = CONTINENTS.map((x) => CONTINENT_COUNTRIES[x][0]);
+      put(s, K.achievements, withUnlocked({ ...emptyProgress(), wins: 34, guesses: 150, solved }, 12, c.today));
+    },
+  },
+  {
     id: 'stats-history',
     group: 'Statistics',
     label: 'Player with history',
