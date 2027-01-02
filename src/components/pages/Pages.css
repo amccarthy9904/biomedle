@@ -186,7 +186,7 @@
 
 .bm .biome-card__link:hover {
   border-color: var(--hover-border);
-  background: var(--hover-bg);
+  background: var(--surface-2); /* not --hover-bg: biome swatches need 3:1 on it */
 }
 
 .bm .biome-card__link img {
@@ -223,5 +223,5 @@
 
 .bm .result__biome--chip a:hover {
   border-color: var(--control-hover-border);
-  background: var(--hover-bg);
+  background: var(--surface-2); /* not --hover-bg: biome swatches need 3:1 on it */
 }

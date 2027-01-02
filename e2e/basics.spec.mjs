@@ -6,7 +6,7 @@ test('first visit: donut intro with 10 tries; Play closes it for good', async ({
   const intro = page.locator('.modal--intro');
   await expect(intro).toBeVisible();
   await expect(intro.getByRole('heading', { name: 'How to play' })).toBeVisible();
-  await expect(intro.locator('.intro__donut circle')).toHaveCount(14);
+  await expect(intro.locator('.intro__donut circle:not(.intro__edge)')).toHaveCount(14);
   await expect(intro.locator('.intro__count strong')).toHaveText('10');
   await expect(intro.locator('.intro__line')).toHaveText('Guess the country from its biomes.');
   await intro.getByRole('button', { name: 'Play' }).click();

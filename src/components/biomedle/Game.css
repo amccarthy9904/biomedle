@@ -8,18 +8,19 @@
   /* Outline of things you can press or type in: 3:1 or more on the page and every card. --border is for cards and dividers. */
   --control-border: #687e6f;
   --control-hover-border: #82988a;
-  /* Statistics: --bar is 3:1 on the dialog and dark enough for --text in it; progress bars are --track with a --track-ring. */
+  /* Statistics: --bar is 3:1 on the dialog and dark enough for --text in it. Progress bars, guess markers and the
+     shared-biome bar are --track with a --track-ring. */
   --bar: #5a6f60;
   --track: var(--border);
   --track-ring: var(--control-border);
   --text: #e9f0ea;
-  --muted: #9aab9e;
+  --muted: #acc0b1;
   --accent: #5cc46a;
   --brand: #2fa32b; /* the logo's green */
   --accent-strong: #3fa64e;
   --accent-hover: var(--accent); /* primary button, hovered */
   --hot: #a8f07c;
-  --cold: #4a5a4e;
+  --cold: #687e6f;
   --correct: #3fa64e;
   --on-accent: #08120a;
   --hover-bg: #283629;
@@ -31,6 +32,10 @@
   --won-bg: #1a3320;
   --glow: rgba(92, 196, 106, 0.10);
   --swatch-edge: rgba(255, 255, 255, 0.12);
+  /* Outline of biome colours (bars, charts, maps, swatches): 3:1 on the backgrounds. Only the light themes need it, where
+     yellow and the pale biomes fade into white; the dark palette is bright enough. --chart-line separates chart slices. */
+  --biome-edge: transparent;
+  --chart-line: var(--surface);
   --shadow: rgba(0, 0, 0, 0.45);
   --backdrop: rgba(4, 8, 6, 0.7);
   --radius: 14px;
@@ -137,7 +142,7 @@
   background: transparent;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   text-align: center;
 }
 
@@ -166,10 +171,6 @@
   transform: translateY(1px);
 }
 
-.bm .btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 
 .bm .btn--primary {
   background: var(--accent-strong);
@@ -180,6 +181,15 @@
 .bm .btn--primary:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
+}
+
+/* Greyed out, not faded: the words stay readable. */
+.bm .btn:disabled,
+.bm .btn:disabled:hover {
+  background: var(--surface-2);
+  border-color: var(--control-border);
+  color: var(--muted);
+  cursor: not-allowed;
 }
 
 .bm .icon-btn {
@@ -355,7 +365,7 @@
 
 .biome-tip__place {
   margin: 6px 0 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -410,7 +420,7 @@
   width: 200px;
   height: 200px;
   border-radius: 50%;
-  border: 36px solid var(--surface-2);
+  border: 36px solid var(--control-border);
   animation: pulse 1.2s ease-in-out infinite;
 }
 
@@ -454,13 +464,15 @@
 }
 
 .pips span {
-  height: 5px;
+  height: 6px;
   border-radius: 3px;
-  background: var(--surface-2);
+  background: var(--track);
+  box-shadow: inset 0 0 0 1px var(--track-ring);
 }
 
 .pips span.is-used {
   background: var(--accent);
+  box-shadow: none;
 }
 
 .guess-input__row {
@@ -489,7 +501,8 @@
 }
 
 .combobox input:disabled {
-  opacity: 0.6;
+  background: var(--surface-2);
+  color: var(--muted);
 }
 
 .combobox__list {
@@ -515,6 +528,7 @@
 
 .combobox__list li.is-active {
   background: var(--active-bg);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .guess-input__error {
@@ -606,6 +620,7 @@
   border-radius: 5px;
   overflow: hidden;
   background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--biome-edge);
 }
 
 .composition span {
@@ -695,6 +710,12 @@
   margin: 0 auto;
 }
 
+/* Outline round the country, so pale biomes show on the light card. */
+:root[data-theme='light'] .bm .result__map img {
+  filter: drop-shadow(1px 0 0 var(--biome-edge)) drop-shadow(-1px 0 0 var(--biome-edge))
+    drop-shadow(0 1px 0 var(--biome-edge)) drop-shadow(0 -1px 0 var(--biome-edge));
+}
+
 .result__map-frame {
   position: relative;
   width: fit-content;
@@ -723,7 +744,7 @@
 .result__map figcaption {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 .result__actions {
@@ -812,6 +833,11 @@
   animation: intro-draw 0.45s ease-out both;
 }
 
+.intro__donut .intro__edge {
+  stroke: var(--biome-edge);
+  animation: none;
+}
+
 @keyframes intro-draw {
   from {
     stroke-dasharray: 0 1000;
@@ -832,7 +858,7 @@
 
 .intro__count span {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -903,7 +929,7 @@
 
 .stat-tile span {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   text-align: center;
 }
 
@@ -939,7 +965,7 @@
   padding: 2px 8px;
   border-radius: 4px;
   background: var(--bar);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   text-align: right;
 }
@@ -969,7 +995,7 @@
 }
 
 .bm .tag {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   padding: 1px 7px;
   border-radius: 999px;
   border: 1px solid var(--border);
@@ -1070,7 +1096,7 @@
 }
 
 .sand__hint {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -1118,18 +1144,19 @@
   height: 14px;
   border-radius: 999px;
   overflow: hidden;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: var(--track);
+  border: 1px solid var(--track-ring);
 }
 
 .sand__bar span {
   height: 100%;
+  box-shadow: 1px 0 0 var(--biome-edge);
   transition: width 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .sand__note {
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -1155,19 +1182,19 @@
   --surface: #ffffff;
   --surface-2: #eaf0e8;
   --border: #cfdacb;
-  --control-border: var(--border);
-  --control-hover-border: var(--hover-border);
-  --bar: var(--surface-2);
-  --track: var(--border);
-  --track-ring: transparent;
+  --control-border: #7a8a7d;
+  --control-hover-border: #56665a;
+  --bar: #84968a;
+  --track: var(--surface);
+  --track-ring: var(--control-border);
   --text: #142018;
-  --muted: #56665a;
-  --accent: #2b8238;
+  --muted: #455248;
+  --accent: #237030;
   --brand: var(--accent);
-  --accent-strong: #2b8238;
-  --hot: #1f8a35;
-  --cold: #b9c6b6;
-  --correct: #2b8238;
+  --accent-strong: #237030;
+  --hot: #1a7230;
+  --cold: #7a8a7d;
+  --correct: #237030;
   --on-accent: #ffffff;
   --hover-bg: #e2eadf;
   --hover-border: #b5c4b1;
@@ -1177,9 +1204,11 @@
   --won-border: #8cc897;
   --won-bg: #e5f4e6;
   --glow: rgba(43, 130, 56, 0.08);
-  --swatch-edge: rgba(0, 0, 0, 0.15);
+  --swatch-edge: var(--biome-edge);
   --shadow: rgba(20, 32, 24, 0.18);
   --backdrop: rgba(20, 30, 24, 0.45);
+  --biome-edge: var(--control-border);
+  --chart-line: var(--biome-edge);
 }
 
 :root[data-contrast='high'] .bm {
@@ -1221,13 +1250,13 @@
   --accent: #1d6b2a;
   --accent-strong: #1d6b2a;
   --hot: #136b26;
-  --cold: #8f9e92;
+  --cold: #7f9084;
   --correct: #1d6b2a;
   --hover-bg: #dfe8dc;
   --hover-border: #1f2a22;
   --active-bg: #d3e0cf;
   --error: #8c1d18;
-  --swatch-edge: rgba(0, 0, 0, 0.6);
+  --swatch-edge: var(--biome-edge);
   --glow: transparent;
 }
 
@@ -1250,7 +1279,7 @@
   --accent-strong: var(--accent);
   --accent-hover: color-mix(in oklab, var(--accent) 85%, white);
   --hot: color-mix(in oklab, var(--accent) 60%, white);
-  --cold: #474747;
+  --cold: #6b6b6b;
   --correct: var(--accent);
   --on-accent: #0b0b0b;
   --hover-bg: #262626;
@@ -1290,18 +1319,18 @@
   --surface: #f7f7f7;
   --surface-2: #ebebeb;
   --border: #d4d4d4;
-  --control-border: var(--border);
-  --control-hover-border: var(--hover-border);
-  --bar: var(--surface-2);
-  --track: var(--border);
-  --track-ring: transparent;
+  --control-border: #7d7d7d;
+  --control-hover-border: #555555;
+  --bar: #8a8a8a;
+  --track: var(--surface);
+  --track-ring: var(--control-border);
   --text: #111111;
-  --muted: #555555;
+  --muted: #4d4d4d;
   --accent: var(--hard-accent-light, #ad4558);
   --accent-strong: color-mix(in oklab, var(--accent) 85%, black);
   --accent-hover: var(--accent);
   --hot: var(--accent);
-  --cold: #c2c2c2;
+  --cold: #7d7d7d;
   --correct: var(--accent);
   --on-accent: #ffffff;
   --hover-bg: #eeeeee;
@@ -1312,7 +1341,7 @@
   --won-border: color-mix(in oklab, var(--accent) 50%, white);
   --won-bg: color-mix(in oklab, var(--accent) 9%, white);
   --glow: color-mix(in srgb, var(--accent) 8%, transparent);
-  --swatch-edge: rgba(0, 0, 0, 0.15);
+  --swatch-edge: var(--biome-edge);
   --shadow: rgba(0, 0, 0, 0.18);
   --backdrop: rgba(0, 0, 0, 0.45);
 }
@@ -1332,7 +1361,7 @@
   --hot: var(--accent);
   --cold: #8a8a8a;
   --hover-border: #222222;
-  --swatch-edge: rgba(0, 0, 0, 0.5);
+  --swatch-edge: var(--biome-edge);
   --glow: transparent;
 }
 
@@ -1366,7 +1395,7 @@
   background: var(--surface-2);
   color: var(--text);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   cursor: pointer;
 }
 
@@ -1482,7 +1511,7 @@
 .pill--hard {
   min-width: 0;
   height: 24px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--accent);
   border-color: var(--accent-strong);
 }
@@ -1512,7 +1541,7 @@
   line-height: 1.2;
   text-align: center;
   filter: grayscale(1);
-  opacity: 0.55;
+  opacity: 0.75;
 }
 
 .ach.is-earned .ach__icon {
@@ -1533,7 +1562,7 @@
 
 .ach__count {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1547,7 +1576,7 @@
 .ach__earned {
   margin: 2px 0 0;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 .ach__earned {
@@ -1612,7 +1641,7 @@
 
 .toast__kicker {
   color: var(--accent);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1624,7 +1653,7 @@
 
 .toast__desc {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 @keyframes toast-in {

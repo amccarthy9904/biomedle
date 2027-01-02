@@ -465,7 +465,7 @@ export const SCENARIOS = [
     id: 'dark-greens-map',
     group: 'Appearance',
     label: 'Lighter greens on the map',
-    about: 'A past puzzle, Honduras, solved: the map is repainted to match the chart. The light theme shows the map file as it is.',
+    about: 'A past puzzle, Honduras, solved: the map is repainted to match the chart. In the light theme only tropical pine changes, slightly, so it stands apart from the other dark greens.',
     setup: (s, c) => {
       reset(s);
       let date = c.yesterday;
@@ -477,8 +477,8 @@ export const SCENARIOS = [
   {
     id: 'colourblind-dark',
     group: 'Appearance',
-    label: 'Lighter colourblind palette in the dark theme',
-    about: 'China, Cuba and Nepal guessed with Colourblind mode on: temperate conifer, mountain and flooded grasslands and mangroves are no longer near-black in the bars. Switch to the light theme in Settings: the earlier colourblind colours come back. Hard mode uses the same lighter colours.',
+    label: 'Colourblind palette in the guess bars',
+    about: 'China, Cuba and Nepal guessed with Colourblind mode on: temperate conifer, mountain and flooded grasslands and mangroves are no longer near-black in the bars. The light theme and Hard mode use the same colours.',
     setup: (s, c) => {
       reset(s, { settings: { colorblind: true } });
       put(s, K.game, game(c.today, c.answer, ['china', 'cuba', 'nepal'].filter((k) => k !== c.answer), 'playing'));
@@ -519,10 +519,35 @@ export const SCENARIOS = [
     },
   },
   {
+    id: 'guess-markers',
+    group: 'Appearance',
+    label: 'Guess markers and pale biomes',
+    about: 'Mongolia, Canada and Italy guessed. The markers for guesses left, above the guess box, have a clear outline. In the light theme a thin outline goes round bars, charts, maps and swatches, so yellow and the pale biomes don’t fade into white. Try Hard mode and the stronger contrast setting too.',
+    setup: (s, c) => {
+      reset(s, { settings: { theme: 'light' } });
+      const guesses = ['mongolia', 'canada', 'italy'];
+      put(s, K.game, game(c.today, c.answer, guesses.filter((k) => k !== c.answer), 'playing'));
+      put(s, K.hardGame, game(c.today, c.hardAnswer, guesses.filter((k) => k !== c.hardAnswer), 'playing', true));
+    },
+  },
+  {
+    id: 'pale-map',
+    group: 'Appearance',
+    label: 'Pale biomes on a light map',
+    about: 'A past puzzle, Mongolia, solved in the light theme: the yellow and pale parts of the map, chart and legend have an outline.',
+    setup: (s, c) => {
+      reset(s, { settings: { theme: 'light' } });
+      let date = c.yesterday;
+      while (answerFor(date, ANSWER_POOL) !== 'mongolia') date = shift(date, -1);
+      put(s, K.archive, { [date]: game(date, 'mongolia', ['mongolia'], 'won') });
+      return `/biomedle?date=${date}`;
+    },
+  },
+  {
     id: 'control-outlines',
     group: 'Appearance',
-    label: 'Clearer outlines in the dark theme',
-    about: 'Puzzle won. Buttons, the main biome link and, in Settings, the switches and Dark/Light picker have a brighter outline; cards keep their faint one. Turn on Hard mode in Settings to see the guess box and the black theme. The light theme is unchanged.',
+    label: 'Clearer outlines',
+    about: 'Puzzle won. Buttons, the main biome link and, in Settings, the switches and Dark/Light picker have a brighter outline; cards keep their faint one. Turn on Hard mode in Settings to see the guess box and the black theme. Switch to Light: same there.',
     setup: (s, c) => {
       reset(s);
       put(s, K.game, game(c.today, c.answer, [...c.wrong.slice(0, 2), c.answer], 'won'));

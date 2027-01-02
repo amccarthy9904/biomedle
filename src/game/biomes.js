@@ -17,25 +17,14 @@ export const BIOME_COLORS = {
   'N/A': '#9AA39C',
 };
 
-// Colourblind palette (Paul Tol and Okabe-Ito colours). Chosen by simulating protan, deutan and
-// tritan vision. Forests stay cool, dry biomes warm, cold biomes pale. Used in the light theme. Weakest pair:
-// tropical dry and temperate broadleaf forests, 0.028 apart in OKLab.
-export const BIOME_COLORS_CB = {
-  'Tropical & Subtropical Moist Broadleaf Forests': '#66CCEE',
-  'Tropical & Subtropical Dry Broadleaf Forests': '#4477AA',
-  'Tropical & Subtropical Coniferous Forests': '#999933',
-  'Temperate Broadleaf & Mixed Forests': '#0072B2',
-  'Temperate Conifer Forests': '#004488',
-  'Boreal Forests/Taiga': '#99DDFF',
-  'Tropical & Subtropical Grasslands, Savannas & Shrublands': '#BBCC33',
-  'Temperate Grasslands, Savannas & Shrublands': '#D55E00',
-  'Flooded Grasslands & Savannas': '#332288',
-  'Montane Grasslands & Shrublands': '#994455',
-  Tundra: '#77AADD',
-  'Mediterranean Forests, Woodlands & Scrub': '#FFAABB',
-  'Deserts & Xeric Shrublands': '#EEDD88',
-  Mangroves: '#882255',
-  'N/A': '#6699CC',
+// Two biomes that share a country must be easy to tell apart (0.09 or more in OKLab, biomes.test.js checks), but on the
+// map files two pairs are closer: savanna and Mediterranean (0.059), tropical conifer and temperate broadleaf (0.067).
+// Both themes redraw Mediterranean, and each draws the conifer forests its own way.
+const MEDITERRANEAN = '#FFAB9B';
+export const BIOME_COLORS_LIGHT = {
+  ...BIOME_COLORS,
+  'Tropical & Subtropical Coniferous Forests': '#06735C',
+  'Mediterranean Forests, Woodlands & Scrub': MEDITERRANEAN,
 };
 
 // The dark theme draws the three darkest biomes in lighter greens: on its cards the map colours had a contrast of
@@ -45,12 +34,13 @@ export const BIOME_COLORS_DARK = {
   'Tropical & Subtropical Moist Broadleaf Forests': '#6E8120',
   'Temperate Broadleaf & Mixed Forests': '#2FA32B',
   'Tropical & Subtropical Coniferous Forests': '#00A083',
+  'Mediterranean Forests, Woodlands & Scrub': MEDITERRANEAN,
 };
 
-// Colourblind palette for the dark theme, where six of the colours above are too dark (contrast 1.1 to 2.9). These have
-// at least 3 on every dark background, and biomes that each cover 1% or more of the same country stay at least 0.085
-// apart in OKLab in normal, protan, deutan and tritan vision (biomes.test.js checks both).
-export const BIOME_COLORS_CB_DARK = {
+// Colourblind palette, for both themes. Every colour has a contrast of at least 3 on every dark background (the light
+// theme outlines its pale colours instead, --biome-edge in Game.css), and biomes that each cover 1% or more of the same
+// country stay at least 0.085 apart in OKLab in normal, protan, deutan and tritan vision (biomes.test.js checks both).
+export const BIOME_COLORS_CB = {
   'Tropical & Subtropical Moist Broadleaf Forests': '#66CCEE',
   'Tropical & Subtropical Dry Broadleaf Forests': '#8089A4',
   'Tropical & Subtropical Coniferous Forests': '#B59F61',
@@ -75,13 +65,10 @@ export const setPalette = (settings) => {
   colorblind = Boolean(settings.colorblind);
   light = settings.theme === 'light';
 };
-const themePalette = () => (light ? BIOME_COLORS : BIOME_COLORS_DARK);
-const colorblindPalette = () => (light ? BIOME_COLORS_CB : BIOME_COLORS_CB_DARK);
+const themePalette = () => (light ? BIOME_COLORS_LIGHT : BIOME_COLORS_DARK);
 
 /** The colour a biome is drawn in, in the current palette. */
-export const biomeColor = (name) => (colorblind ? colorblindPalette() : themePalette())[name] || '#9AA39C';
-/** The theme's colour for a biome, without the colourblind palette: swatches on the biome pages. */
-export const pageColor = (name) => themePalette()[name] || '#9AA39C';
+export const biomeColor = (name) => (colorblind ? BIOME_COLORS_CB : themePalette())[name] || '#9AA39C';
 /** The RESOLVE colour, as it appears in the map images (for matching map pixels). */
 export const mapColor = (name) => BIOME_COLORS[name] || '#9AA39C';
 /** Whether a map of these biomes must be repainted to match the charts in the current palette. */
